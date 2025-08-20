@@ -3,8 +3,13 @@ import BackgroundImageGradient from "@/components/common/background";
 import eye from "@/public/icons/eye-slash.svg";
 import mail from "@/public/icons/sms-edit.svg";
 import { useState } from "react";
+// import { useRouter } from "next/navigation";
 import Image from "next/image";
 function Login() {
+  // const router= useRouter();
+
+
+
   const [showPassword, setShowPassword] = useState(false);
   return (
     <div className="h-screen w-full flex">
@@ -57,6 +62,9 @@ function Login() {
               </button>
             </div>
 
+            <a className="text-right text-[#FF0000] block hover:underline cursor-pointer"
+            href="forgotpassword"
+            >Forgot Password</a>
             {/* Submit */}
             <button
               type="submit"
@@ -69,8 +77,10 @@ function Login() {
           <p className="text-center text-[#101010] mt-4">
             Don&#39;t have an account?{" "}
             <a
-              href="/signup"
-              className="text-[#FF0000] font-medium hover:underline">
+              href="/createaccount"
+              className="text-[#FF0000] font-medium hover:underline"
+           
+              >
               Sign up
             </a>
           </p>
