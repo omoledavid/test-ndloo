@@ -30,7 +30,7 @@ function CreateAccount() {
               <input
                 type="text"
                 placeholder="First name"
-                className="w-full px-4 py-3 border border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
+                className="w-full px-4 py-3 border text-gray-700 border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
               />
             </div>
 
@@ -39,7 +39,7 @@ function CreateAccount() {
               <input
                 type="text"
                 placeholder="Last name"
-                className="w-full px-4 py-3 border border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
+                className="w-full px-4 py-3 border text-gray-700 border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
               />
             </div>
 
@@ -48,7 +48,7 @@ function CreateAccount() {
               <input
                 type="email"
                 placeholder="Email"
-                className="w-full px-4 py-3 border border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
+                className="w-full px-4 py-3 border text-gray-700 border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
               />
               <Image
                 src={mail}
@@ -62,7 +62,7 @@ function CreateAccount() {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
-                className="w-full px-4 py-3 placeholder-gray-400 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full px-4 py-3 text-gray-700 placeholder-gray-400 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
               />
               <button
                 type="button"
@@ -81,7 +81,7 @@ function CreateAccount() {
               <input
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Confirm password"
-                className="w-full px-4 py-3 border border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full px-4 py-3 border text-gray-700 border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
               />
               <button
                 type="button"

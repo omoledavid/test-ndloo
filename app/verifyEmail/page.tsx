@@ -76,7 +76,7 @@ function VerifyEmail() {
                   value={digit}
                   onChange={(e) => handleChange(e.target.value, idx)}
                   onKeyDown={(e) => handleKeyDown(e, idx)}
-                  className="w-12 h-12 border-2 border-gray-300 rounded-md text-center text-xl font-semibold focus:border-[#FF0000] focus:outline-none"
+                  className="w-12 h-12 border-2 border-gray-300 text-gray-700 rounded-md text-center text-xl font-semibold focus:border-[#FF0000] focus:outline-none"
                 />
               ))}
             </div>
