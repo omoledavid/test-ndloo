@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "react-hot-toast";
 
 const sora = Sora({
   variable: "--font-sora",
@@ -19,8 +20,24 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${sora.variable} antialiased`}>
+      <body className={`${sora.variable} antialiased`}>
+        <Toaster
+          toastOptions={{
+            success: {
+              style: {
+                background: "#198754",
+                color: "white",
+              },
+            },
+            error: {
+              style: {
+                background: "#DC4C64",
+                color: "white",
+              },
+            },
+          }}
+          position="top-right"
+        />
         {children}
       </body>
     </html>
