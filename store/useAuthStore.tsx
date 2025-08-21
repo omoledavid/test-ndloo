@@ -35,7 +35,7 @@ interface AuthState {
   ) => Promise<boolean>;
   signup: (
     data: User & { password: string; password_confirmation: string }
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 
   logout: () => void;
   setUser: (user: User) => void;
@@ -99,6 +99,7 @@ export const useAuthStore = create<AuthState>()(
             },
             loading: false,
           });
+          return true
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
             const axiosError = err as AxiosError<{
@@ -116,6 +117,7 @@ export const useAuthStore = create<AuthState>()(
           } else {
             set({ error: "An unexpected error occurred.", loading: false });
           }
+          return false
         }
       },
 

@@ -33,8 +33,10 @@ function CreateAccount() {
   // handle form submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await signup(form);
-    console.log("user", user);
+    const success = await signup(form);
+    if (success) {
+      router.push("/verifyEmail");
+    }
   };
 
   // Redirect after successful signup (no error + not loading)
