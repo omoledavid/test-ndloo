@@ -3,19 +3,35 @@ import BackgroundImageGradient from "@/components/common/background";
 import eye from "@/public/icons/eye-slash.svg";
 import mail from "@/public/icons/sms-edit.svg";
 import { useState } from "react";
-// import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useAuthStore } from "@/store/useAuthStore"; 
+
 function Login() {
-  // const router= useRouter();
+  const router = useRouter();
 
-
+  const { login, loading, error } = useAuthStore();
 
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      await login(email, password); // use zustand login
+      router.push("/dashboard"); // navigate after success
+    } catch {
+      // error state is already managed in Zustand
+    }
+  };
+
   return (
     <div className="h-screen w-full flex">
       {/* background with gradient + image */}
-
       <BackgroundImageGradient />
+
       {/* right side */}
       <div className="min-h-screen w-full md:w-1/2 flex items-center justify-center bg-white">
         <div className="w-full max-w-md p-6">
@@ -28,12 +44,15 @@ function Login() {
           </p>
 
           {/* Form */}
-          <form className="mt-8 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             {/* Email */}
             <div className="relative">
               <input
                 type="email"
                 placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
                 className="w-full px-4 py-3 text-gray-700 border border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
               />
               <Image
@@ -48,39 +67,45 @@ function Login() {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
                 className="w-full px-4 py-3 text-gray-700 placeholder-gray-400 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute cursor-pointer right-3 top-3 text-gray-400">
-                {showPassword ? (
-                  <Image src={eye} alt="eye" className=" w-5 h-5" />
-                ) : (
-                  <Image src={eye} alt="eye" className=" w-5 h-5" />
-                )}
+                <Image src={eye} alt="eye" className="w-5 h-5" />
               </button>
             </div>
 
-            <a className="text-right text-[#FF0000] block hover:underline cursor-pointer"
-            href="forgotpassword"
-            >Forgot Password</a>
+            {/* Error */}
+            {error && (
+              <p className="text-red-600 text-sm text-center">{error}</p>
+            )}
+
+            <a
+              className="text-right text-[#FF0000] block hover:underline cursor-pointer"
+              href="forgotpassword">
+              Forgot Password
+            </a>
+
             {/* Submit */}
             <button
               type="submit"
-              className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer ">
-              Login
+              disabled={loading}
+              className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer">
+              {loading ? "Logging in..." : "Login"}
             </button>
           </form>
 
-          {/* Signup  Link */}
+          {/* Signup Link */}
           <p className="text-center text-[#101010] mt-4">
-            Don&#39;t have an account?{" "}
+            Don&apos;t have an account?{" "}
             <a
               href="/createaccount"
-              className="text-[#FF0000] font-medium hover:underline"
-           
-              >
+              className="text-[#FF0000] font-medium hover:underline">
               Sign up
             </a>
           </p>

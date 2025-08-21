@@ -1,97 +1,178 @@
-// stores/useAuthStore.ts
+// useAuthStore.ts
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import axios, { AxiosError } from "axios";
+// import Cookies from "js-cookie";
 
-export interface User {
-  id: string;
-  firstname: string;
-  lastname: string;
+const BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev-api.ndloo.com/api";
+
+interface User {
+  id?: string;
   email: string;
-  username: string;
-  phone: string;
-  age: number;
-  wallet: number;
-  gender: string;
-  longitude: number | null;
-  latitude: number | null;
-  dob: string | null;
-  language: string;
-  country_id: string;
-  avatar: string;
-  status: number;
-  active: boolean;
-  pushNotice: boolean;
-  is_admin: boolean;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
+  firstname?: string;
+  lastname?: string;
+  password: string;
+  password_confirmation: string;
+}
+
+interface LoginResponse {
+  token: string;
+  user: User;
 }
 
 interface AuthState {
   token: string | null;
-  user: User;
-  setAuth: (token: string | null, user: User) => void;
+  user: User | null;
+  loading: boolean;
+  error: string | null;
+
+  login: (email: string, password: string) => Promise<void>;
+  verifyEmail: (
+    code: string,
+    password: string,
+    password_confirmation: string
+  ) => Promise<boolean>;
+  signup: (
+    data: User & { password: string; password_confirmation: string }
+  ) => Promise<void>;
+
   logout: () => void;
+  setUser: (user: User) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
-      user: {
-        id: "",
-        firstname: "",
-        lastname: "",
-        email: "",
-        username: "",
-        phone: "",
-        age: 0,
-        wallet: 0,
-        gender: "",
-        longitude: null,
-        latitude: null,
-        dob: null,
-        language: "",
-        country_id: "",
-        avatar: "",
-        status: 0,
-        active: false,
-        pushNotice: false,
-        is_admin: false,
-        created_at: "",
-        updated_at: "",
-        deleted_at: null,
+      user: null,
+      loading: false,
+      error: null,
+
+      login: async (email, password) => {
+        set({ loading: true, error: null });
+        try {
+          const response = await axios.post<LoginResponse>(
+            `${BASE_URL}/v1/login?language=en`,
+            { email, password },
+            { headers: { "Content-Type": "application/json" } }
+          );
+
+          const { token, user } = response.data;
+          set({ token, user, loading: false });
+
+          // Cookies.set("auth_token", token, { expires: 7 });
+        } catch (err: unknown) {
+          if (axios.isAxiosError(err)) {
+            const axiosError = err as AxiosError<{ message?: string }>;
+            set({
+              error:
+                axiosError.response?.data?.message ||
+                "Login failed. Try again.",
+              loading: false,
+            });
+          } else {
+            set({ error: "An unexpected error occurred.", loading: false });
+          }
+        }
       },
-      setAuth: (token, user) => set({ token, user }),
-      logout: () =>
-        set({
-          token: null,
-          user: {
-            id: "",
-            firstname: "",
-            lastname: "",
-            email: "",
-            username: "",
-            phone: "",
-            age: 0,
-            wallet: 0,
-            gender: "",
-            longitude: null,
-            latitude: null,
-            dob: null,
-            language: "",
-            country_id: "",
-            avatar: "",
-            status: 0,
-            active: false,
-            pushNotice: false,
-            is_admin: false,
-            created_at: "",
-            updated_at: "",
-            deleted_at: null,
-          },
-        }),
+
+      signup: async (data) => {
+        set({ loading: true, error: null });
+
+        try {
+          const res = await axios.post(`${BASE_URL}/v1/signup`, data, {
+            headers: { "Content-Type": "application/json" },
+            params: { language: "en" },
+          });
+
+          console.log("Signup response:", res.data);
+
+          // store only non-sensitive fields until verification
+          set({
+            user: {
+              firstname: data.firstname,
+              lastname: data.lastname,
+              email: data.email,
+              password: data.password,
+              password_confirmation: data.password,
+            },
+            loading: false,
+          });
+        } catch (err: unknown) {
+          if (axios.isAxiosError(err)) {
+            const axiosError = err as AxiosError<{
+              message?: string;
+              errors?: unknown;
+            }>;
+            set({
+              error:
+                axiosError.response?.data?.message ||
+                (axiosError.response?.data?.errors
+                  ? JSON.stringify(axiosError.response.data.errors)
+                  : "Signup failed. Try again."),
+              loading: false,
+            });
+          } else {
+            set({ error: "An unexpected error occurred.", loading: false });
+          }
+        }
+      },
+
+      verifyEmail: async (code, password, password_confirmation) => {
+        set({ loading: true, error: null });
+        try {
+          const state = useAuthStore.getState();
+          if (!state.user?.email) {
+            throw new Error("Missing user email. Please signup again.");
+          }
+
+          const payload = {
+            email: state.user.email,
+            firstname: state.user.firstname,
+            lastname: state.user.lastname,
+            password,
+            password_confirmation,
+            token: code,
+          };
+
+          const res = await axios.post<LoginResponse>(
+            `${BASE_URL}/v1/email/verify?language=en`,
+            payload,
+            { headers: { "Content-Type": "application/json" } }
+          );
+
+          const { token, user } = res.data;
+          set({ token, user, loading: false });
+          // Cookies.set("auth_token", token, { expires: 7 });
+          console.log("success");
+          return true;
+        } catch (err: unknown) {
+          if (axios.isAxiosError(err)) {
+            const axiosError = err as AxiosError<{ message?: string }>;
+            set({
+              error:
+                axiosError.response?.data?.message ||
+                "Email verification failed. Try again.",
+              loading: false,
+            });
+          } else {
+            set({ error: "An unexpected error occurred.", loading: false });
+          }
+          return false;
+        }
+      },
+
+      logout: () => {
+        set({ token: null, user: null, error: null });
+        // Cookies.remove("auth_token");
+      },
+
+      setUser: (user) => set({ user }),
     }),
-    { name: "auth-storage" }
+    {
+      name: "auth-storage",
+      partialize: (state) => ({ token: state.token, user: state.user }),
+    }
   )
 );

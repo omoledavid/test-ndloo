@@ -1,11 +1,22 @@
 "use client";
 import BackgroundImageGradient from "@/components/common/background";
 import { useState, useRef, useEffect } from "react";
-
+import { useAuthStore } from "@/store/useAuthStore";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 function VerifyEmail() {
   const [otp, setOtp] = useState<string[]>(["", "", "", ""]);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [timer, setTimer] = useState(60);
+  const [resendLoading, setResendLoading] = useState(false);
+  const router = useRouter();
+  const { verifyEmail, loading, error } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  //  const token = useAuthStore((state) => state.token);
+  // if (user) {
+  //   console.log("user", user);
+  // }
+  // console.log("token", token);
 
   // countdown for resend
   useEffect(() => {
@@ -38,18 +49,57 @@ function VerifyEmail() {
     }
   };
 
-//   const handleResend = () => {
-//     if (timer === 0) {
-//       setOtp(["", "", "", ""]);
-//       setTimer(60);
-//     }
-//   };
+  const handleResend = async () => {
+    if (!user?.email) {
+      alert("User email missing. Please sign up again.");
+      return;
+    }
+
+    try {
+      setResendLoading(true);
+      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/v1/resend-otp`, {
+        email: user.email,
+      });
+      setOtp(["", "", "", ""]);
+      setTimer(60);
+    } catch (err) {
+      console.error("Failed to resend OTP:", err);
+      alert("Failed to resend code. Please try again.");
+    } finally {
+      setResendLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const joinedCode = otp.join(""); // combine all digits
+    if (joinedCode.length < 4) {
+      alert("Please enter the full code");
+      return;
+    }
+
+    if (!user) {
+      alert("User data missing. Please sign up again.");
+      return;
+    }
+
+    console.log("user", user);
+
+    const success = await verifyEmail(
+      joinedCode,
+      user.password,
+      user.password_confirmation
+    );
+    if (success) {
+      router.push("/dashboard/onboarding");
+    }
+  };
 
   return (
     <div className="h-screen w-full flex">
       {/* background with gradient + image */}
-
       <BackgroundImageGradient />
+
       {/* right side */}
       <div className="min-h-screen w-full md:w-1/2 flex items-center justify-center bg-white">
         <div className="w-full max-w-md p-6">
@@ -62,7 +112,7 @@ function VerifyEmail() {
           </p>
 
           {/* Form */}
-          <form className="mt-8 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             {/* OTP inputs */}
             <div className="flex justify-center gap-3 mt-8">
               {otp.map((digit, idx) => (
@@ -81,14 +131,31 @@ function VerifyEmail() {
               ))}
             </div>
 
+            {/* Show error from store */}
+            {error && (
+              <p className="text-red-600 text-sm text-center mt-2">{error}</p>
+            )}
+
             {/* Submit */}
             <button
               type="submit"
-              className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-center text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer ">
+              disabled={loading}
+              className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-center text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer">
+              {loading ? "Verifying..." : "Verify Email"}
+            </button>
+
+            {/* Resend Code */}
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={timer > 0 || resendLoading}
+              className="w-full py-3 border border-gray-300 text-gray-700 font-medium rounded-md shadow hover:bg-gray-50 transition cursor-pointer mt-3">
               {timer > 0 ? (
                 <span>
                   Resend code <span className="text-[#FF0000]">({timer}s)</span>
                 </span>
+              ) : resendLoading ? (
+                "Resending..."
               ) : (
                 "Resend Code"
               )}
