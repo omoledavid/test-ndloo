@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { Heart, Info } from "lucide-react";
 import Image from "next/image";
 function MatchProfileDetails() {
   const [activeTab, setActiveTab] = useState("Appearance");
