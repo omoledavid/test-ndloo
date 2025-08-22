@@ -3,17 +3,17 @@ import ProfileCard from "@/components/dashboard/matches/card";
 import UserCard from "@/components/dashboard/matches/card";
 import MatchesHeader from "@/components/dashboard/matches/header";
 import CreateAccount from "./createaccount/page";
+import MatchProfileDetails from "@/components/dashboard/matches/details";
 export default function Home() {
   return (
-    <div className="flex items-start ">
-      {/* <Aside />
+    <div className="flex items-start bg-white ">
+      <Aside />
 
-      <div className="w-full" >
+      <div className="w-full">
         <MatchesHeader />
-      <ProfileCard/>
-      </div> */}
-
-      <CreateAccount />
+        <ProfileCard />
+        <MatchProfileDetails/>
+      </div>
     </div>
   );
 }

@@ -27,7 +27,7 @@ function Aside() {
   ];
 
   return (
-    <div className="h-screen w-[15%] hidden md:block  bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover text-white flex flex-col py-6">
+    <div className="h-screen w-[20%] hidden md:block  bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover text-white flex flex-col py-6">
       {/* Logo */}
       <div className="px-6 mb-5">
         <Image src={logo} alt="Logo" width={120} height={40} />
