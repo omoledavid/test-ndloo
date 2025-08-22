@@ -1,14 +1,14 @@
 import React from "react";
-import { Heart, MessageCircle, Phone, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import Image from "next/image";
 import gifty from "@/public/icons/gifty.svg";
 import instantMessaging from "@/public/icons/instant-message.svg";
 import like from "@/public/icons/like.svg";
 import next from "@/public/icons/next.svg";
-import matches from "@/public/images/match-profile.svg";
+// import matches from "@/public/images/match-profile.svg";
 export default function ProfileCard() {
   return (
-    <div className="max-w-sm mx-auto bg-white rounded-md overflow-hidden shadow-xl bg-[url('/images/match-profile.svg')] bg-no-repeat bg-center ">
+    <div className="max-w-sm w-[80%] mx-auto bg-white max-h-screen rounded-md overflow-hidden shadow-xl bg-[url('/images/match-profile.svg')] bg-no-repeat bg-contain ">
       {/* Main Image */}
       <div className="relative h-70">
         {/* Action buttons on the right */}

@@ -1,14 +1,14 @@
-import Aside from "@/components/dashboard/aside";
-import ProfileCard from "@/components/dashboard/matches/card";
-import UserCard from "@/components/dashboard/matches/card";
-import MatchesHeader from "@/components/dashboard/matches/header";
+// import Aside from "@/components/dashboard/aside";
+// import ProfileCard from "@/components/dashboard/matches/card";
+// import UserCard from "@/components/dashboard/matches/card";
+// import MatchesHeader from "@/components/dashboard/matches/header";
 import CreateAccount from "./createaccount/page";
-import MatchProfileDetails from "@/components/dashboard/matches/details";
-import LiveStream from "@/components/dashboard/matches/live";
+// import MatchProfileDetails from "@/components/dashboard/matches/details";
+// import LiveStream from "@/components/dashboard/matches/live";
 export default function Home() {
   return (
     <div className="flex items-start bg-white ">
-      <Aside />
+      {/* <Aside />
 
       <div className="w-full ">
         <MatchesHeader />
@@ -19,7 +19,8 @@ export default function Home() {
             <MatchProfileDetails />
           </div>
         </div>
-      </div>
+      </div> */}
+      <CreateAccount />
     </div>
   );
 }
