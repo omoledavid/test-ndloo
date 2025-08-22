@@ -98,7 +98,7 @@ function VerifyEmail() {
     }
 
     if (!user) {
-      alert("User data missing. Please sign up again.");
+      // alert("User data missing. Please sign up again.");
       return;
     }
 
