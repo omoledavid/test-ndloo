@@ -50,18 +50,37 @@ function VerifyEmail() {
   };
 
   const handleResend = async () => {
-    if (!user?.email) {
-      alert("User email missing. Please sign up again.");
+    if (
+      !user?.email ||
+      !user?.firstname ||
+      !user?.lastname ||
+      !user?.password
+    ) {
+      alert("User information missing. Please sign up again.");
       return;
     }
 
     try {
       setResendLoading(true);
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/v1/resend-otp`, {
-        email: user.email,
-      });
+      await axios.post(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/email/resend`,
+        {
+          email: user.email,
+          firstname: user.firstname,
+          lastname: user.lastname,
+          password: user.password,
+          password_confirmation: user.password,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
       setOtp(["", "", "", ""]);
       setTimer(60);
+      alert("Verification code resent successfully!");
     } catch (err) {
       console.error("Failed to resend OTP:", err);
       alert("Failed to resend code. Please try again.");
