@@ -14,7 +14,7 @@ export default function ProfileCard() {
          md:rounded-md shadow-xl
         bg-[url('/images/match-profile.svg')] bg-cover bg-center
         flex flex-col justify-between
-        md:max-w-md md:flex-1
+        md:max-w-sm md:flex-1
       ">
       {/* Main Image */}
       <div className="relative flex-1">
