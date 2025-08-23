@@ -2,7 +2,7 @@ import Aside from "@/components/dashboard/aside";
 import ProfileCard from "@/components/dashboard/matches/card";
 import MatchProfileDetails from "@/components/dashboard/matches/details";
 import MatchesHeader from "@/components/dashboard/matches/header";
-import LiveStream from "@/components/dashboard/matches/live";
+// import LiveStream from "@/components/dashboard/matches/live";
 
 function Dashboard() {
   return (
@@ -11,12 +11,12 @@ function Dashboard() {
       <div className="w-full">
         <MatchesHeader />
 
-        <div className="flex items-center justify-center h-[90vh] ">
-          <div className="w-1/2  ">
+        <div className="md:flex gap-6 md:py-6 justify-center">
+          
             <ProfileCard />
-          </div>
-          <div className="w-1/2 hidden md:block">
-            <LiveStream />
+          
+          <div className=" hidden md:block">
+      
             <MatchProfileDetails />
           </div>
         </div>
