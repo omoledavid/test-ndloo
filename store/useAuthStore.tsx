@@ -17,9 +17,9 @@ interface User {
 }
 
 interface LoginResponse {
-  token: string;
+data:{  token: string;
   user: User;
-}
+}}
 
 interface AuthState {
   token: string | null;
@@ -58,7 +58,7 @@ export const useAuthStore = create<AuthState>()(
             { headers: { "Content-Type": "application/json" } }
           );
 
-          // console.log(response.data.data);
+          console.log(response.data.data);
           
           const { token, user } = response.data.data;
           set({ token, user, loading: false });
@@ -146,7 +146,7 @@ export const useAuthStore = create<AuthState>()(
             { headers: { "Content-Type": "application/json" } }
           );
 
-          const { token, user } = res.data;
+          const { token, user } = res.data.data;
           set({ token, user, loading: false });
           // Cookies.set("auth_token", token, { expires: 7 });
           console.log("success");

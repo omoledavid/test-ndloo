@@ -22,7 +22,7 @@ export default function DateOfBirthForm() {
   const showCalender = async () => {
     const input = document.getElementById("date") as HTMLInputElement | null;
     if (input) {
-      input.showPicker ? input.showPicker() : input.click();
+      input.showPicker();
     }
   };
 
@@ -36,8 +36,7 @@ export default function DateOfBirthForm() {
       />
       <button
         className="border cursor-pointer inline-flex justify-between items-center rounded-md py-2 px-4 border-[#DDDDDD] bg-white w-full"
-        onClick={showCalender}
-      >
+        onClick={showCalender}>
         <span className="text-sm font-normal text-[#585858]">
           {dob || "Date of Birth"}
         </span>
@@ -46,8 +45,7 @@ export default function DateOfBirthForm() {
           height="30"
           viewBox="0 0 30 30"
           fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
+          xmlns="http://www.w3.org/2000/svg">
           <path
             fillRule="evenodd"
             clipRule="evenodd"
@@ -61,8 +59,7 @@ export default function DateOfBirthForm() {
               y1="14.4607"
               x2="2.0023"
               y2="14.0332"
-              gradientUnits="userSpaceOnUse"
-            >
+              gradientUnits="userSpaceOnUse">
               <stop stopColor="#FF0000" />
               <stop offset="1" stopColor="#FF6600" />
             </linearGradient>
