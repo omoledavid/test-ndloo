@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
 import Image from "next/image";
 import gifty from "@/public/icons/gifty.svg";
@@ -10,22 +10,44 @@ import { useMatchesStore } from "@/store/useMatchesStore";
 import { getRandomItem, calculateAge } from "@/lib/utils";
 
 export default function ProfileCard() {
-  const { matches, fetchMatches, loading, error } = useMatchesStore();
-  // let randomMatch = getRandomItem(matches);
-  const [randomMatch, setRandomMatch] = React.useState(getRandomItem(matches));
+  const { matches, fetchMatches } = useMatchesStore();
+
+  interface Match {
+    id: number;
+    attribute: {
+      firstname: string;
+      lastname: string;
+      dob: string;
+      is_online: boolean;
+      profile_image: string | null;
+      interests: string | null;
+    };
+  }
+  const [randomMatch, setRandomMatch] = useState(() =>
+    getRandomItem<Match>(matches)
+  );
 
   useEffect(() => {
     fetchMatches();
   }, [fetchMatches]);
 
-  const profileImage =
-    randomMatch?.item?.attribute?.profile_image || "/images/match-profile.svg";
+  // update randomMatch when matches are loaded
+  useEffect(() => {
+    if (matches.length > 0) {
+      setRandomMatch(getRandomItem(matches));
+    }
+  }, [matches]);
 
-  console.log("Matches:", matches);
-  console.log(
-    "Random Match profile picture:",
-    randomMatch.item.attribute.profile_image
-  );
+  if (!randomMatch) {
+    return (
+      <div className="w-full h-screen flex items-center justify-center text-white">
+        No matches found
+      </div>
+    );
+  }
+
+  const profileImage =
+    randomMatch.item.attribute.profile_image || "/images/match-profile.svg";
 
   return (
     <div
@@ -41,29 +63,17 @@ export default function ProfileCard() {
       <div className="relative flex-1">
         {/* Action buttons on the right */}
         <div className="absolute right-4 top-2/2 -translate-y-1/2 space-y-4">
-          <button className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
-            <Image src={gifty} alt="Gifty" className="w-12 h-12" />
-          </button>
-          <button className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
-            <Image
-              src={instantMessaging}
-              alt="instant messaging"
-              className="w-12 h-12"
-            />
-          </button>
-          <button className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
-            <Image src={like} alt="like" className="w-12 h-12" />
-          </button>
-          <button className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
-            <Image
-              src={next}
-              onClick={() => {
-                setRandomMatch(getRandomItem(matches));
-                console.log("Next Match:", randomMatch);
-              }}
-              alt="next"
-              className="w-12 h-12"
-            />
+          {[gifty, instantMessaging, like].map((icon, idx) => (
+            <button
+              key={idx}
+              className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
+              <Image src={icon} alt="action" className="w-12 h-12" />
+            </button>
+          ))}
+          <button
+            className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition"
+            onClick={() => setRandomMatch(getRandomItem(matches))}>
+            <Image src={next} alt="next" className="w-12 h-12" />
           </button>
         </div>
       </div>
@@ -75,18 +85,19 @@ export default function ProfileCard() {
         </button>
 
         <div className="flex items-center space-x-2 mb-2 text-white">
-          {randomMatch && randomMatch.item.attribute.is_online ? (
-            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-          ) : (
-            <div className="w-3 h-3 bg-gray-500 rounded-full"></div>
-          )}
+          <div
+            className={`w-3 h-3 rounded-full ${
+              randomMatch.item.attribute.is_online
+                ? "bg-green-500"
+                : "bg-gray-500"
+            }`}
+          />
           <h2 className="text-2xl font-bold">
-            {randomMatch
-              ? `${randomMatch.item.attribute.firstname} ${randomMatch.item.attribute.lastname}`
-              : "Loading..."}
+            {randomMatch.item.attribute.firstname}{" "}
+            {randomMatch.item.attribute.lastname}
           </h2>
           <span className="text-2xl font-light">
-            {randomMatch ? calculateAge(randomMatch.item.attribute.dob) : ""}
+            {calculateAge(randomMatch.item.attribute.dob)}
           </span>
         </div>
 
@@ -97,9 +108,9 @@ export default function ProfileCard() {
 
         {/* Tags */}
         <div className="flex flex-wrap gap-2">
-          {randomMatch?.item?.attribute?.interests
-            ?.split(",") // assuming interests is a comma-separated string
-            .slice(0, 3) // take first 3
+          {randomMatch.item.attribute.interests
+            ?.split(",")
+            .slice(0, 3)
             .map((interest, index) => (
               <span
                 key={index}
