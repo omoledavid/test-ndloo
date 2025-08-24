@@ -5,7 +5,7 @@ import mail from "@/public/icons/sms-edit.svg";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useAuthStore } from "@/store/useAuthStore"; 
+import { useAuthStore } from "@/store/useAuthStore";
 
 function Login() {
   const router = useRouter();

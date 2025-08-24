@@ -58,7 +58,9 @@ export const useAuthStore = create<AuthState>()(
             { headers: { "Content-Type": "application/json" } }
           );
 
-          const { token, user } = response.data;
+          // console.log(response.data.data);
+          
+          const { token, user } = response.data.data;
           set({ token, user, loading: false });
 
           // Cookies.set("auth_token", token, { expires: 7 });
