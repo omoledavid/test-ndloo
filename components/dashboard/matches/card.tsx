@@ -23,10 +23,10 @@ export default function ProfileCard() {
       interests: string | null;
     };
   }
-const [randomMatch, setRandomMatch] = useState<{
-  index: number;
-  item: Match;
-} | null>(matches.length > 0 ? getRandomItem(matches) : null);
+  const [randomMatch, setRandomMatch] = useState<{
+    index: number;
+    item: Match;
+  } | null>(matches.length > 0 ? getRandomItem(matches) : null);
 
   useEffect(() => {
     fetchMatches();
@@ -54,30 +54,29 @@ const [randomMatch, setRandomMatch] = useState<{
     <div
       className="
         w-full h-screen md:h-auto
-        md:rounded-md shadow-xl
+        md:rounded-md  shadow-xl
         bg-cover bg-center
         flex flex-col justify-between
-        md:max-w-sm md:flex-1
+        md:max-w-2xl md:flex-1 relative
       "
       style={{ backgroundImage: `url(${profileImage})` }}>
       {/* Main Image */}
-      <div className="relative flex-1">
-        {/* Action buttons on the right */}
-        <div className="absolute right-4 top-2/2 -translate-y-1/2 space-y-4">
-          {[gifty, instantMessaging, like].map((icon, idx) => (
-            <button
-              key={idx}
-              className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
-              <Image src={icon} alt="action" className="w-12 h-12" />
-            </button>
-          ))}
+
+      <div className="absolute right-6 top-4/5 -translate-y-1/2 space-y-4">
+        {[gifty, instantMessaging, like].map((icon, idx) => (
           <button
-            className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition"
-            onClick={() => setRandomMatch(getRandomItem(matches))}>
-            <Image src={next} alt="next" className="w-12 h-12" />
+            key={idx}
+            className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
+            <Image src={icon} alt="action" className="w-12 h-12" />
           </button>
-        </div>
+        ))}
+        <button
+          className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition"
+          onClick={() => setRandomMatch(getRandomItem(matches))}>
+          <Image src={next} alt="next" className="w-12 h-12" />
+        </button>
       </div>
+      <div className="relative flex-1">{/* Action buttons on the right */}</div>
 
       {/* Profile Info */}
       <div className="p-6 bg-gradient-to-t from-black/70 via-black/40 to-transparent">

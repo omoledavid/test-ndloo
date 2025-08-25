@@ -11,7 +11,7 @@ function Dashboard() {
       <div className="w-full">
         <MatchesHeader />
 
-        <div className="md:flex gap-6 md:py-6 justify-center">
+        <div className="md:flex md:py-6 justify-center">
           <ProfileCard />
           <div className=" hidden md:flex flex-col gap-6 md:w-1/2 lg:w-2/5">
             <LiveStream />
