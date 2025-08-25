@@ -34,7 +34,7 @@ function Login() {
       <BackgroundImageGradient />
 
       {/* right side */}
-      <div className="min-h-screen w-full md:w-1/2 flex items-center justify-center bg-white">
+      <div className=" w-full md:w-1/2 flex items-center justify-center bg-white">
         <div className="w-full max-w-md p-6">
           <NdlooLogo/>
           {/* Title */}

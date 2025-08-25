@@ -51,7 +51,7 @@ function CreateAccount() {
     <div className="h-screen w-full flex">
       <BackgroundImageGradient />
 
-      <div className="h-screen w-full md:w-1/2 flex items-center overflow-y-hidden justify-center bg-white">
+      <div className=" w-full md:w-1/2 flex items-center overflow-y-hidden justify-center bg-white">
         <div className="w-full max-w-md p-6">
           <NdlooLogo />
           <h1 className="text-3xl text-[#000000] font-semibold text-center">
@@ -147,7 +147,7 @@ function CreateAccount() {
             </button>
           </form>
 
-          <p className="text-center text-[#101010] mt-4">
+          <p className="text-center text-[#101010] mt-4 mb-12">
             Already have an account?{" "}
             <a
               href="/login"
