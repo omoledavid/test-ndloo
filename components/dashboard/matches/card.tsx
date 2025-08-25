@@ -24,7 +24,7 @@ export default function ProfileCard() {
     };
   }
   const [randomMatch, setRandomMatch] = useState(() =>
-    getRandomItem<Match>(matches)
+    matches.length > 0 ? getRandomItem<Match>(matches) : null
   );
 
   useEffect(() => {
