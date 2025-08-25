@@ -3,6 +3,7 @@ import { useState } from "react";
 import Image from "next/image";
 import eye from "@/public/icons/eye-slash.svg";
 import BackgroundImageGradient from "@/components/common/background";
+import NdlooLogo from "@/components/common/ndlooLogo";
 function NewPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -14,6 +15,7 @@ function NewPassword() {
       {/* right side */}
       <div className="min-h-screen w-full md:w-1/2 flex items-center justify-center bg-white">
         <div className="w-full max-w-md p-6">
+          <NdlooLogo />
           {/* Title */}
           <h1 className="text-3xl text-[#000000] font-semibold text-center">
             Fill in New Password

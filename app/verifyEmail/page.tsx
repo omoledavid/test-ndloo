@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import NdlooLogo from "@/components/common/ndlooLogo";
 function VerifyEmail() {
   const [otp, setOtp] = useState<string[]>(["", "", "", ""]);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -122,6 +123,7 @@ function VerifyEmail() {
       {/* right side */}
       <div className="min-h-screen w-full md:w-1/2 flex items-center justify-center bg-white">
         <div className="w-full max-w-md p-6">
+          <NdlooLogo/>
           {/* Title */}
           <h1 className="text-3xl text-[#000000] font-semibold text-center">
             Verify Your Email

@@ -7,6 +7,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import eye from "@/public/icons/eye-slash.svg";
 import mail from "@/public/icons/sms-edit.svg";
 import BackgroundImageGradient from "@/components/common/background";
+import NdlooLogo from "@/components/common/ndlooLogo";
 
 function CreateAccount() {
   const router = useRouter();
@@ -50,8 +51,9 @@ function CreateAccount() {
     <div className="h-screen w-full flex">
       <BackgroundImageGradient />
 
-      <div className="min-h-screen w-full md:w-1/2 flex items-center justify-center bg-white">
+      <div className="h-screen w-full md:w-1/2 flex items-center overflow-y-hidden justify-center bg-white">
         <div className="w-full max-w-md p-6">
+          <NdlooLogo />
           <h1 className="text-3xl text-[#000000] font-semibold text-center">
             Create a Ndloo account
           </h1>
@@ -59,7 +61,7 @@ function CreateAccount() {
             First step to begin your love story
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-3">
             <input
               type="text"
               name="firstname"

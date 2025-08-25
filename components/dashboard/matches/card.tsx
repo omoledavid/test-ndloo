@@ -23,9 +23,10 @@ export default function ProfileCard() {
       interests: string | null;
     };
   }
-  const [randomMatch, setRandomMatch] = useState(() =>
-    matches.length > 0 ? getRandomItem<Match>(matches) : null
-  );
+const [randomMatch, setRandomMatch] = useState<{
+  index: number;
+  item: Match;
+} | null>(matches.length > 0 ? getRandomItem(matches) : null);
 
   useEffect(() => {
     fetchMatches();

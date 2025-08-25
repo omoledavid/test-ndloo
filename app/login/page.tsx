@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthStore } from "@/store/useAuthStore";
+import NdlooLogo from "@/components/common/ndlooLogo";
 
 function Login() {
   const router = useRouter();
@@ -35,6 +36,7 @@ function Login() {
       {/* right side */}
       <div className="min-h-screen w-full md:w-1/2 flex items-center justify-center bg-white">
         <div className="w-full max-w-md p-6">
+          <NdlooLogo/>
           {/* Title */}
           <h1 className="text-3xl text-[#000000] font-semibold text-center">
             Welcome Back
