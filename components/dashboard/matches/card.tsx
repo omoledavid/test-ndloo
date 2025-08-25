@@ -57,26 +57,29 @@ export default function ProfileCard() {
         md:rounded-md  shadow-xl
         bg-cover bg-center
         flex flex-col justify-between
-        md:max-w-2xl md:flex-1 relative
+        md:max-w-2xl md:flex-1 
       "
       style={{ backgroundImage: `url(${profileImage})` }}>
       {/* Main Image */}
 
-      <div className="absolute right-6 top-4/5 -translate-y-1/2 space-y-4">
-        {[gifty, instantMessaging, like].map((icon, idx) => (
+      <div className="relative flex-1">
+        {/* Action buttons on the right */}
+
+        <div className="absolute right-6 top-11/12 space-y-4">
+          {[gifty, instantMessaging, like].map((icon, idx) => (
+            <button
+              key={idx}
+              className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
+              <Image src={icon} alt="action" className="w-12 h-12" />
+            </button>
+          ))}
           <button
-            key={idx}
-            className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition">
-            <Image src={icon} alt="action" className="w-12 h-12" />
+            className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition"
+            onClick={() => setRandomMatch(getRandomItem(matches))}>
+            <Image src={next} alt="next" className="w-12 h-12" />
           </button>
-        ))}
-        <button
-          className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition"
-          onClick={() => setRandomMatch(getRandomItem(matches))}>
-          <Image src={next} alt="next" className="w-12 h-12" />
-        </button>
+        </div>
       </div>
-      <div className="relative flex-1">{/* Action buttons on the right */}</div>
 
       {/* Profile Info */}
       <div className="p-6 bg-gradient-to-t from-black/70 via-black/40 to-transparent">

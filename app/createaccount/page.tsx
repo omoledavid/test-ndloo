@@ -14,7 +14,7 @@ function CreateAccount() {
   const signup = useAuthStore((state) => state.signup);
   const loading = useAuthStore((state) => state.loading);
   const error = useAuthStore((state) => state.error);
-  const user = useAuthStore((state) => state.user);
+  // const user = useAuthStore((state) => state.user);
   const [form, setForm] = useState({
     firstname: "",
     lastname: "",
