@@ -53,7 +53,7 @@ export default function ProfileCard() {
   return (
     <div
       className="
-        w-full h-screen md:h-auto
+        w-full h-screen md:h-[85vh]
         md:rounded-md  shadow-xl
         bg-cover bg-center
         flex flex-col justify-between
@@ -65,7 +65,7 @@ export default function ProfileCard() {
       <div className="relative flex-1">
         {/* Action buttons on the right */}
 
-        <div className="absolute right-6 top-11/12 space-y-4">
+        <div className="absolute right-6 bottom-6 space-y-4">
           {[gifty, instantMessaging, like].map((icon, idx) => (
             <button
               key={idx}

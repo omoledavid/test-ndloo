@@ -13,7 +13,7 @@ function MatchProfileDetails() {
   ];
 
   return (
-    <div className="max-w-lg mx-auto bg-white rounded-2xl overflow-hidden shadow-lg">
+    <div className="max-w-lg mx-auto bg-white rounded-2xl overflow-hidden shadow-sm">
       {/* Profile Image Section */}
       <div className="relative">
         <Image
