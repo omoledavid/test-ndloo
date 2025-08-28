@@ -17,9 +17,8 @@ interface User {
 }
 
 interface LoginResponse {
-data:{  token: string;
-  user: User;
-}}
+  data: { token: string; user: User };
+}
 
 interface AuthState {
   token: string | null;
@@ -53,13 +52,13 @@ export const useAuthStore = create<AuthState>()(
         set({ loading: true, error: null });
         try {
           const response = await axios.post<LoginResponse>(
-            `${BASE_URL}/v1/login?language=en`,
+            `${BASE_URL}/v1/login`,
             { email, password },
             { headers: { "Content-Type": "application/json" } }
           );
 
           console.log(response.data.data);
-          
+
           const { token, user } = response.data.data;
           set({ token, user, loading: false });
 
@@ -101,7 +100,7 @@ export const useAuthStore = create<AuthState>()(
             },
             loading: false,
           });
-          return true
+          return true;
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
             const axiosError = err as AxiosError<{
@@ -119,7 +118,7 @@ export const useAuthStore = create<AuthState>()(
           } else {
             set({ error: "An unexpected error occurred.", loading: false });
           }
-          return false
+          return false;
         }
       },
 

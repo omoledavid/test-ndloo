@@ -5,17 +5,21 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import AsideMenu from "./asideMenu";
-
+import matches from "@/public/icons/lovely.svg";
+import messages from "@/public/icons/messages.svg";
+import mycircle from "@/public/icons/heart.svg";
+import more from "@/public/icons/more.svg";
+import golive from "@/public/icons/video-play.svg";
 const mobileNavItems = [
-  { label: "Matches", href: "/dashboard", icon: "/icons/lovely.png" },
-  { label: "Explore", href: "/dashboard/explore", icon: "/icons/more.svg" },
+  { label: "Matches", href: "/dashboard", icon: matches },
+  { label: "Go live", href: "/dashboard/live", icon: golive },
   {
     label: "Messages",
     href: "/dashboard/messages",
-    icon: "/icons/messages.png",
+    icon: messages,
   },
-  { label: "My Likes", href: "/dashboard/likes", icon: "/icons/heart.png" },
-  { label: "More", href: "/dashboard/more", icon: "/icons/more.svg" },
+  { label: "My Circle", href: "/dashboard/circles", icon: mycircle },
+  { label: "More", href: "/dashboard/more", icon: more },
 ];
 
 export function MobileBottomNav() {

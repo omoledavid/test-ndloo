@@ -21,7 +21,8 @@ function Login() {
     e.preventDefault();
 
     try {
-      await login(email, password); // use zustand login
+      await login(email, password);
+
       router.push("/dashboard"); // navigate after success
     } catch {
       // error state is already managed in Zustand

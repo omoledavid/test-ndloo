@@ -1,9 +1,13 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { MapPin } from "lucide-react";
-import Image from "next/image";
+// import { MapPin } from "lucide-react";
+// import Image from "next/image";
 import axios from "axios";
-
+// import ProfileCardDemo from "@/components/dashboard/circles/profileCard";
+import { useCircleStore } from "@/store/useCircleStore";
+import { useAuthStore } from "@/store/useAuthStore";
+import MyCircleCard from "@/components/dashboard/circles/profileCard";
+import SearchAndFilter from "@/components/dashboard/circles/searchAndFilter";
 interface User {
   id: string;
   name: string;
@@ -13,30 +17,39 @@ interface User {
   lastActive: string; // e.g. "3 days ago"
 }
 
-const endpoints = {
-  whoLikesMe: "/api/users/who-likes-me",
-  myLikes: "/api/users/my-likes",
-  myDislikes: "/api/users/my-dislikes",
-  blockedUsers: "/api/users/blocked",
-};
-
 function CirclesPage() {
-  const [activeTab, setActiveTab] =
-    useState<keyof typeof endpoints>("whoLikesMe");
+  const { token } = useAuthStore();
+  const { circle, fetchCircle } = useCircleStore();
+  useEffect(() => {
+    if (token) {
+      console.log("Fetching circle data with token:", token);
+
+      fetchCircle(token);
+    }
+  }, [fetchCircle, token]);
+
+  console.log("Circle Data:", circle);
+
+  const [activeTab, setActiveTab] = useState();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchUsers(activeTab);
-  }, [activeTab]);
+  // useEffect(() => {
+  //   fetchUsers(activeTab);
+  // }, [activeTab]);
 
-  const fetchUsers = async (tab: keyof typeof endpoints) => {
+  const fetchUsers = async (token) => {
     setLoading(true);
     try {
-      const res = await axios.get(endpoints[tab], {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
-      setUsers(res.data);
+      const res = await axios.get(
+        "https://dev-api.ndloo.com/api/v1/user/my-circle",
+        {
+          headers: { Authorization: `Bearer ${token})}` },
+        }
+      );
+
+      console.log("Users API Response:", res.data);
+      // setUsers(res.data);
     } catch (error) {
       console.error("Failed to fetch users", error);
     } finally {
@@ -45,12 +58,13 @@ function CirclesPage() {
   };
 
   return (
-    <div className="px-4  w-full ">
+    <div className="md:px-4 bg-black h-full  w-full ">
+      <SearchAndFilter />
       {/* Top buttons */}
-      <div className="flex  gap-3 mb-6">
+      <div className="flex justify-center px-2 py-2 gap-3 mb-6">
         <button
           onClick={() => setActiveTab("whoLikesMe")}
-          className={`px-4 py-2 rounded-md cursor-pointer text-sm font-medium ${
+          className={`md:px-4 md:py-2 rounded-md cursor-pointer text-sm font-medium ${
             activeTab === "whoLikesMe"
               ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
               : "bg-gray-200 text-gray-700"
@@ -86,53 +100,31 @@ function CirclesPage() {
         </button>
       </div>
 
+      {/* <ProfileCardDemo /> */}
+
       {/* User grid */}
       {loading ? (
         <p className="text-center text-gray-500">Loading...</p>
       ) : users.length === 0 ? (
         <p className="text-center text-gray-500">No users found</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2  md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {users.map((user) => (
-            <ProfileCard key={user.id} user={user} />
+            <MyCircleCard
+              key={user.id}
+              image={user.avatar}
+              name={user.name}
+              age={user.age}
+              distance={user.location}
+              timeAgo={user.lastActive}
+              isOnline={false}
+              tags={["5 km away", "Looking for company"]}
+              description="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+              className=""
+            />
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-function ProfileCard({ user }: { user: User }) {
-  return (
-    <div className="relative bg-white rounded-2xl overflow-hidden shadow-md">
-      <Image
-        src={user.avatar}
-        alt={user.name}
-        width={400}
-        height={300}
-        className="w-full h-64 object-cover"
-      />
-      <div className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md">
-        {user.lastActive}
-      </div>
-      <button className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white text-xs px-2 py-1 rounded-md">
-        Unblock
-      </button>
-
-      <div className="p-3 bg-gradient-to-t from-black/80 via-black/60 to-transparent absolute bottom-0 w-full text-white">
-        <h3 className="text-lg font-semibold">
-          {user.name} {user.age}
-        </h3>
-        <p className="flex items-center text-sm mt-1">
-          <MapPin size={14} className="mr-1" /> {user.location}
-        </p>
-        <div className="mt-2 flex flex-wrap gap-2 text-xs">
-          <span className="px-2 py-1 bg-red-500 rounded-md">5 km away</span>
-          <span className="px-2 py-1 bg-gray-700 rounded-md">
-            Looking for company
-          </span>
-        </div>
-      </div>
     </div>
   );
 }

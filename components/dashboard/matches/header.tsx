@@ -16,10 +16,10 @@ function MatchesHeader() {
   return (
     <>
       {/* Desktop / Tablet Header */}
-      <div className="hidden md:flex items-center justify-between px-6 py-5 w-full bg-white text-[#000000] font-semibold border-b border-[#D1D1D1]">
+      <div className="hidden md:flex items-center justify-between px-10 py-5 w-full bg-white text-[#000000] font-semibold border-b border-[#D1D1D1]">
         {/* Left Section */}
         <h2 className="text-lg lg:text-xl">
-          {title}{" "}
+         My {title}{" "}
           <span role="img" aria-label="heart-eyes">
             😍
           </span>

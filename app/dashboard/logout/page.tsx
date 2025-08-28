@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/useAuthStore"; // adjust path
+import { useAuthStore } from "@/store/useAuthStore"; 
 function LogoutPage() {
   const router = useRouter();
   const { logout } = useAuthStore();
