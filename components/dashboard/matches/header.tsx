@@ -2,7 +2,10 @@
 import Image from "next/image";
 import filter from "@/public/images/filter.svg";
 import profile from "@/public/images/profile.svg";
+import matchesIcon from "@/public/icons/matchesIcon.svg";
+import ndlooGradient from "@/public/images/ndlooGradient.svg";
 import { usePathname } from "next/navigation";
+import { useAuthStore } from "@/store/useAuthStore";
 
 function MatchesHeader() {
   const pathname = usePathname();
@@ -12,14 +15,17 @@ function MatchesHeader() {
 
   // Capitalize first letter
   const title = currentPage.charAt(0).toUpperCase() + currentPage.slice(1);
-
+  //  get user from auth store
+  const { user } = useAuthStore();
+  console.log("User:", user);
+  const profileImage = user?.attribute?.profile_image || profile;
   return (
     <>
       {/* Desktop / Tablet Header */}
-      <div className="hidden md:flex items-center justify-between px-10 py-5 w-full bg-white text-[#000000] font-semibold border-b border-[#D1D1D1]">
+      <div className="hidden md:flex items-center justify-between px-10 py-5 w-full bg-white text-[#000000] font-semibold border-b-2 border-[#D1D1D1]">
         {/* Left Section */}
         <h2 className="text-lg lg:text-xl">
-         My {title}{" "}
+          My {title}{" "}
           <span role="img" aria-label="heart-eyes">
             😍
           </span>
@@ -42,7 +48,7 @@ function MatchesHeader() {
             className="cursor-pointer"
           />
           <Image
-            src={profile}
+            src={profileImage}
             width={32}
             height={32}
             alt="profile"
@@ -52,14 +58,26 @@ function MatchesHeader() {
       </div>
 
       {/* Mobile Header */}
-      <div className="flex md:hidden items-center py-4 px-2 w-full bg-black ">
-        <Image
-          src="/images/ndlooWhite.svg"
-          alt="logo"
-          width={120}
-          height={40}
-          className="cursor-pointer"
-        />
+      <div className="md:hidden flex items-center py-3 px-4 justify-between w-full">
+        <div className=" ">
+          <Image
+            src={ndlooGradient}
+            alt="logo"
+            width={120}
+            height={40}
+            className="cursor-pointer"
+          />
+        </div>
+
+        <div className="">
+          <Image
+            src={matchesIcon}
+            alt="logo"
+            width={50}
+            height={50}
+            className="cursor-pointer"
+          />
+        </div>
       </div>
     </>
   );

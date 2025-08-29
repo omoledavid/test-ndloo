@@ -79,136 +79,135 @@ function MyCircleCard({
 export default MyCircleCard;
 
 // Demo component showing multiple profile cards
-// const ProfileCardDemo = () => {
-//   const sampleProfiles = [
-//     {
-//       image: virtueDp,
-//       name: "Virtue Andrew",
-//       age: 23,
-//       description:
-//         "Hello I'm a playful young girl ready to company you I will spend time. I'm 22",
-//       tags: ["18-25", "Videos", "Photos"],
-//       isOnline: true,
-//     },
-//     {
-//       image: andrea,
-//       name: "Sarah Johnson",
-//       age: 25,
-//       description:
-//         "Love traveling and meeting new people. Looking for genuine connections!",
-//       tags: ["21-30", "Travel", "Music"],
-//       isOnline: false,
-//       timeAgo: "1 day ago",
-//       distance: "23 kilometers away from you",
-//     },
-//     {
-//       image: kira,
-//       name: "Emma Wilson",
-//       age: 28,
-//       description:
-//         "Fitness enthusiast and coffee lover. Let's explore the city together!",
-//       tags: ["25-35", "Fitness", "Coffee"],
-//       isOnline: true,
-//       timeAgo: "2 hours ago",
-//       distance: "8 kilometers away from you",
-//     },
-//     {
-//       image: andrea,
-//       name: "Sarah Johnson",
-//       age: 25,
-//       description:
-//         "Love traveling and meeting new people. Looking for genuine connections!",
-//       tags: ["21-30", "Travel", "Music"],
-//       isOnline: false,
-//       timeAgo: "1 day ago",
-//       distance: "23 kilometers away from you",
-//     },
-//     {
-//       image: andrea,
-//       name: "Sarah Johnson",
-//       age: 25,
-//       description:
-//         "Love traveling and meeting new people. Looking for genuine connections!",
-//       tags: ["21-30", "Travel", "Music"],
-//       isOnline: false,
-//       timeAgo: "1 day ago",
-//       distance: "23 kilometers away from you",
-//     },
-//     {
-//       image: virtueDp,
-//       name: "Virtue Andrew",
-//       age: 23,
-//       description:
-//         "Hello I'm a playful young girl ready to company you I will spend time. I'm 22",
-//       tags: ["18-25", "Videos", "Photos"],
-//       isOnline: true,
-//     },
-//     {
-//       image: andrea,
-//       name: "Sarah Johnson",
-//       age: 25,
-//       description:
-//         "Love traveling and meeting new people. Looking for genuine connections!",
-//       tags: ["21-30", "Travel", "Music"],
-//       isOnline: false,
-//       timeAgo: "1 day ago",
-//       distance: "23 kilometers away from you",
-//     },
-//     {
-//       image: kira,
-//       name: "Emma Wilson",
-//       age: 28,
-//       description:
-//         "Fitness enthusiast and coffee lover. Let's explore the city together!",
-//       tags: ["25-35", "Fitness", "Coffee"],
-//       isOnline: true,
-//       timeAgo: "2 hours ago",
-//       distance: "8 kilometers away from you",
-//     },
-//     {
-//       image: kira,
-//       name: "Emma Wilson",
-//       age: 28,
-//       description:
-//         "Fitness enthusiast and coffee lover. Let's explore the city together!",
-//       tags: ["25-35", "Fitness", "Coffee"],
-//       isOnline: true,
-//       timeAgo: "2 hours ago",
-//       distance: "8 kilometers away from you",
-//     },
-//     {
-//       image: kira,
-//       name: "Emma Wilson",
-//       age: 28,
-//       description:
-//         "Fitness enthusiast and coffee lover. Let's explore the city together!",
-//       tags: ["25-35", "Fitness", "Coffee"],
-//       isOnline: true,
-//       timeAgo: "2 hours ago",
-//       distance: "8 kilometers away from you",
-//     },
-//   ];
+export const ProfileCardDemo = () => {
+  const sampleProfiles = [
+    {
+      image: virtueDp,
+      name: "Virtue Andrew",
+      age: 23,
+      description:
+        "Hello I'm a playful young girl ready to company you I will spend time. I'm 22",
+      tags: ["18-25", "Videos", "Photos"],
+      isOnline: true,
+    },
+    {
+      image: andrea,
+      name: "Sarah Johnson",
+      age: 25,
+      description:
+        "Love traveling and meeting new people. Looking for genuine connections!",
+      tags: ["21-30", "Travel", "Music"],
+      isOnline: false,
+      timeAgo: "1 day ago",
+      distance: "23 kilometers away from you",
+    },
+    {
+      image: kira,
+      name: "Emma Wilson",
+      age: 28,
+      description:
+        "Fitness enthusiast and coffee lover. Let's explore the city together!",
+      tags: ["25-35", "Fitness", "Coffee"],
+      isOnline: true,
+      timeAgo: "2 hours ago",
+      distance: "8 kilometers away from you",
+    },
+    {
+      image: andrea,
+      name: "Sarah Johnson",
+      age: 25,
+      description:
+        "Love traveling and meeting new people. Looking for genuine connections!",
+      tags: ["21-30", "Travel", "Music"],
+      isOnline: false,
+      timeAgo: "1 day ago",
+      distance: "23 kilometers away from you",
+    },
+    {
+      image: andrea,
+      name: "Sarah Johnson",
+      age: 25,
+      description:
+        "Love traveling and meeting new people. Looking for genuine connections!",
+      tags: ["21-30", "Travel", "Music"],
+      isOnline: false,
+      timeAgo: "1 day ago",
+      distance: "23 kilometers away from you",
+    },
+    {
+      image: virtueDp,
+      name: "Virtue Andrew",
+      age: 23,
+      description:
+        "Hello I'm a playful young girl ready to company you I will spend time. I'm 22",
+      tags: ["18-25", "Videos", "Photos"],
+      isOnline: true,
+    },
+    {
+      image: andrea,
+      name: "Sarah Johnson",
+      age: 25,
+      description:
+        "Love traveling and meeting new people. Looking for genuine connections!",
+      tags: ["21-30", "Travel", "Music"],
+      isOnline: false,
+      timeAgo: "1 day ago",
+      distance: "23 kilometers away from you",
+    },
+    {
+      image: kira,
+      name: "Emma Wilson",
+      age: 28,
+      description:
+        "Fitness enthusiast and coffee lover. Let's explore the city together!",
+      tags: ["25-35", "Fitness", "Coffee"],
+      isOnline: true,
+      timeAgo: "2 hours ago",
+      distance: "8 kilometers away from you",
+    },
+    {
+      image: kira,
+      name: "Emma Wilson",
+      age: 28,
+      description:
+        "Fitness enthusiast and coffee lover. Let's explore the city together!",
+      tags: ["25-35", "Fitness", "Coffee"],
+      isOnline: true,
+      timeAgo: "2 hours ago",
+      distance: "8 kilometers away from you",
+    },
+    {
+      image: kira,
+      name: "Emma Wilson",
+      age: 28,
+      description:
+        "Fitness enthusiast and coffee lover. Let's explore the city together!",
+      tags: ["25-35", "Fitness", "Coffee"],
+      isOnline: true,
+      timeAgo: "2 hours ago",
+      distance: "8 kilometers away from you",
+    },
+  ];
 
-//   return (
-//     <div className="min-h-screen p-4">
-//       <div className="max-w-7xl mx-auto">
-//         {/* <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">
-//           Profile Card Component Demo
-//         </h1> */}
+  return (
+    <div className="h-[70vh]  overflow-scroll p-4">
+      <div className="max-w-7xl mx-auto">
+        {/* <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">
+          Profile Card Component Demo
+        </h1> */}
 
-//         {/* Grid layout for responsive cards */}
-//         <div className="grid grid-cols-1 sm:grid-cols-2  md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-//           {sampleProfiles.map((profile, index) => (
-//             <MyCircleCard
-//               key={index}
-//               {...profile}
-//               className="transform hover:scale-105 transition-transform duration-300"
-//             />
-//           ))}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
+        {/* Grid layout for responsive cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2  md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {sampleProfiles.map((profile, index) => (
+            <MyCircleCard
+              key={index}
+              {...profile}
+              className="transform hover:scale-105 transition-transform duration-300"
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 
-// export default ProfileCardDemo;

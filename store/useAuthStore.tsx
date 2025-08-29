@@ -17,11 +17,16 @@ interface User {
 }
 
 interface LoginResponse {
-  data: { token: string; user: User };
+  data: {
+    token: string;
+    token_expiry_time: string; // ISO timestamp
+    user: User;
+  };
 }
 
 interface AuthState {
   token: string | null;
+  tokenExpiry: string | null;
   user: User | null;
   loading: boolean;
   error: string | null;
@@ -44,6 +49,7 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
+      tokenExpiry: null,
       user: null,
       loading: false,
       error: null,
@@ -59,8 +65,8 @@ export const useAuthStore = create<AuthState>()(
 
           console.log(response.data.data);
 
-          const { token, user } = response.data.data;
-          set({ token, user, loading: false });
+          const { token, token_expiry_time, user } = response.data.data;
+          set({ token, tokenExpiry: token_expiry_time, user, loading: false });
 
           // Cookies.set("auth_token", token, { expires: 7 });
         } catch (err: unknown) {
@@ -167,7 +173,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        set({ token: null, user: null, error: null });
+        set({ token: null, tokenExpiry: null, user: null, error: null });
         // Cookies.remove("auth_token");
       },
 
@@ -175,7 +181,11 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "auth-storage",
-      partialize: (state) => ({ token: state.token, user: state.user }),
+      partialize: (state) => ({
+        token: state.token,
+        tokenExpiry: state.tokenExpiry,
+        user: state.user,
+      }),
     }
   )
 );

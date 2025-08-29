@@ -54,7 +54,7 @@ export default function ProfileCard() {
     <div
       className="
         w-full h-screen md:h-[85vh]
-        md:rounded-md  shadow-xl
+        md:rounded-md shadow-xl
         bg-cover bg-center
         flex flex-col justify-between
         md:max-w-2xl md:flex-1 
@@ -65,7 +65,7 @@ export default function ProfileCard() {
       <div className="relative flex-1">
         {/* Action buttons on the right */}
 
-        <div className="absolute right-6 bottom-6 space-y-4">
+        <div className="absolute right-6 bottom-0 md:top-11/12 space-y-4">
           {[gifty, instantMessaging, like].map((icon, idx) => (
             <button
               key={idx}
@@ -75,7 +75,9 @@ export default function ProfileCard() {
           ))}
           <button
             className="w-12 h-12 cursor-pointer rounded-full flex items-center justify-center shadow-md hover:scale-105 transition"
-            onClick={() => setRandomMatch(getRandomItem(matches))}>
+            onClick={() => setRandomMatch(getRandomItem(matches))
+
+            }>
             <Image src={next} alt="next" className="w-12 h-12" />
           </button>
         </div>

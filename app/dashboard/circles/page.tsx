@@ -3,10 +3,11 @@ import React, { useState, useEffect } from "react";
 // import { MapPin } from "lucide-react";
 // import Image from "next/image";
 import axios from "axios";
-// import ProfileCardDemo from "@/components/dashboard/circles/profileCard";
 import { useCircleStore } from "@/store/useCircleStore";
 import { useAuthStore } from "@/store/useAuthStore";
-import MyCircleCard from "@/components/dashboard/circles/profileCard";
+import MyCircleCard, {
+  ProfileCardDemo,
+} from "@/components/dashboard/circles/profileCard";
 import SearchAndFilter from "@/components/dashboard/circles/searchAndFilter";
 interface User {
   id: string;
@@ -38,30 +39,30 @@ function CirclesPage() {
   //   fetchUsers(activeTab);
   // }, [activeTab]);
 
-  const fetchUsers = async (token) => {
-    setLoading(true);
-    try {
-      const res = await axios.get(
-        "https://dev-api.ndloo.com/api/v1/user/my-circle",
-        {
-          headers: { Authorization: `Bearer ${token})}` },
-        }
-      );
+  // const fetchUsers = async (token) => {
+  //   setLoading(true);
+  //   try {
+  //     const res = await axios.get(
+  //       "https://dev-api.ndloo.com/api/v1/user/my-circle",
+  //       {
+  //         headers: { Authorization: `Bearer ${token})}` },
+  //       }
+  //     );
 
-      console.log("Users API Response:", res.data);
-      // setUsers(res.data);
-    } catch (error) {
-      console.error("Failed to fetch users", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     console.log("Users API Response:", res.data);
+  //     // setUsers(res.data);
+  //   } catch (error) {
+  //     console.error("Failed to fetch users", error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   return (
-    <div className="md:px-4 bg-black h-full  w-full ">
+    <div className="md:px-4 bg-black md:bg-white h-full  w-full ">
       <SearchAndFilter />
       {/* Top buttons */}
-      <div className="flex justify-center px-2 py-2 gap-3 mb-6">
+      <div className="flex md:justify-start justify-center w-full px-2 py-2 gap-3 mb-6">
         <button
           onClick={() => setActiveTab("whoLikesMe")}
           className={`md:px-4 md:py-2 rounded-md cursor-pointer text-sm font-medium ${
@@ -93,14 +94,14 @@ function CirclesPage() {
           onClick={() => setActiveTab("blockedUsers")}
           className={`px-4 py-2 rounded-md cursor-pointer text-sm font-medium ${
             activeTab === "blockedUsers"
-              ? "bg-black text-white"
+              ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
               : "bg-gray-200 text-gray-700"
           }`}>
           Blocked users
         </button>
       </div>
 
-      {/* <ProfileCardDemo /> */}
+      <ProfileCardDemo />
 
       {/* User grid */}
       {loading ? (

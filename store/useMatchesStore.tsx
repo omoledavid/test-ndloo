@@ -85,6 +85,7 @@ export const useMatchesStore = create<MatchesState>()(
               },
             }
           );
+          console.log("Matches API Response:", res.data);
 
           set({ matches: res.data.data.matches, loading: false });
         } catch (err: unknown) {
