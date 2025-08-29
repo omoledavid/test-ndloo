@@ -18,7 +18,7 @@ export default function DashboardLayout({
       <div className="w-full">
         <MatchesHeader />
 
-        <div className="md:flex md:py-6 justify-center h-full">{children}</div>
+        <div className="md:flex justify-center h-full">{children}</div>
         <MobileBottomNav />
       </div>
     </div>

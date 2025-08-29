@@ -23,7 +23,7 @@ function Login() {
     try {
       await login(email, password);
 
-      router.push("/dashboard"); // navigate after success
+      router.push("/dashboard/matches"); // navigate after success
     } catch {
       // error state is already managed in Zustand
     }
