@@ -53,7 +53,7 @@ interface MatchesState {
   loading: boolean;
   error: string | null;
 
-  fetchMatches: () => Promise<void>;
+  fetchMatches: () => Promise<Match[] | null>;
   clearMatches: () => void;
 }
 
@@ -67,10 +67,9 @@ export const useMatchesStore = create<MatchesState>()(
       fetchMatches: async () => {
         const token = useAuthStore.getState().token;
 
-        console.log("fetching matches with token:", token);
         if (!token) {
           set({ error: "No auth token found. Please login.", loading: false });
-          return;
+          return null;
         }
 
         set({ loading: true, error: null });
@@ -85,10 +84,13 @@ export const useMatchesStore = create<MatchesState>()(
               },
             }
           );
-          console.log("Matches API Response:", res.data);
 
-          set({ matches: res.data.data.matches, loading: false });
+          const matches = res.data.data.matches;
+          set({ matches, loading: false });
+          return matches;
         } catch (err: unknown) {
+          console.error("Fetch matches failed:", err);
+
           if (axios.isAxiosError(err)) {
             const axiosError = err as AxiosError<{ message?: string }>;
             set({
@@ -103,6 +105,7 @@ export const useMatchesStore = create<MatchesState>()(
               loading: false,
             });
           }
+          return null;
         }
       },
 

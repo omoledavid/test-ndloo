@@ -47,29 +47,29 @@ export default function AsideMenu({
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
 
-  useEffect(() => {
-    if (!token || !user?.id) return;
+  // useEffect(() => {
+  //   if (!token || !user?.id) return;
 
-    axios
-      .get(`https://api.ndloo.com/api/profile/${user.id}`, {
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      })
-      .then((res) => {
-        const data = res.data?.data?.profile;
-        if (data) {
-          setProfile({
-            firstname: data.firstname,
-            lastname: data.lastname,
-            avatar: data.avatar,
-          });
-        }
-      })
-      .catch((err) => console.error("Failed to fetch profile:", err));
-  }, [token, user?.id]);
+  //   axios
+  //     .get(`https://api.ndloo.com/api/profile/${user.id}`, {
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Accept: "application/json",
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //     })
+  //     .then((res) => {
+  //       const data = res.data?.data?.profile;
+  //       if (data) {
+  //         setProfile({
+  //           firstname: data.firstname,
+  //           lastname: data.lastname,
+  //           avatar: data.avatar,
+  //         });
+  //       }
+  //     })
+  //     .catch((err) => console.error("Failed to fetch profile:", err));
+  // }, [token, user?.id]);
 
   const handleNavClick = async (item: (typeof navItems)[number]) => {
     if (item.label === "Logout") {
