@@ -14,8 +14,8 @@ interface User {
   lastname?: string;
   password: string;
   password_confirmation: string;
-  user: string;
-  relationship: {
+  user?: string;
+  relationship?: {
     images?: [
       {
         type?: string;
