@@ -2,17 +2,18 @@
 import React, { useEffect, useState } from "react";
 import ProfileCard from "@/components/dashboard/matches/profileCard";
 import { useAuthStore } from "@/store/useAuthStore";
-import axios from "axios";
-import { AxiosError } from "axios";
+// import axios from "axios";
+// import { AxiosError } from "axios";
 import { Match } from "@/types/Matches";
 import { useMatchesStore } from "@/store/useMatchesStore";
+import { getRandomItem } from "@/lib/utils";
 function MatchesPage() {
   console.log("Rendering MatchesPage");
   const [matches, setMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { token, user } = useAuthStore();
-
+  let ransdomMatch;
   console.log("Auth Store - Token:", token);
   console.log("Auth Store - User:", user);
 
@@ -24,8 +25,11 @@ function MatchesPage() {
         const data = await useMatchesStore.getState().fetchMatches();
 
         console.log("Fetched matches data:", data);
+        ransdomMatch = getRandomItem(data);
 
-        // setMatches(data || []);
+        console.log("Random Match:", ransdomMatch);
+
+        setMatches(ransdomMatch.item ? [ransdomMatch.item] : []);
       } catch (err) {
         console.log(err);
 
@@ -75,7 +79,7 @@ function MatchesPage() {
   if (error) return <p className="text-red-500">{error}</p>;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full ">
       {matches.map((user) => (
         <ProfileCard key={user.id} user={user} distance={5} />
       ))}

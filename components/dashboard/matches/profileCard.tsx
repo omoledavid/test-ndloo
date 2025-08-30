@@ -1,11 +1,14 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
-import { Heart, MessageCircle, Gift, ArrowRight } from "lucide-react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 dayjs.extend(relativeTime);
 import { User } from "@/types/Matches";
+import gifty from "@/public/icons/gifty.svg";
+import like from "@/public/icons/like.svg";
+import next from "@/public/icons/next.svg";
+import instantMessage from "@/public/icons/instant-message.svg";
 interface ProfileCardProps {
   user: User;
   distance?: number; // kilometers
@@ -40,7 +43,7 @@ export default function ProfileCard({
 
   return (
     <div
-      className="relative w-full h-[550px] rounded-2xl overflow-hidden shadow-lg"
+      className="relative w-full md:h-[550px] h-[86vh] md:rounded-2xl overflow-hidden shadow-lg"
       onClick={handleNextImage}>
       {/* Background/Profile Image */}
       <Image
@@ -54,38 +57,42 @@ export default function ProfileCard({
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
 
       {/* Action buttons (right side) */}
-      <div className="absolute right-3 top-1/3 flex flex-col space-y-4 z-20">
+      <div className="absolute right-3 top-3/5 flex flex-col space-y-4 z-20">
         <button
           onClick={(e) => {
             e.stopPropagation();
             onGift?.();
           }}
-          className="bg-red-600 rounded-full p-3 shadow-lg">
-          <Gift className="text-white" size={20} />
+          className=" rounded-full">
+          <Image src={gifty} alt="gift" className="w-10 h-10  cursor-pointer" />
         </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
             onLike?.();
           }}
-          className="bg-red-600 rounded-full p-3 shadow-lg">
-          <Heart className="text-white" size={20} />
+          className=" rounded-full">
+          <Image src={like} alt="like" className="w-10 h-10  cursor-pointer" />
         </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
             onMessage?.();
           }}
-          className="bg-red-600 rounded-full p-3 shadow-lg">
-          <MessageCircle className="text-white" size={20} />
+          className=" rounded-full">
+          <Image
+            src={instantMessage}
+            alt="message"
+            className="w-10 h-10 cursor-pointer"
+          />
         </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
             onNext?.();
           }}
-          className="bg-red-600 rounded-full p-3 shadow-lg">
-          <ArrowRight className="text-white" size={20} />
+          className="rounded-full">
+          <Image src={next} alt="next" className="w-10 h-10  cursor-pointer" />
         </button>
       </div>
 
@@ -113,7 +120,7 @@ export default function ProfileCard({
           {interests.map((interest) => (
             <span
               key={interest}
-              className="px-3 py-1 bg-white/10 rounded-full text-xs">
+              className="px-3 py-2 border border-white rounded-lg text-xs">
               {interest}
             </span>
           ))}
