@@ -14,6 +14,68 @@ interface User {
   lastname?: string;
   password: string;
   password_confirmation: string;
+  user: string;
+  relationship: {
+    images?: [
+      {
+        type?: string;
+        id?: number;
+        attributes?: {
+          path?: string;
+          is_main?: number;
+          name?: string;
+          order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+      }
+    ];
+  };
+  attribute?: {
+    profile_image?: string;
+    age?: number;
+    coins?: number;
+    app_language?: string;
+    created_at?: string;
+    dob?: string;
+    education?: string;
+    email?: string;
+    firstname?: string;
+    intention?: string;
+    interests?: string[];
+    is_admin?: boolean;
+    is_online?: boolean;
+    last_seen?: string;
+    lastname?: string;
+    lat?: number;
+    long?: number;
+    love_language?: string;
+    on_boarding_progress: string;
+    push_notice?: boolean;
+    religion?: string;
+    sex?: string;
+    smoking?: string;
+    social_life_style?: string;
+    status?: string;
+    work_status?: string;
+    profile_data?: {
+      general?: {
+        height?: string;
+        preferred_language?: string;
+        working_status?: string;
+      };
+      lifestyle?: {
+        drinking?: string;
+        smoking?: string;
+        religion?: string;
+      };
+      personality?: {
+        interests?: string;
+        love_language?: string;
+        zodiac_sign?: string;
+      };
+    };
+  };
 }
 
 interface LoginResponse {

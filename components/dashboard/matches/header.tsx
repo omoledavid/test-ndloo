@@ -18,7 +18,7 @@ function MatchesHeader() {
   //  get user from auth store
   const { user } = useAuthStore();
   console.log("User:", user);
-  const profileImage = user?.attribute?.profile_image || profile;
+  const profileImage = user?.?.profile_image || profile;
   return (
     <>
       {/* Desktop / Tablet Header */}
