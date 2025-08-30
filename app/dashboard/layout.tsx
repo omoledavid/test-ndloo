@@ -19,7 +19,7 @@ export default function DashboardLayout({
         <MatchesHeader />
 
         <div className="md:flex justify-center h-full">{children}</div>
-        <MobileBottomNav />
+        {/* <MobileBottomNav /> */}
       </div>
     </div>
   );

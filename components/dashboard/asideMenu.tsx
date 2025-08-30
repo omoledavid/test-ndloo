@@ -1,16 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
-import axios from "axios";
 import { X } from "lucide-react";
-import MatchesHeader from "@/components/dashboard/matches/header";
-
-interface UserProfile {
-  firstname: string;
-  lastname: string;
-  avatar: string;
-}
 
 export default function AsideMenu({
   isOpen,
@@ -21,9 +13,6 @@ export default function AsideMenu({
 }) {
   const router = useRouter();
   const logout = useAuthStore((state) => state.logout);
-  const token = useAuthStore((state) => state.token);
-  const user = useAuthStore((state) => state.user);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
 
   const navItems = [
     { label: "My Matches", href: "/dashboard" },
@@ -47,30 +36,6 @@ export default function AsideMenu({
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
 
-  // useEffect(() => {
-  //   if (!token || !user?.id) return;
-
-  //   axios
-  //     .get(`https://api.ndloo.com/api/profile/${user.id}`, {
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Accept: "application/json",
-  //         Authorization: `Bearer ${token}`,
-  //       },
-  //     })
-  //     .then((res) => {
-  //       const data = res.data?.data?.profile;
-  //       if (data) {
-  //         setProfile({
-  //           firstname: data.firstname,
-  //           lastname: data.lastname,
-  //           avatar: data.avatar,
-  //         });
-  //       }
-  //     })
-  //     .catch((err) => console.error("Failed to fetch profile:", err));
-  // }, [token, user?.id]);
-
   const handleNavClick = async (item: (typeof navItems)[number]) => {
     if (item.label === "Logout") {
       await logout();
@@ -86,7 +51,6 @@ export default function AsideMenu({
 
   return (
     <>
-      {/* Backdrop */}
       <div className="fixed inset-0 bg-black/50 z-40" onClick={onClose} />
 
       {/* Sidebar */}
@@ -98,9 +62,6 @@ export default function AsideMenu({
           className="absolute top-6 right-3 p-1 rounded hover:bg-white/10">
           <X size={20} />
         </button>
-
-        {/* Profile Header */}
-        {/* {profile && <ProfileHeader onClose={onClose} />} */}
 
         {/* Navigation */}
         <ul className="space-y-4 mt-2">

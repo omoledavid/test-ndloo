@@ -125,7 +125,7 @@ export const useAuthStore = create<AuthState>()(
             { headers: { "Content-Type": "application/json" } }
           );
 
-          console.log(response.data.data);
+          console.log("login response",response.data.data);
 
           const { token, token_expiry_time, user } = response.data.data;
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });

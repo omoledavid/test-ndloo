@@ -1,19 +1,38 @@
-import ProfileCard from "@/components/dashboard/matches/card";
-import MatchProfileDetails from "@/components/dashboard/matches/details";
-import LiveStream from "@/components/dashboard/matches/live";
-
+"use client";
+import axios from "axios";
+import { useEffect } from "react";
+import { useAuthStore } from "@/store/useAuthStore";
 export default function DashboardHome() {
-  return (
-    <div className="border border-blue-700 w-full"  >
-      <h2 className="text-blue-700">My Matches page</h2>
-    </div>
-  );
-}
 
-// <div className="flex justify-center  md:flex-row gap-6 w-full px-4">
-//     <ProfileCard />
-//     <div className="hidden md:flex flex-col gap-6 md:w-1/2 lg:w-2/5">
-//       <LiveStream />
-//       <MatchProfileDetails />
-//     </div>
-//   </div>
+const { token } = useAuthStore();
+
+  const fetchCircle = async () => {
+    try {
+
+      
+      const response = await axios.get(
+        "https://dev-api.ndloo.com/api/v1/user/my-circle",
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      const data = response.data;
+      console.log("Circle Data:", data);
+    } catch (error) {
+      console.error("Error fetching circle data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchCircle();
+  }, []);
+
+  console.log("Token in DashboardHome:", token);
+  
+
+  return <div className=" w-full"></div>;
+}

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -9,6 +9,7 @@ import gifty from "@/public/icons/gifty.svg";
 import like from "@/public/icons/like.svg";
 import next from "@/public/icons/next.svg";
 import instantMessage from "@/public/icons/instant-message.svg";
+
 interface ProfileCardProps {
   user: User;
   distance?: number; // kilometers
@@ -16,6 +17,7 @@ interface ProfileCardProps {
   onMessage?: () => void;
   onGift?: () => void;
   onNext?: () => void;
+  onPrevious?: () => void; // Added
 }
 
 export default function ProfileCard({
@@ -25,65 +27,189 @@ export default function ProfileCard({
   onMessage,
   onGift,
   onNext,
+  onPrevious,
 }: ProfileCardProps) {
   const images = user.relationships.images;
   const [currentIndex, setCurrentIndex] = useState(0);
+  const touchStartX = useRef<number>(0);
+  const touchStartY = useRef<number>(0);
+  const touchStartTime = useRef<number>(0);
+  const isDragging = useRef<boolean>(false);
+  const [showHint, setShowHint] = useState(true);
+  console.log("user images:", images);
+  console.log("user:", user);
 
   const age = dayjs().diff(dayjs(user.attribute.dob), "year");
   const interests = user.attribute.interests.split(",");
 
-  const handleNextImage = () => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowHint(false);
+    }, 3000); // show for 3s
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleNextImage = useCallback(() => {
     if (images.length > 0) {
       setCurrentIndex((prev) => (prev + 1) % images.length);
     }
-  };
+  }, [images.length]);
+
+  const handlePreviousImage = useCallback(() => {
+    if (images.length > 0) {
+      setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+    }
+  }, [images.length]);
+
+  // Touch event handlers for swipe functionality
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+    touchStartTime.current = Date.now();
+    isDragging.current = false;
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    const deltaX = Math.abs(e.touches[0].clientX - touchStartX.current);
+    const deltaY = Math.abs(e.touches[0].clientY - touchStartY.current);
+
+    // If horizontal movement is greater than vertical, we're swiping horizontally
+    if (deltaX > deltaY && deltaX > 10) {
+      isDragging.current = true;
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const touchEndTime = Date.now();
+
+      const deltaX = touchEndX - touchStartX.current;
+      const deltaY = touchEndY - touchStartY.current;
+      const deltaTime = touchEndTime - touchStartTime.current;
+
+      const minSwipeDistance = 50;
+      const maxSwipeTime = 300;
+
+      // If it was a drag (swipe), handle swipe logic
+      if (isDragging.current && Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (Math.abs(deltaX) > minSwipeDistance && deltaTime < maxSwipeTime) {
+          if (deltaX > 0) {
+            // Swipe right - go to previous match
+            onPrevious?.();
+          } else {
+            // Swipe left - go to next match
+            onNext?.();
+          }
+        }
+      } else if (!isDragging.current && deltaTime < 200) {
+        // If it was a quick tap (not a swipe), change image
+        handleNextImage();
+      }
+
+      // Reset
+      isDragging.current = false;
+    },
+    [handleNextImage, onNext, onPrevious]
+  );
+
+  // Mouse event handlers for desktop
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      // Only handle image change on click if it's not on the action buttons
+      if ((e.target as HTMLElement).closest(".action-buttons")) {
+        return;
+      }
+      handleNextImage();
+    },
+    [handleNextImage]
+  );
 
   const currentImage =
     images.length > 0 ? images[currentIndex].attributes.path : "/default.jpg";
 
   return (
     <div
-      className="relative w-full md:h-[550px] h-[86vh] md:rounded-2xl overflow-hidden shadow-lg"
-      onClick={handleNextImage}>
+      className="relative w-full md:h-[86vh] h-[86vh] md:rounded-2xl overflow-hidden shadow-lg cursor-pointer select-none"
+      onClick={handleClick}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}>
       {/* Background/Profile Image */}
       <Image
         src={currentImage}
         alt={`${user.attribute.firstname} ${user.attribute.lastname}`}
         fill
-        className="object-cover"
+        className="object-cover transition-opacity duration-200"
+        priority
+        draggable={false}
       />
+
+      {/* Image indicators */}
+      {images.length > 1 && (
+        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 flex space-x-2 z-20">
+          {images.map((_, index) => (
+            <div
+              key={index}
+              className={`w-2 h-2 rounded-full transition-colors duration-200 ${
+                index === currentIndex ? "bg-white" : "bg-white/50"
+              }`}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Overlay gradient */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
 
+      {/* Touch areas for image navigation (invisible) */}
+      <div className="absolute inset-0 flex">
+        <div
+          className="w-1/3 h-full"
+          onClick={(e) => {
+            e.stopPropagation();
+            handlePreviousImage();
+          }}
+        />
+        <div className="w-1/3 h-full" />
+        <div
+          className="w-1/3 h-full"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleNextImage();
+          }}
+        />
+      </div>
+
       {/* Action buttons (right side) */}
-      <div className="absolute right-3 top-3/5 flex flex-col space-y-4 z-20">
+      <div className="action-buttons absolute right-3 top-3/5 flex flex-col space-y-4 z-30">
         <button
           onClick={(e) => {
             e.stopPropagation();
             onGift?.();
           }}
-          className=" rounded-full">
-          <Image src={gifty} alt="gift" className="w-10 h-10  cursor-pointer" />
+          className="rounded-full bg-black/20 backdrop-blur-sm p-2 hover:bg-black/40 transition-colors duration-200 active:scale-95 transform">
+          <Image src={gifty} alt="gift" className="w-8 h-8 cursor-pointer" />
         </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
             onLike?.();
           }}
-          className=" rounded-full">
-          <Image src={like} alt="like" className="w-10 h-10  cursor-pointer" />
+          className="rounded-full bg-black/20 backdrop-blur-sm p-2 hover:bg-black/40 transition-colors duration-200 active:scale-95 transform">
+          <Image src={like} alt="like" className="w-8 h-8 cursor-pointer" />
         </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
             onMessage?.();
           }}
-          className=" rounded-full">
+          className="rounded-full bg-black/20 backdrop-blur-sm p-2 hover:bg-black/40 transition-colors duration-200 active:scale-95 transform">
           <Image
             src={instantMessage}
             alt="message"
-            className="w-10 h-10 cursor-pointer"
+            className="w-8 h-8 cursor-pointer"
           />
         </button>
         <button
@@ -91,13 +217,23 @@ export default function ProfileCard({
             e.stopPropagation();
             onNext?.();
           }}
-          className="rounded-full">
-          <Image src={next} alt="next" className="w-10 h-10  cursor-pointer" />
+          className="rounded-full bg-black/20 backdrop-blur-sm p-2 hover:bg-black/40 transition-colors duration-200 active:scale-95 transform">
+          <Image src={next} alt="next" className="w-8 h-8 cursor-pointer" />
         </button>
       </div>
 
+      {/* Swipe instruction hint (shows briefly on first load) */}
+      {showHint && (
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white/70 text-sm text-center z-10 pointer-events-none">
+          <div className="bg-black/50 backdrop-blur-sm rounded-lg px-4 py-2">
+            <p>Tap to change photo</p>
+            <p className="text-xs mt-1">Swipe left/right for next match</p>
+          </div>
+        </div>
+      )}
+
       {/* Bottom info */}
-      <div className="absolute bottom-4 left-4 right-4 text-white z-20">
+      <div className="absolute bottom-4 left-4 right-4 text-white z-20 pointer-events-none">
         {/* Status + Name + Age */}
         <div className="flex items-center gap-2">
           {user.attribute.is_online && (
@@ -107,21 +243,19 @@ export default function ProfileCard({
             {user.attribute.firstname} {user.attribute.lastname} {age}
           </h2>
         </div>
-
         {/* Distance */}
         {distance && (
           <p className="text-sm text-gray-200 mt-1">
             {distance} kilometers away from you
           </p>
         )}
-
         {/* Interests */}
         <div className="flex flex-wrap gap-2 mt-2">
-          {interests.map((interest) => (
+          {interests.map((interest, index) => (
             <span
-              key={interest}
+              key={`${interest}-${index}`}
               className="px-3 py-2 border border-white rounded-lg text-xs">
-              {interest}
+              {interest.trim()}
             </span>
           ))}
         </div>
