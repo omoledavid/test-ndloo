@@ -77,9 +77,8 @@ export function MobileBottomNav() {
                   <Image
                     src={isActive ? item.activeIcon : item.icon}
                     alt={item.label}
-                    width={24}
-                    height={24}
-                    className={`transition-all duration-200 ${
+                
+                    className={`transition-all w-10 h-auto duration-200 ${
                       isActive
                         ? "opacity-100 filter brightness-110"
                         : "opacity-60"
@@ -109,9 +108,7 @@ export function MobileBottomNav() {
                 <Image
                   src={isActive ? item.activeIcon : item.icon}
                   alt={item.label}
-                  width={24}
-                  height={24}
-                  className={`transition-all duration-200 ${
+                  className={`transition-all w-10 h-auto duration-200 ${
                     isActive
                       ? "opacity-100 filter brightness-110"
                       : "opacity-60"

@@ -17,7 +17,7 @@ function MatchesHeader() {
   const title = currentPage.charAt(0).toUpperCase() + currentPage.slice(1);
   //  get user from auth store
   const { user } = useAuthStore();
-  console.log("User:", user);
+  // console.log("User:", user);
   const profileImage = user?.attribute?.profile_image || profile;
   return (
     <>
@@ -63,9 +63,7 @@ function MatchesHeader() {
           <Image
             src={ndlooGradient}
             alt="logo"
-            width={120}
-            height={40}
-            className="cursor-pointer"
+            className="w-32 cursor-pointer h-auto"
           />
         </div>
 
@@ -73,9 +71,7 @@ function MatchesHeader() {
           <Image
             src={matchesIcon}
             alt="logo"
-            width={50}
-            height={50}
-            className="cursor-pointer"
+            className="cursor-pointer w-12 h-auto"
           />
         </div>
       </div>

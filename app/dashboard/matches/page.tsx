@@ -22,7 +22,10 @@ function MatchesPage() {
       setError(null);
       try {
         const data = await useMatchesStore.getState().fetchMatches();
-        setMatches(data || []);
+
+        console.log("Fetched matches data:", data);
+
+        // setMatches(data || []);
       } catch (err) {
         console.log(err);
 
