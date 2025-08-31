@@ -1,174 +1,78 @@
 "use client";
-import React, { useEffect } from "react";
+import Image from "next/image";
 import { useState } from "react";
-import axios from "axios";
-import {
-  ArrowUpRight,
-  ArrowDownRight,
-  Gift,
-  Shirt,
-  Crown,
-  Flower,
-} from "lucide-react";
-import { useAuthStore } from "@/store/useAuthStore";
-function WalletComponent() {
-  const { user, token } = useAuthStore();
-
-    const [loading, setLoading] = useState(false);
-  console.log("User in WalletComponent:", user.attribute.coins);
-  const recentGifts = [
-    { id: 1, icon: Flower, name: "Flower", color: "bg-red-500" },
-    { id: 2, icon: Crown, name: "wig", color: "bg-orange-500" },
-    { id: 3, icon: Shirt, name: "shirt", color: "bg-red-500" },
-    { id: 4, icon: Crown, name: "Crown", color: "bg-red-500" },
-  ];
-
-  const transactions = [
-    {
-      id: 1,
-      type: "wig",
-      amount: "$100",
-      date: "10m ago",
-      icon: Crown,
-      color: "bg-red-500",
-    },
-    {
-      id: 2,
-      type: "Shirt",
-      amount: "$100",
-      date: "10 tokens",
-      icon: Shirt,
-      color: "bg-red-500",
-    },
-    {
-      id: 3,
-      type: "Cap",
-      amount: "$100",
-      date: "10 tokens",
-      icon: Crown,
-      color: "bg-red-500",
-    },
-  ];
+import coinIcon from "@/public/icons/ndlooBits.svg";
+import walletBg from "@/public/images/walletBg.svg";
+import recieveMoney from "@/public/icons/money-recive.svg";
+import sendMoney from "@/public/icons/money-send.svg";
+import NdlooBitsModal from "./modal";
 
 
-  const fetchTransaction = async (token) => {
-    setLoading(true);
-    try {
-      const res = await axios.get(
-        "https://dev-api.ndloo.com/api/v1//user/transactions",
-        {
-          headers: { Authorization: `Bearer ${token})}` },
-        }
-      );
+interface BalanceCardProps {
+  balance?: number;
+  onWithdraw?: () => void;
+}
 
-      console.log("Users API Response:", res.data);
-      // setUsers(res.data);
-    } catch (error) {
-      console.error("Failed to fetch users", error);
-    } finally {
-      setLoading(false);
-    }
+function WalletBalanceCard({
+  balance = 568,
+  onWithdraw,
+}: BalanceCardProps) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleBuyTokens = () => {
+    setIsModalOpen(true); // show modal
   };
 
-useEffect(() => {
-  if (token) {
-    fetchTransaction(token);
-  }
-}, [token]);
+  const handleCloseModal = () => {
+    setIsModalOpen(false); // hide modal
+  };
 
   return (
-    <div className="bg-black text-white min-h-screen  w-full mx-auto">
-      {/* Header - Wallet Balance */}
-      <div className="bg-red-700 rounded-b-3xl px-6 py-8">
-        <div className="text-white/80 text-sm mb-1">Wallet balance</div>
-        <div className="flex items-baseline gap-1">
-          <span className="text-4xl font-bold">
-            {user.attribute ? user.attribute.coins : "zero"}
-          </span>
-          <span className="text-lg">tokens</span>
-        </div>
-      </div>
+    <div className="relative w-full max-w-[95%] mx-auto rounded-xl overflow-hidden shadow-md">
+      {/* Background Image */}
+      <Image
+        src={walletBg}
+        alt="Background"
+        fill
+        priority
+        className="object-cover"
+      />
 
-      {/* Action Buttons */}
-      <div className="flex gap-4 px-6 py-6">
-        <button className="flex items-center cursor-pointer gap-2 bg-red-600 hover:bg-red-700 transition-colors rounded-full px-4 py-2">
-          <div className="bg-white/20 rounded-full p-1">
-            <ArrowUpRight className="w-4 h-4" />
-          </div>
-          <span className="text-sm">Buy tokens</span>
-        </button>
+      {/* Overlay Content */}
+      <div className="relative z-10 flex flex-col gap-3 p-6 text-white">
+        <h2 className="font-normal">Ndloo Bits Balance</h2>
 
-        <button className="flex items-center cursor-pointer gap-2 bg-red-600 hover:bg-red-700 transition-colors rounded-full px-4 py-2">
-          <div className="bg-white/20 rounded-full p-1">
-            <ArrowDownRight className="w-4 h-4" />
-          </div>
-          <span className="text-sm">Withdrawal</span>
-        </button>
-      </div>
-
-      {/* Recent Gift Received */}
-      <div className="px-6 py-4">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-medium">Recent gift received</h3>
+        {/* Balance */}
+        <div className="flex items-center gap-3">
+          <Image src={coinIcon} alt="coin" width={32} height={32} />
+          <div className="text-2xl font-semibold">{balance}</div>
         </div>
 
-        <div className="flex gap-4">
-          {recentGifts.map((gift) => {
-            const IconComponent = gift.icon;
-            return (
-              <div key={gift.id} className="flex flex-col items-center gap-2">
-                <div
-                  className={`${gift.color} rounded-full p-3 w-12 h-12 flex items-center justify-center`}>
-                  <IconComponent className="w-6 h-6 text-white" />
-                </div>
-                <span className="text-xs text-white/60">{gift.name}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Transaction History */}
-      <div className="px-6 py-4">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-medium">Transaction history</h3>
-          <button className="text-red-500 text-sm hover:text-red-400 transition-colors">
-            See all
+        {/* Actions */}
+        <div className="flex gap-3 mt-4 md:mt-0">
+          <button
+            onClick={handleBuyTokens}
+            className="bg-white text-[#FF0000] font-semibold cursor-pointer p-2 hover:bg-gray-100 rounded-lg whitespace-nowrap flex items-center justify-center gap-2">
+            <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-10 w-10 rounded-full ">
+              <Image src={recieveMoney} alt="withdraw" className="w-full" />
+            </div>
+            Buy Tokens
+          </button>
+          <button
+            onClick={onWithdraw}
+            className="bg-white text-[#FF0000] font-semibold cursor-pointer p-2 hover:bg-gray-100 rounded-lg flex items-center justify-center gap-2">
+            <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-10 w-10  rounded-full ">
+              <Image src={sendMoney} alt="withdraw" className="w-full" />
+            </div>
+            Withdraw
           </button>
         </div>
-
-        <div className="space-y-3">
-          {transactions.map((transaction) => {
-            const IconComponent = transaction.icon;
-            return (
-              <div
-                key={transaction.id}
-                className="flex items-center gap-3 py-2">
-                <div
-                  className={`${transaction.color} rounded-full p-2 w-10 h-10 flex items-center justify-center flex-shrink-0`}>
-                  <IconComponent className="w-5 h-5 text-white" />
-                </div>
-
-                <div className="flex-1">
-                  <div className="text-white font-medium">
-                    {transaction.type}
-                  </div>
-                </div>
-
-                <div className="text-right">
-                  <div className="text-white font-medium">
-                    {transaction.amount}
-                  </div>
-                  <div className="text-white/60 text-xs">
-                    {transaction.date}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
       </div>
+
+      {/* Modal, only render when open */}
+      {isModalOpen && <NdlooBitsModal onClose={handleCloseModal} />}
     </div>
   );
 }
-export default WalletComponent;
+
+export default WalletBalanceCard;

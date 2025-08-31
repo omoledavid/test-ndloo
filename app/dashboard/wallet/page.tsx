@@ -1,10 +1,10 @@
-import WalletComponent from "@/components/dashboard/wallet/wallet";
+import WalletBalanceCard from "@/components/dashboard/wallet/wallet";
 
-function WalletPage(){
-    return(
-        <div className="text-black  border-2 border-blue-700 w-full " >
-        <WalletComponent/>
-        </div>
-    )
+function WalletPage() {
+  return (
+    <div className="py-10 w-full ">
+      <WalletBalanceCard />
+    </div>
+  );
 }
 export default WalletPage;

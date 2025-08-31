@@ -27,9 +27,9 @@ const { token } = useAuthStore();
     }
   };
 
-  useEffect(() => {
-    fetchCircle();
-  }, []);
+  // useEffect(() => {
+  //   fetchCircle();
+  // }, []);
 
   console.log("Token in DashboardHome:", token);
   
