@@ -21,9 +21,10 @@ function Login() {
     e.preventDefault();
 
     try {
-      await login(email, password);
-
-      router.push("/dashboard/matches"); // navigate after success
+      const res = await login(email, password);
+      if (res) {
+        router.push("/dashboard/matches"); // navigate after success
+      }
     } catch {
       // error state is already managed in Zustand
     }
@@ -37,7 +38,7 @@ function Login() {
       {/* right side */}
       <div className=" w-full md:w-1/2 flex items-center justify-center bg-white">
         <div className="w-full max-w-md p-6">
-          <NdlooLogo/>
+          <NdlooLogo />
           {/* Title */}
           <h1 className="text-3xl text-[#000000] font-semibold text-center">
             Welcome Back

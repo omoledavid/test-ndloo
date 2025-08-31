@@ -1,107 +1,93 @@
 "use client";
 import React, { useState, useEffect } from "react";
-// import { MapPin } from "lucide-react";
-// import Image from "next/image";
-import axios from "axios";
 import { useCircleStore } from "@/store/useCircleStore";
 import { useAuthStore } from "@/store/useAuthStore";
-import MyCircleCard, {
-  ProfileCardDemo,
-} from "@/components/dashboard/circles/profileCard";
-import SearchAndFilter from "@/components/dashboard/circles/searchAndFilter";
-interface User {
-  id: string;
-  name: string;
-  age: number;
-  location: string;
-  avatar: string;
-  lastActive: string; // e.g. "3 days ago"
-}
+import MyCircleCard from "@/components/dashboard/circles/profileCard";
+import { User } from "@/types/Matches";
 
 function CirclesPage() {
+  const [activeTab, setActiveTab] = useState("whoLikesMe");
+  const [loading, setLoading] = useState(false);
+
   const { token } = useAuthStore();
   const { circle, fetchCircle } = useCircleStore();
+
   useEffect(() => {
     if (token) {
-      console.log("Fetching circle data with token:", token);
-
-      fetchCircle(token);
+      setLoading(true);
+      fetchCircle(token).finally(() => setLoading(false));
     }
   }, [fetchCircle, token]);
 
-  console.log("Circle Data:", circle);
+  // choose which array of users to show
+  const getUsers = () => {
+    switch (activeTab) {
+      case "whoLikesMe":
+        return circle?.likes_received || [];
+      case "myLikes":
+        return circle?.who_i_like || [];
+      case "myDislikes":
+        return circle?.blocked_by || [];
+      case "blockedUsers":
+        return circle?.blocked || [];
+      default:
+        return [];
+    }
+  };
 
-  const [activeTab, setActiveTab] = useState();
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
+  const users = getUsers();
+  console.log("this is user", users[0]?.attribute);
 
-  // useEffect(() => {
-  //   fetchUsers(activeTab);
-  // }, [activeTab]);
+  // helpers
+  const calculateAge = (dob: string | null, fallbackAge: number | null) => {
+    if (fallbackAge) return fallbackAge;
+    if (!dob) return "N/A";
+    const birthDate = new Date(dob);
+    const age =
+      new Date().getFullYear() -
+      birthDate.getFullYear() -
+      (new Date().getMonth() < birthDate.getMonth() ||
+      (new Date().getMonth() === birthDate.getMonth() &&
+        new Date().getDate() < birthDate.getDate())
+        ? 1
+        : 0);
+    return age;
+  };
 
-  // const fetchUsers = async (token) => {
-  //   setLoading(true);
-  //   try {
-  //     const res = await axios.get(
-  //       "https://dev-api.ndloo.com/api/v1/user/my-circle",
-  //       {
-  //         headers: { Authorization: `Bearer ${token})}` },
-  //       }
-  //     );
-
-  //     console.log("Users API Response:", res.data);
-  //     // setUsers(res.data);
-  //   } catch (error) {
-  //     console.error("Failed to fetch users", error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+  const formatTimeAgo = (lastSeen: string) => {
+    const diff = Date.now() - new Date(lastSeen).getTime();
+    const minutes = Math.floor(diff / 60000);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
+  };
 
   return (
-    <div className="md:px-4 bg-black md:bg-white h-full  w-full ">
-      <SearchAndFilter />
-      {/* Top buttons */}
-      <div className="flex md:justify-start justify-center w-full px-2 py-2 gap-3 mb-6">
-        <button
-          onClick={() => setActiveTab("whoLikesMe")}
-          className={`md:px-4 md:py-2 rounded-md cursor-pointer text-sm font-medium ${
-            activeTab === "whoLikesMe"
-              ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-              : "bg-gray-200 text-gray-700"
-          }`}>
-          Who likes me
-        </button>
-        <button
-          onClick={() => setActiveTab("myLikes")}
-          className={`px-4 py-2 rounded-md cursor-pointer text-sm font-medium ${
-            activeTab === "myLikes"
-              ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-              : "bg-gray-200 text-gray-700"
-          }`}>
-          My likes
-        </button>
-        <button
-          onClick={() => setActiveTab("myDislikes")}
-          className={`px-4 py-2 rounded-md cursor-pointer text-sm font-medium ${
-            activeTab === "myDislikes"
-              ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-              : "bg-gray-200 text-gray-700"
-          }`}>
-          My dislikes
-        </button>
-        <button
-          onClick={() => setActiveTab("blockedUsers")}
-          className={`px-4 py-2 rounded-md cursor-pointer text-sm font-medium ${
-            activeTab === "blockedUsers"
-              ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-              : "bg-gray-200 text-gray-700"
-          }`}>
-          Blocked users
-        </button>
+    <div className="md:px-4 bg-white h-full w-full">
+      {/* Tabs */}
+      <div className="w-full mb-6">
+        <div className="flex gap-3 px-2 py-2 overflow-x-auto md:overflow-x-visible no-scrollbar">
+          {[
+            { key: "whoLikesMe", label: "Who likes me" },
+            { key: "myLikes", label: "My likes" },
+            { key: "myDislikes", label: "My dislikes" },
+            { key: "blockedUsers", label: "Blocked users" },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex-shrink-0 px-4 py-2 rounded-md cursor-pointer text-sm font-medium whitespace-nowrap ${
+                activeTab === tab.key
+                  ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
+                  : "bg-gray-200 text-gray-700"
+              }`}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
-
-      <ProfileCardDemo />
 
       {/* User grid */}
       {loading ? (
@@ -109,18 +95,22 @@ function CirclesPage() {
       ) : users.length === 0 ? (
         <p className="text-center text-gray-500">No users found</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2  md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          {users.map((user) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {users.map((user: User) => (
             <MyCircleCard
               key={user.id}
-              image={user.avatar}
-              name={user.name}
-              age={user.age}
-              distance={user.location}
-              timeAgo={user.lastActive}
-              isOnline={false}
-              tags={["5 km away", "Looking for company"]}
-              description="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+              image={user.attribute.profile_image || "/images/default-avatar.jpg"}
+              name={`${user.attribute.firstname} ${user.attribute.lastname}`}
+              age={calculateAge(user.attribute.dob, user.attribute?.age)}
+              timeAgo={formatTimeAgo(user.attribute.last_seen)}
+              distance="51 kilometers away" // replace with actual if API provides
+              isOnline={user.attribute.is_online}
+              tags={
+                user.attribute.interests ? user.attribute.interests.split(",") : ["No interests"]
+              }
+              description={`Interests: ${
+                user.attribute.interests || "No interests shared"
+              }`}
               className=""
             />
           ))}

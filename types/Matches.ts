@@ -18,7 +18,12 @@ export interface UserAttributes {
   lastname: string;
   dob: string;
   is_online: boolean;
-  interests: string; // comma-separated
+  interests: string;
+  last_seen:string;
+  age:number;
+  profile_image:string;
+  
+  // comma-separated
 }
 
 export interface UserRelationships {

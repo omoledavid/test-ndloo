@@ -93,7 +93,7 @@ interface AuthState {
   loading: boolean;
   error: string | null;
 
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<boolean>;
   verifyEmail: (
     code: string,
     password: string,
@@ -125,12 +125,11 @@ export const useAuthStore = create<AuthState>()(
             { headers: { "Content-Type": "application/json" } }
           );
 
-          console.log("login response",response.data.data);
+          console.log("login response", response.data.data);
 
           const { token, token_expiry_time, user } = response.data.data;
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });
-
-          // Cookies.set("auth_token", token, { expires: 7 });
+          return true;
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
             const axiosError = err as AxiosError<{ message?: string }>;
@@ -143,6 +142,7 @@ export const useAuthStore = create<AuthState>()(
           } else {
             set({ error: "An unexpected error occurred.", loading: false });
           }
+          return false;
         }
       },
 
