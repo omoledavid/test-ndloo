@@ -1,6 +1,19 @@
 import React from "react";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
+import { StaticImport } from "next/dist/shared/lib/get-img-props";
+
+interface MyCircleCardProps {
+  image: string | StaticImport;
+  name: string;
+  age: number | string;
+  timeAgo?: string;
+  distance?: string;
+  description?: string;
+  tags?: string[];
+  isOnline?: boolean;
+  className?: string;
+}
 
 function MyCircleCard({
   image,
@@ -12,7 +25,7 @@ function MyCircleCard({
   tags = ["18-25", "Videos", "Photos"],
   isOnline = true,
   className = "",
-}) {
+}: MyCircleCardProps) {
   const displayedInterests = tags?.slice(0, 3) || [];
 
   return (
