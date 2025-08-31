@@ -26,8 +26,8 @@ function CirclesPage() {
         return circle?.likes_received || [];
       case "myLikes":
         return circle?.who_i_like || [];
-      case "myDislikes":
-        return circle?.blocked_by || [];
+      case "matches":
+        return circle?.matched || [];
       case "blockedUsers":
         return circle?.blocked || [];
       default:
@@ -70,9 +70,9 @@ function CirclesPage() {
       <div className="w-full mb-6">
         <div className="flex gap-3 px-2 py-2 overflow-x-auto md:overflow-x-visible no-scrollbar">
           {[
+            { key: "matches", label: "Matches " },
             { key: "whoLikesMe", label: "Who likes me" },
             { key: "myLikes", label: "My likes" },
-            { key: "myDislikes", label: "My dislikes" },
             { key: "blockedUsers", label: "Blocked users" },
           ].map((tab) => (
             <button
@@ -99,14 +99,18 @@ function CirclesPage() {
           {users.map((user: User) => (
             <MyCircleCard
               key={user.id}
-              image={user.attribute.profile_image || "/images/default-avatar.jpg"}
+              image={
+                user.attribute.profile_image || "/images/default-avatar.jpg"
+              }
               name={`${user.attribute.firstname} ${user.attribute.lastname}`}
               age={calculateAge(user.attribute.dob, user.attribute?.age)}
               timeAgo={formatTimeAgo(user.attribute.last_seen)}
               distance="51 kilometers away" // replace with actual if API provides
               isOnline={user.attribute.is_online}
               tags={
-                user.attribute.interests ? user.attribute.interests.split(",") : ["No interests"]
+                user.attribute.interests
+                  ? user.attribute.interests.split(",")
+                  : ["No interests"]
               }
               description={`Interests: ${
                 user.attribute.interests || "No interests shared"
