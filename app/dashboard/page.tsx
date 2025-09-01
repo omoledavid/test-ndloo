@@ -1,15 +1,14 @@
 "use client";
 import axios from "axios";
-import { useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
-import GiftsList from "@/components/dashboard/wallet/giftsList";
+
 export default function DashboardHome() {
   const { token } = useAuthStore();
 
   const fetch = async () => {
     try {
       const response = await axios.get(
-        "https://dev-api.ndloo.com/api/v1/user/gifts",
+        "https://dev-api.ndloo.com/api/v1/user/transactions",
         {
           method: "GET",
           headers: {
@@ -19,9 +18,9 @@ export default function DashboardHome() {
         }
       );
       const data = response.data;
-      console.log("gifts Data:", data);
+      console.log(" Data:", data);
     } catch (error) {
-      console.error("Error fetching gift data:", error);
+      console.error("Error fetching data:", error);
     }
   };
 
@@ -29,8 +28,11 @@ export default function DashboardHome() {
 
   return (
     <div className=" w-full">
-      <button className="text-orange-700 p-4 rounded-md bg-gray-300" onClick={fetch}>make request</button>
-      <GiftsList/>
+      <button
+        className="text-orange-700 p-4 rounded-md bg-gray-300"
+        onClick={fetch}>
+        make request
+      </button>
     </div>
   );
 }

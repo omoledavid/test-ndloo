@@ -15,7 +15,7 @@ function GiftsList() {
   if (error) return <p className="text-red-600">{error}</p>;
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-[95%] my-6 mx-auto">
       <h2 className="text-black font-semibold mb-4">Recent gifts received</h2>
 
       {/* --- Mobile: only first 4 gifts --- */}

@@ -45,9 +45,9 @@ function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
         <h2 className="font-normal">Ndloo Bits Balance</h2>
 
         {/* Balance */}
-        <div className="flex items-center gap-3">
-          <Image src={coinIcon} alt="coin" width={32} height={32} />
-          <div className="text-2xl font-semibold">{balance}</div>
+        <div className="flex items-center gap-3 my-4">
+          <Image src={coinIcon} alt="coin" width={60} height={60} />
+          <div className="text-6xl font-semibold">{balance}</div>
         </div>
 
         {/* Actions */}
@@ -62,7 +62,7 @@ function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
           </button>
           <button
             onClick={onWithdraw}
-            className="bg-white text-[#FF0000] font-semibold cursor-pointer p-2 hover:bg-gray-100 rounded-lg flex items-center justify-center gap-2">
+            className="bg-transparent border-white border text-white] font-semibold cursor-pointer p-2 rounded-lg flex items-center justify-center gap-2">
             <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-10 w-10  rounded-full ">
               <Image src={sendMoney} alt="withdraw" className="w-full" />
             </div>

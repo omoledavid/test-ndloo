@@ -6,7 +6,7 @@ import MyCircleCard from "@/components/dashboard/circles/profileCard";
 import { User } from "@/types/Matches";
 
 function CirclesPage() {
-  const [activeTab, setActiveTab] = useState("whoLikesMe");
+  const [activeTab, setActiveTab] = useState("matches");
   const [loading, setLoading] = useState(false);
 
   const { token } = useAuthStore();

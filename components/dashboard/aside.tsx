@@ -9,7 +9,6 @@ import wallet from "@/public/icons/wallet-money.svg";
 import matches from "@/public/icons/lovely.svg";
 import logoutIcon from "@/public/icons/logout.svg";
 import goLive from "@/public/icons/video-play.svg";
-import gifts from "@/public/icons/gift.svg";
 import settings from "@/public/icons/setting.svg";
 import messages from "@/public/icons/messages.svg";
 import { usePathname, useRouter } from "next/navigation";
@@ -28,7 +27,6 @@ function Aside() {
     { label: "My Circles", icon: heart, path: "/dashboard/circles" },
     { label: "Wallet", icon: wallet, path: "/dashboard/wallet" },
     { label: "Upgrade", icon: diamond, path: "/dashboard/upgrade" },
-    { label: "Gifts", icon: gifts, path: "/dashboard/gifts" },
     { label: "Settings", icon: settings, path: "/dashboard/settings" },
     { label: "Log out", icon: logoutIcon, path: "/logout" },
   ];

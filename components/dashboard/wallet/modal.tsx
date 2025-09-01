@@ -16,18 +16,18 @@ interface NdlooBitsModalProps {
 
 const starterPackages: Package[] = [
   { id: 1, label: "40 Bits", price: "₦4,000", bits: 40 },
-  { id: 2, label: "40 Bits", price: "₦8,000", bits: 40 },
-  { id: 3, label: "40 Bits", price: "₦12,000", bits: 40 },
-  { id: 4, label: "40 Bits", price: "₦18,000", bits: 40 },
-  { id: 5, label: "40 Bits", price: "₦40,000", bits: 40 },
+  { id: 2, label: "80 Bits", price: "₦8,000", bits: 80 },
+  { id: 3, label: "120 Bits", price: "₦12,000", bits: 120 },
+  { id: 4, label: "160 Bits", price: "₦18,000", bits: 160 },
+  { id: 5, label: "200 Bits", price: "₦40,000", bits: 200 },
 ];
 
 const vipPackages: Package[] = [
-  { id: 6, label: "40 Bits", price: "₦4,000", bits: 40 },
-  { id: 7, label: "40 Bits", price: "₦8,000", bits: 40 },
-  { id: 8, label: "40 Bits", price: "₦12,000", bits: 40 },
-  { id: 9, label: "40 Bits", price: "₦18,000", bits: 40 },
-  { id: 10, label: "40 Bits", price: "₦40,000", bits: 40 },
+  { id: 6, label: "60 Bits", price: "₦4,000", bits: 60 },
+  { id: 7, label: "100 Bits", price: "₦8,000", bits: 100 },
+  { id: 8, label: "140 Bits", price: "₦12,000", bits: 140 },
+  { id: 9, label: "180 Bits", price: "₦18,000", bits: 180 },
+  { id: 10, label: "220 Bits", price: "₦40,000", bits: 220 },
 ];
 
 function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
