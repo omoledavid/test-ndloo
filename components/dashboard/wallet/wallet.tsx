@@ -1,23 +1,25 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import coinIcon from "@/public/icons/ndlooBits.svg";
 import walletBg from "@/public/images/walletBg.svg";
 import recieveMoney from "@/public/icons/money-recive.svg";
 import sendMoney from "@/public/icons/money-send.svg";
 import NdlooBitsModal from "./modal";
-
+import { useAuthStore } from "@/store/useAuthStore";
 
 interface BalanceCardProps {
-  balance?: number;
   onWithdraw?: () => void;
 }
 
-function WalletBalanceCard({
-  balance = 568,
-  onWithdraw,
-}: BalanceCardProps) {
+function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [balance, setBalance] = useState<number>(0);
+  const { user, token } = useAuthStore();
+
+  useEffect(() => {
+    setBalance(user?.attribute?.coins ?? 0);
+  }, [user, isModalOpen]);
 
   const handleBuyTokens = () => {
     setIsModalOpen(true); // show modal
