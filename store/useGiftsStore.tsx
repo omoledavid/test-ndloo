@@ -6,6 +6,10 @@ import { useAuthStore } from "./useAuthStore";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev-api.ndloo.com/api";
+interface APIErrorResponse {
+  message?: string;
+  errors?: Record<string, string[]>;
+}
 
 interface GiftAttribute {
   name: string;
@@ -74,8 +78,8 @@ export const useGiftsStore = create<GiftsStore>()(
         } catch (error) {
           let errorMessage = "Failed to fetch gifts";
 
-          if (axios.isAxiosError(error)) {
-            const axiosError = error as AxiosError<any>;
+          if (axios.isAxiosError<APIErrorResponse>(error)) {
+            const axiosError = error as AxiosError<APIErrorResponse>;
             errorMessage =
               axiosError.response?.data?.message ||
               axiosError.message ||
