@@ -1,0 +1,352 @@
+"use client";
+import Image from "next/image";
+import { useEffect, useState, useCallback } from "react";
+import axios, { AxiosError } from "axios";
+import { useAuthStore } from "@/store/useAuthStore";
+
+type User = {
+  id: number;
+  attribute: {
+    firstname: string;
+    lastname: string;
+    profile_image: string | null;
+    is_online: boolean;
+    last_seen: string;
+    status: string;
+  };
+};
+
+type Message = {
+  id: number;
+  attribute: {
+    content: string;
+    created_at: string;
+    is_read: boolean;
+  };
+};
+
+type Conversation = {
+  id: number;
+  attribute: {
+    created_at: string;
+    last_message?: { attribute: Message["attribute"] };
+    other_user: { attribute: User["attribute"] };
+  };
+  messages?: Message[];
+};
+
+export default function ConversationsList() {
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const { token } = useAuthStore();
+
+  const fetchConversations = useCallback(async () => {
+    if (!token) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await axios.get(
+        "https://dev-api.ndloo.com/api/v1/user/messages/conversations",
+        {
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          timeout: 10000, // 10 second timeout
+        }
+      );
+
+      const convs: Conversation[] = res.data?.data?.data || [];
+      setConversations(convs);
+      setRetryCount(0); // Reset retry count on success
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message?: string }>;
+      let errorMessage = "Failed to fetch conversations";
+
+      if (axiosErr.code === "ECONNABORTED") {
+        errorMessage = "Request timed out. Please check your connection.";
+      } else if (axiosErr.response?.status === 401) {
+        errorMessage = "Authentication failed. Please log in again.";
+      } else if (axiosErr.response?.data?.message) {
+        errorMessage = axiosErr.response.data.message;
+      }
+
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    fetchConversations();
+  }, [fetchConversations]);
+
+  const handleRetry = () => {
+    setRetryCount((prev) => prev + 1);
+    fetchConversations();
+  };
+
+  const formatTime = (dateString: string) => {
+    const messageDate = new Date(dateString);
+    const now = new Date();
+    const diffInHours =
+      (now.getTime() - messageDate.getTime()) / (1000 * 60 * 60);
+
+    if (diffInHours < 24) {
+      return messageDate.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } else if (diffInHours < 48) {
+      return "Yesterday";
+    } else if (diffInHours < 168) {
+      return messageDate.toLocaleDateString([], { weekday: "short" });
+    } else {
+      return messageDate.toLocaleDateString([], {
+        month: "short",
+        day: "numeric",
+      });
+    }
+  };
+
+  const getOnlineStatus = (user: User["attribute"]) => {
+    if (user.is_online) {
+      return { status: "online", text: "Online", color: "bg-green-500" };
+    }
+
+    const lastSeen = new Date(user.last_seen);
+    const now = new Date();
+    const diffInMinutes = (now.getTime() - lastSeen.getTime()) / (1000 * 60);
+
+    if (diffInMinutes < 5) {
+      return { status: "recently", text: "Just now", color: "bg-yellow-500" };
+    } else if (diffInMinutes < 60) {
+      return {
+        status: "recently",
+        text: `${Math.floor(diffInMinutes)}m ago`,
+        color: "bg-yellow-500",
+      };
+    } else if (diffInMinutes < 1440) {
+      // 24 hours
+      return {
+        status: "recent",
+        text: `${Math.floor(diffInMinutes / 60)}h ago`,
+        color: "bg-gray-400",
+      };
+    } else {
+      return { status: "offline", text: "Offline", color: "bg-gray-300" };
+    }
+  };
+
+  const truncateMessage = (message: string, maxLength: number = 50) => {
+    return message.length > maxLength
+      ? `${message.substring(0, maxLength)}...`
+      : message;
+  };
+
+  // Loading skeleton
+  if (loading && conversations.length === 0) {
+    return (
+      <div className="p-4">
+        <h2 className="text-sm font-semibold text-gray-600 mb-3">
+          Online matches
+        </h2>
+        <div className="space-y-4">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="flex items-center space-x-3 animate-pulse">
+              <div className="w-12 h-12 bg-gray-200 rounded-xl"></div>
+              <div className="flex-1">
+                <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                <div className="h-3 bg-gray-200 rounded w-32"></div>
+              </div>
+              <div className="w-8 h-3 bg-gray-200 rounded"></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Error state with retry
+  if (error && conversations.length === 0) {
+    return (
+      <div className="p-4">
+        <h2 className="text-sm font-semibold text-gray-600 mb-3">
+          Online matches
+        </h2>
+        <div className="text-center py-8">
+          <div className="text-red-500 mb-2">⚠️</div>
+          <p className="text-sm text-gray-600 mb-3">{error}</p>
+          <button
+            onClick={handleRetry}
+            disabled={loading}
+            className="px-4 py-2 bg-blue-500 text-white text-sm rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            {loading ? "Retrying..." : "Try Again"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Empty state
+  if (!loading && conversations.length === 0) {
+    return (
+      <div className="p-4">
+        <h2 className="text-sm font-semibold text-gray-600 mb-3">
+          Online matches
+        </h2>
+        <div className="text-center py-8">
+          <div className="text-gray-400 mb-2">💬</div>
+          <p className="text-sm text-gray-500">No conversations yet</p>
+          <p className="text-xs text-gray-400 mt-1">
+            Start chatting with your matches!
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 w-[50%]">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-sm font-semibold text-gray-600">Online matches</h2>
+        {loading && conversations.length > 0 && (
+          <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin"></div>
+        )}
+      </div>
+
+      <div className="space-y-2 max-h-[50vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+        {conversations.map((conv) => {
+          const user = conv.attribute.other_user.attribute;
+          const lastMessage = conv.attribute.last_message?.attribute;
+          const unreadCount =
+            conv.messages?.filter((msg) => !msg.attribute.is_read).length || 0;
+          const time = lastMessage ? formatTime(lastMessage.created_at) : "";
+          const isUnread = unreadCount > 0;
+          const onlineStatus = getOnlineStatus(user);
+
+          return (
+            <div
+              key={conv.id}
+              role="button"
+              tabIndex={0}
+              className={`
+                flex items-center justify-between p-3 rounded-xl transition-all duration-200 cursor-pointer
+                hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:ring-opacity-50
+                ${
+                  isUnread
+                    ? "bg-blue-50 border border-blue-100"
+                    : "hover:shadow-sm"
+                }
+              `}
+              onClick={() => {
+                // Handle conversation selection
+                console.log("Selected conversation:", conv.id);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  console.log("Selected conversation:", conv.id);
+                }
+              }}>
+              <div className="flex items-center space-x-3 flex-1 min-w-0">
+                {/* Profile image with online indicator */}
+                <div className="relative flex-shrink-0">
+                  <Image
+                    src={user.profile_image || "/images/profile.svg"}
+                    alt=""
+                    width={48}
+                    height={48}
+                    className="rounded-xl object-cover ring-2 ring-white"
+                  />
+                  {/* Dynamic online indicator */}
+                  <div
+                    className={`absolute -bottom-1 -right-1 w-4 h-4 border-2 border-white rounded-full ${onlineStatus.color}`}
+                    title={onlineStatus.text}></div>
+                </div>
+
+                <div className="flex flex-col min-w-0 flex-1">
+                  <div className="flex items-center space-x-2">
+                    <span
+                      className={`text-sm truncate ${
+                        isUnread
+                          ? "font-semibold text-gray-900"
+                          : "font-medium text-gray-800"
+                      }`}>
+                      {user.firstname} {user.lastname}
+                    </span>
+                    {isUnread && (
+                      <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0"></div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center space-x-2">
+                    <p
+                      className={`text-xs truncate max-w-[140px] ${
+                        isUnread ? "text-gray-700 font-medium" : "text-gray-500"
+                      }`}>
+                      {lastMessage?.content
+                        ? truncateMessage(lastMessage.content)
+                        : "No messages yet"}
+                    </p>
+                    {/* Online status text for recently active users */}
+                    {(onlineStatus.status === "online" ||
+                      onlineStatus.status === "recently") && (
+                      <span className="text-xs text-green-600 font-medium flex-shrink-0">
+                        {onlineStatus.text}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Time and unread badge */}
+              <div className="flex flex-col items-end space-y-1 flex-shrink-0">
+                {time && (
+                  <span
+                    className={`text-xs ${
+                      isUnread ? "text-blue-600 font-medium" : "text-gray-400"
+                    }`}>
+                    {time}
+                  </span>
+                )}
+                {unreadCount > 0 && (
+                  <span
+                    className="bg-blue-500 text-white text-xs font-semibold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1.5"
+                    aria-label={`${unreadCount} unread messages`}>
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Pull to refresh indicator */}
+      {loading && conversations.length > 0 && (
+        <div className="text-center mt-2">
+          <span className="text-xs text-gray-500">Refreshing...</span>
+        </div>
+      )}
+
+      {/* Error banner for refresh errors */}
+      {error && conversations.length > 0 && (
+        <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded-lg">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-red-600">{error}</span>
+            <button
+              onClick={handleRetry}
+              className="text-xs text-red-600 hover:text-red-800 font-medium">
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
