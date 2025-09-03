@@ -8,6 +8,7 @@ type User = {
   id: number;
   attribute: {
     firstname: string;
+    id: number;
     lastname: string;
     profile_image: string | null;
     is_online: boolean;
@@ -24,6 +25,14 @@ type Message = {
     is_read: boolean;
   };
 };
+type Props = {
+  onSelectConversation: (conv: {
+    id: number;
+    recipientId: number;
+    recipientName: string;
+    recipientAvatar: string | null;
+  }) => void;
+};
 
 type Conversation = {
   id: number;
@@ -35,7 +44,7 @@ type Conversation = {
   messages?: Message[];
 };
 
-export default function ConversationsList() {
+export default function ConversationsList({ onSelectConversation }: Props) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -211,7 +220,7 @@ export default function ConversationsList() {
   }
 
   return (
-    <div className="p-4 w-[50%]">
+    <div className="p-4 w-full">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-semibold text-gray-600">Online matches</h2>
         {loading && conversations.length > 0 && (
@@ -219,7 +228,7 @@ export default function ConversationsList() {
         )}
       </div>
 
-      <div className="space-y-2 max-h-[50vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+      <div className="space-y-2 max-h-[80vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
         {conversations.map((conv) => {
           const user = conv.attribute.other_user.attribute;
           const lastMessage = conv.attribute.last_message?.attribute;
@@ -246,6 +255,12 @@ export default function ConversationsList() {
               onClick={() => {
                 // Handle conversation selection
                 console.log("Selected conversation:", conv.id);
+                onSelectConversation({
+                  id: conv.id,
+                  recipientId: user.id,
+                  recipientName: `${user.firstname} ${user.lastname}`,
+                  recipientAvatar: user.profile_image,
+                });
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
