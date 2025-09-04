@@ -12,12 +12,25 @@ function MessagesPage() {
   const { token } = useAuthStore();
   const [selectedConversation, setSelectedConversation] = useState<any>(null);
 
+  const handleSelectConversation = (conv: any) => {
+    const recipient = conv;
+
+    console.log("conv", conv);
+
+    setSelectedConversation({
+      id: conv.id, // conversation id
+      recipientId: recipient?.id,
+      recipientName: `${conv.recipientName ?? ""}`,
+      recipientAvatar: conv.recipientAvatar,
+    });
+  };
+
+  console.log("selected", selectedConversation);
+
   return (
     <div className="flex h-screen w-full">
       <div className="w-1/3 border-r">
-        <ConversationsList
-          onSelectConversation={(conv) => setSelectedConversation(conv)}
-        />
+        <ConversationsList onSelectConversation={handleSelectConversation} />
       </div>
       <div className="flex-1">
         {selectedConversation ? (
@@ -30,7 +43,7 @@ function MessagesPage() {
             {...selectedConversation}
           />
         ) : (
-          <div className="flex items-center justify-center bg-[] h-full relative ">
+          <div className="flex items-center font-semibold text-xl bg-[#FF0000] justify-center bg-[] h-full relative ">
             <Image
               src={chatAreaBg}
               alt="chat background"

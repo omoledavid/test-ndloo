@@ -69,6 +69,8 @@ export default function ConversationsList({ onSelectConversation }: Props) {
         }
       );
 
+      console.log("res-conversation", res);
+
       const convs: Conversation[] = res.data?.data?.data || [];
       setConversations(convs);
       setRetryCount(0); // Reset retry count on success

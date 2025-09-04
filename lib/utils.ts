@@ -1,3 +1,6 @@
+import { clsx, ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
 export function getRandomItem<T>(arr: T[]): { index: number; item: T } {
   if (arr.length === 0) {
     throw new Error("Array cannot be empty");
@@ -5,7 +8,6 @@ export function getRandomItem<T>(arr: T[]): { index: number; item: T } {
   const index = Math.floor(Math.random() * arr.length);
   return { index, item: arr[index] };
 }
-
 
 export function calculateAge(dobString: string): number {
   const dob = new Date(dobString);
@@ -23,4 +25,8 @@ export function calculateAge(dobString: string): number {
   }
 
   return age;
+}
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
 }

@@ -3,8 +3,12 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
+import call from "@/public/icons/call.svg";
+import dots from "@/public/icons/3dots.svg";
 import sendIcon from "@/public/icons/send.svg";
+import { useAuthStore } from "@/store/useAuthStore";
 import Image from "next/image";
+import MessageInput from "./messageInput";
 interface Message {
   id: number;
   sender_id: number;
@@ -30,6 +34,9 @@ function ChatArea({
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const { user } = useAuthStore();
+
+  const userId = user?.id;
 
   useEffect(() => {
     axios
@@ -44,7 +51,7 @@ function ChatArea({
   const sendMessage = async () => {
     if (!newMessage.trim()) return;
     try {
-      await axios.post(
+      const res = await axios.post(
         "https://dev-api.ndloo.com/api/v1/user/messages/text",
         {
           recipient_id: recipientId,
@@ -52,6 +59,8 @@ function ChatArea({
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
+
+      console.log("res", res);
 
       setMessages((prev) => [
         ...prev,
@@ -69,6 +78,8 @@ function ChatArea({
     }
   };
 
+  console.log("messages log", messages);
+
   return (
     <div className="flex flex-col max-h-[85vh] h-full relative  text-white">
       {/* Header */}
@@ -82,6 +93,11 @@ function ChatArea({
             className="w-8 h-8 rounded-full"
           />
           <span className="font-medium">{recipientName}</span>
+        </div>
+
+        <div className="flex gap-6">
+          <Image src={call} alt="call" className="cursor-pointer" />
+          <Image src={dots} alt="more" className="cursor-pointer" />
         </div>
       </div>
       {/* Messages */}
@@ -106,7 +122,7 @@ function ChatArea({
       </div>
 
       {/* Input */}
-      <div className="p-3 flex items-center gap-2 bg-white">
+      {/* <div className="p-3 flex items-center gap-2 bg-white">
         <input
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
@@ -118,7 +134,13 @@ function ChatArea({
           className="bg-red-500 text-white rounded-full">
           <Image src={sendIcon} alt="send icon" />
         </button>
-      </div>
+      </div> */}
+
+      <MessageInput
+        recipientId={recipientId}
+        token={token}
+        onMessageSent={(msg) => setMessages((prev) => [...prev, msg])}
+      />
     </div>
   );
 }
