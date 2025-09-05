@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-
+import orangeTick from "@/public/icons/orangeTick.svg";
+import whiteTick from "@/public/icons/whiteTick.svg";
+import Image from "next/image";
 const plans = {
   Silver: [
     {
@@ -116,10 +118,10 @@ export default function UpgradePlans() {
               setActiveIndex(0);
             }}
             className={cn(
-              "px-4 py-1 rounded-full text-sm font-medium border transition",
+              "px-4 py-1 rounded-xl text-sm font-medium border cursor-pointer transition",
               activeTab === tab
-                ? "bg-red-500 text-white border-red-500"
-                : "bg-gray-100 text-gray-700 border-gray-300"
+                ? "bg-gradient-to-r from-[#FF6600] to-[#FF0000]  text-white"
+                : "bg-[#91909052] text-[#1C1C1C] border-gray-300"
             )}>
             {tab}
           </button>
@@ -140,16 +142,18 @@ export default function UpgradePlans() {
               )}>
               <div
                 className={cn(
-                  "w-full md:w-80 rounded-xl border p-6 shadow-md flex flex-col justify-between",
+                  "w-full md:w-80 rounded-xl p-6 shadow-md flex flex-col justify-between",
                   plan.highlight
-                    ? "bg-gradient-to-b from-red-500 to-red-700 text-white"
-                    : "bg-white text-gray-800"
+                    ? "bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white"
+                    : "bg-white text-gray-800 border-[#585858] border-2"
                 )}>
                 <div>
                   <h3
                     className={cn(
-                      "font-semibold text-lg mb-2",
-                      plan.highlight && "text-white"
+                      "font-semibold text-lg mb-2 text-white rounded-xl  text-center",
+                      plan.highlight
+                        ? " text-[#FF6600] bg-[#FFFFFF]"
+                        : "bg-gradient-to-r from-[#FF6600] to-[#FF0000]"
                     )}>
                     {plan.title}
                   </h3>
@@ -163,10 +167,19 @@ export default function UpgradePlans() {
                       {plan.duration}
                     </span>
                   </p>
+                  <p className="text-[#A0A0A0] font-medium">
+                    Get started plan, kick start your love life
+                  </p>
                   <ul className="mt-4 space-y-2 text-sm">
                     {plan.features.map((f, i) => (
                       <li key={i} className="flex items-center gap-2">
-                        <span className="text-red-500">✔</span>
+                        <span className="text-red-500">
+                          {plan.highlight ? (
+                            <Image src={whiteTick} alt="white" />
+                          ) : (
+                            <Image src={orangeTick} alt="orange" />
+                          )}
+                        </span>
                         <span>{f}</span>
                       </li>
                     ))}
@@ -174,10 +187,10 @@ export default function UpgradePlans() {
                 </div>
                 <button
                   className={cn(
-                    "mt-6 py-2 rounded-md font-medium transition",
+                    "mt-6 py-2 rounded-md font-medium cursor-pointer transition",
                     plan.highlight
                       ? "bg-white text-red-600"
-                      : "bg-red-500 text-white hover:bg-red-600"
+                      : "bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white"
                   )}>
                   View plans
                 </button>
@@ -188,7 +201,7 @@ export default function UpgradePlans() {
       </div>
 
       {/* Indicators */}
-      <div className="flex gap-2 mt-6">
+      <div className="flex gap-2 mt-6 md:hidden">
         {plans[activeTab].map((_, idx) => (
           <button
             key={idx}
