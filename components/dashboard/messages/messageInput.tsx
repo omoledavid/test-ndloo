@@ -8,12 +8,13 @@ import { useAuthStore } from "@/store/useAuthStore";
 interface Props {
   recipientId: number;
   token: string;
-  onMessageSent: (msg: {
-    id: number;
-    sender_id: number;
-    content: string;
-    created_at: string;
-  }) => void;
+  onMessageSent: (msg: Message) => void;
+}
+export interface Message {
+  id: number | string; // backend may return number, temp id can be timestamp
+  sender_id: number | null; // user id of the sender
+  content: string; // message body
+  created_at: string; // ISO date string
 }
 
 export default function MessageInput({
@@ -44,30 +45,31 @@ export default function MessageInput({
       );
 
       console.log("message sent", response);
+      console.log("MessageInput recipientId:", recipientId);
 
-      const msg = {
+      const msg: Message = {
         id: Date.now(), // temporary until backend returns real id
-        sender_id: userId, // you may want user.id here instead
+        sender_id: userId as number, // you may want user.id here instead
         content: newMessage,
         created_at: new Date().toISOString(),
       };
 
-      //   onMessageSent(msg); // update ChatArea’s state
+      console.log("msg", msg);
+
+      onMessageSent(msg); // update ChatArea’s state
       setNewMessage("");
     } catch (error) {
       if (axios.isAxiosError(error)) {
         const axiosError = error as AxiosError<{ message?: string }>;
         console.error(
-          "❌ Send failed:",
+          "Send failed:",
           axiosError.response?.data?.message || axiosError.message
         );
       } else {
-        console.error("❌ Unexpected error:", error);
+        console.error("Unexpected error:", error);
       }
     }
   };
-
-  console.log("MessageInput recipientId:", recipientId);
 
   return (
     <div className="p-3 flex items-center gap-2 bg-white">
@@ -79,7 +81,7 @@ export default function MessageInput({
       />
       <button
         onClick={sendMessage}
-        className="bg-red-500 p-2 text-white rounded-full flex items-center justify-center">
+        className="bg-red-500 p-1 text-white cursor-pointer rounded-full flex items-center justify-center">
         <Image src={sendIcon} alt="send icon" />
       </button>
     </div>

@@ -1,19 +1,44 @@
-// ChatArea.tsx
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
 import call from "@/public/icons/call.svg";
 import dots from "@/public/icons/3dots.svg";
-import sendIcon from "@/public/icons/send.svg";
 import { useAuthStore } from "@/store/useAuthStore";
 import Image from "next/image";
 import MessageInput from "./messageInput";
+import { io, Socket } from "socket.io-client";
+
 interface Message {
   id: number;
   sender_id: number;
   content: string;
   created_at: string;
+}
+
+interface ApiMessage {
+  id: number;
+  attribute: {
+    sender_id: number;
+    content: string;
+    created_at: string;
+  };
+}
+
+interface ApiResponse {
+  status: string;
+  message: string;
+  data: {
+    data: {
+      messages: ApiMessage[];
+      pagination: {
+        current_page: number;
+        total_pages: number;
+        total_count: number;
+        has_more: boolean;
+      };
+    };
+  };
 }
 
 interface Props {
@@ -24,6 +49,8 @@ interface Props {
   recipientAvatar?: string;
 }
 
+let socket: Socket | null = null;
+
 function ChatArea({
   token,
   conversationId,
@@ -32,115 +59,207 @@ function ChatArea({
   recipientAvatar,
 }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState("");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuthStore();
-
   const userId = user?.id;
 
+  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
-    axios
-      .get(
-        `https://dev-api.ndloo.com/api/v1/user/messages/conversations/${conversationId}/messages`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      .then((res) => setMessages(Array.isArray(res) ? res : []))
-      .catch((err) => console.error(err));
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // Fetch messages
+  useEffect(() => {
+    const fetchMessages = async () => {
+      if (!conversationId || !token) return;
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await axios.get<ApiResponse>(
+          `https://dev-api.ndloo.com/api/v1/user/messages/conversations/${conversationId}/messages`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        const apiMessages = response.data?.data?.data?.messages ?? [];
+
+        const mappedMessages: Message[] = apiMessages
+          .map((m: ApiMessage) => ({
+            id: m.id,
+            sender_id: m.attribute.sender_id,
+            content: m.attribute.content,
+            created_at: m.attribute.created_at,
+          }))
+          .sort(
+            (a, b) =>
+              new Date(a.created_at).getTime() -
+              new Date(b.created_at).getTime()
+          );
+
+        setMessages(mappedMessages);
+      } catch (err) {
+        console.error("❌ Fetch error:", err);
+        setError("Failed to load messages");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMessages();
   }, [conversationId, token]);
 
-  const sendMessage = async () => {
-    if (!newMessage.trim()) return;
+  // ✅ WebSocket connection for real-time updates
+  useEffect(() => {
+    if (!token || !conversationId) return;
+
+    if (!socket) {
+      socket = io("https://dev-api.ndloo.com", {
+        auth: { token },
+        transports: ["websocket"],
+      });
+    }
+
+    const handleIncomingMessage = (msg: any) => {
+      if (msg.attribute.conversation_id === conversationId) {
+        const newMsg: Message = {
+          id: msg.id,
+          sender_id: msg.attribute.sender_id,
+          content: msg.attribute.content,
+          created_at: msg.attribute.created_at,
+        };
+        setMessages((prev) => [...prev, newMsg]);
+      }
+    };
+
+    socket.on("message", handleIncomingMessage);
+
+    return () => {
+      socket?.off("message", handleIncomingMessage);
+    };
+  }, [conversationId, token]);
+
+  // Handle new message sent (optimistic update)
+  const handleMessageSent = (newMsg: Message) => {
+    setMessages((prev) =>
+      [...prev, newMsg].sort(
+        (a, b) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      )
+    );
+  };
+
+  // Format time for message display
+  const formatTime = (dateString: string): string => {
     try {
-      const res = await axios.post(
-        "https://dev-api.ndloo.com/api/v1/user/messages/text",
-        {
-          recipient_id: recipientId,
-          content: newMessage,
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      console.log("res", res);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          sender_id: recipientId, // adjust for current user
-          content: newMessage,
-          created_at: new Date().toISOString(),
-        },
-      ]);
-      setNewMessage("");
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    } catch (error) {
-      console.error(error);
+      const date = new Date(dateString);
+      return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch {
+      return "";
     }
   };
 
-  console.log("messages log", messages);
+  const isMyMessage = (senderId: number): boolean => senderId === userId;
 
   return (
-    <div className="flex flex-col max-h-[85vh] h-full relative  text-white">
+    <div className="flex flex-col h-full max-h-[85vh] bg-gray-50">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 bg-white text-black shadow">
-        <div className="flex items-center gap-2">
-          <Image
-            src={recipientAvatar || "/images/profile.svg"}
-            alt={recipientName}
-            width={50}
-            height={50}
-            className="w-8 h-8 rounded-full"
-          />
-          <span className="font-medium">{recipientName}</span>
+      <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Image
+              src={recipientAvatar || "/images/profile.svg"}
+              alt={recipientName}
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-full object-cover border-2 border-gray-100"
+            />
+            <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+          </div>
+          <div>
+            <h3 className="font-semibold text-gray-900">{recipientName}</h3>
+            <p className="text-xs text-gray-500">Online</p>
+          </div>
         </div>
-
-        <div className="flex gap-6">
-          <Image src={call} alt="call" className="cursor-pointer" />
-          <Image src={dots} alt="more" className="cursor-pointer" />
+        <div className="flex items-center gap-4">
+          <Image src={call} alt="call" className="w-6 h-6 cursor-pointer" />
+          <Image
+            src={dots}
+            alt="more options"
+            className="w-6 h-6 cursor-pointer"
+          />
         </div>
       </div>
+
       {/* Messages */}
-      <div className="flex-1 relative bg-[#FF0000] overflow-y-auto space-y-2">
+      <div className="flex-1 bg-red-600 overflow-y-auto relative">
         <Image
           src={chatAreaBg}
           alt="chat background"
           className="absolute inset-0 w-full h-full object-cover"
+          priority
         />
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={`p-2 rounded-lg max-w-xs ${
-              m.sender_id === recipientId
-                ? "bg-white text-black self-start"
-                : "bg-yellow-500 text-white self-end"
-            }`}>
-            {m.content}
-          </div>
-        ))}
-        <div ref={messagesEndRef} />
+        <div className="relative z-10 p-4 space-y-3">
+          {loading && <p className="text-center">Loading...</p>}
+          {error && <p className="text-center text-red-500">{error}</p>}
+          {!loading && messages.length === 0 && (
+            <p className="text-center text-gray-500">No messages yet</p>
+          )}
+
+          {messages.map((message, index) => {
+            const isMyMsg = isMyMessage(message.sender_id);
+            const showTime =
+              index === messages.length - 1 ||
+              messages[index + 1]?.sender_id !== message.sender_id;
+
+            return (
+              <div
+                key={message.id}
+                className={`flex ${
+                  isMyMsg ? "justify-end" : "justify-start"
+                } mb-1`}>
+                <div
+                  className={`max-w-[80%] sm:max-w-[60%] px-4 py-2 rounded-2xl shadow-sm ${
+                    isMyMsg
+                      ? "bg-[#CC5200] text-white"
+                      : "bg-white text-gray-800 border border-gray-100"
+                  }`}>
+                  <div className="text-sm break-words">{message.content}</div>
+                  {showTime && (
+                    <div
+                      className={`text-xs mt-1 ${
+                        isMyMsg ? "text-blue-100" : "text-gray-500"
+                      }`}>
+                      {formatTime(message.created_at)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          <div ref={messagesEndRef} />
+        </div>
       </div>
 
       {/* Input */}
-      {/* <div className="p-3 flex items-center gap-2 bg-white">
-        <input
-          value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
-          placeholder="Send Message..."
-          className=" border-gray-300 rounded-full outline-gray-300 flex-1 px-3 py-2 text-black"
+      <div className="border-t border-gray-200 bg-white">
+        <MessageInput
+          recipientId={recipientId}
+          token={token}
+          onMessageSent={handleMessageSent}
         />
-        <button
-          onClick={sendMessage}
-          className="bg-red-500 text-white rounded-full">
-          <Image src={sendIcon} alt="send icon" />
-        </button>
-      </div> */}
-
-      <MessageInput
-        recipientId={recipientId}
-        token={token}
-        onMessageSent={(msg) => setMessages((prev) => [...prev, msg])}
-      />
+      </div>
     </div>
   );
 }

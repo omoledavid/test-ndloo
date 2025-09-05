@@ -1,31 +1,29 @@
 "use client";
 import { useAuthStore } from "@/store/useAuthStore";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ChatArea from "@/components/dashboard/messages/chat";
 import Chat from "@/components/dashboard/messages/chat";
 import ConversationsList from "@/components/dashboard/messages/conversationList";
 import MessagingComponent from "@/components/dashboard/messages/messaging";
 import ChatSearchComponent from "@/components/dashboard/messages/search";
+import { ConversationSelection } from "@/types/Conversation";
 import Image from "next/image";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
 function MessagesPage() {
   const { token } = useAuthStore();
-  const [selectedConversation, setSelectedConversation] = useState<any>(null);
+  const [selectedConversation, setSelectedConversation] =
+    useState<ConversationSelection | null>(null);
 
-  const handleSelectConversation = (conv: any) => {
-    const recipient = conv;
+  const handleSelectConversation = (conv: ConversationSelection) => {
+    const otherUser = conv;
+    console.log("other user", otherUser);
 
-    console.log("conv", conv);
-
-    setSelectedConversation({
-      id: conv.id, // conversation id
-      recipientId: recipient?.id,
-      recipientName: `${conv.recipientName ?? ""}`,
-      recipientAvatar: conv.recipientAvatar,
-    });
+    setSelectedConversation(conv);
   };
 
-  console.log("selected", selectedConversation);
+  useEffect(() => {
+    console.log("selected conversation", selectedConversation);
+  }, [selectedConversation]);
 
   return (
     <div className="flex h-screen w-full">

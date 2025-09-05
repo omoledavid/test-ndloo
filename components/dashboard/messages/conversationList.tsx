@@ -36,12 +36,29 @@ type Props = {
 
 type Conversation = {
   id: number;
+  type: string;
   attribute: {
+    auth_user: any;
+    other_user: {
+      id: number;
+      attribute: {
+        firstname: string;
+        lastname: string;
+        email: string;
+        age: number;
+        dob: string;
+        profile_image?: string | null;
+      };
+      relationships: {
+        images: { url: string }[];
+      };
+    };
+    last_message?: any;
+    messages?: Message[];
+    unread_count: number;
     created_at: string;
-    last_message?: { attribute: Message["attribute"] };
-    other_user: { attribute: User["attribute"] };
+    updated_at: string;
   };
-  messages?: Message[];
 };
 
 export default function ConversationsList({ onSelectConversation }: Props) {
@@ -69,9 +86,11 @@ export default function ConversationsList({ onSelectConversation }: Props) {
         }
       );
 
-      console.log("res-conversation", res);
+      // console.log("res-conversation", res);
 
       const convs: Conversation[] = res.data?.data?.data || [];
+      console.log("convs", convs);
+
       setConversations(convs);
       setRetryCount(0); // Reset retry count on success
     } catch (err) {
@@ -234,6 +253,10 @@ export default function ConversationsList({ onSelectConversation }: Props) {
         {conversations.map((conv) => {
           const user = conv.attribute.other_user.attribute;
           const lastMessage = conv.attribute.last_message?.attribute;
+          const recipientId = conv.attribute.other_user.id;
+
+          // console.log("log resId", recipientId);
+
           const unreadCount =
             conv.messages?.filter((msg) => !msg.attribute.is_read).length || 0;
           const time = lastMessage ? formatTime(lastMessage.created_at) : "";
@@ -259,7 +282,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
                 console.log("Selected conversation:", conv.id);
                 onSelectConversation({
                   id: conv.id,
-                  recipientId: user.id,
+                  recipientId: recipientId,
                   recipientName: `${user.firstname} ${user.lastname}`,
                   recipientAvatar: user.profile_image,
                 });
@@ -273,13 +296,16 @@ export default function ConversationsList({ onSelectConversation }: Props) {
               <div className="flex items-center space-x-3 flex-1 min-w-0">
                 {/* Profile image with online indicator */}
                 <div className="relative flex-shrink-0">
-                  <Image
-                    src={user.profile_image || "/images/profile.svg"}
-                    alt=""
-                    width={48}
-                    height={48}
-                    className="rounded-xl object-cover ring-2 ring-white"
-                  />
+                  <div className="relative w-12 h-12">
+                    <Image
+                      src={user.profile_image || "/images/profile.svg"}
+                      alt=""
+                      sizes="48px"
+                      fill
+                      className="rounded-xl object-cover ring-2 ring-white"
+                    />
+                  </div>
+
                   {/* Dynamic online indicator */}
                   <div
                     className={`absolute -bottom-1 -right-1 w-4 h-4 border-2 border-white rounded-full ${onlineStatus.color}`}
