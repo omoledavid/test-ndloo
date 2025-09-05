@@ -9,6 +9,7 @@ import ChatSearchComponent from "@/components/dashboard/messages/search";
 import { ConversationSelection } from "@/types/Conversation";
 import Image from "next/image";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
+import OnlineMatches from "@/components/dashboard/messages/onlineMatches";
 function MessagesPage() {
   const { token } = useAuthStore();
   const [selectedConversation, setSelectedConversation] =
@@ -28,6 +29,7 @@ function MessagesPage() {
   return (
     <div className="flex h-screen w-full">
       <div className="w-1/3 border-r">
+        <OnlineMatches />
         <ConversationsList onSelectConversation={handleSelectConversation} />
       </div>
       <div className="flex-1">

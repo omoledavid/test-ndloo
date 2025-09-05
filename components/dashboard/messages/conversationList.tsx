@@ -86,7 +86,12 @@ export default function ConversationsList({ onSelectConversation }: Props) {
         }
       );
 
-      // console.log("res-conversation", res);
+      res.data.data.data.map((a:any) => {
+        console.log(
+          "a-value",
+          a["attribute"]["other_user"]["attribute"]["is_online"]
+        );
+      });
 
       const convs: Conversation[] = res.data?.data?.data || [];
       console.log("convs", convs);
