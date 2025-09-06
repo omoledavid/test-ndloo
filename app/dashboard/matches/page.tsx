@@ -58,7 +58,7 @@ function MatchesPage() {
 
   return (
     <div className="space-y-6 grid grid-cols-1 mx-auto md:max-w-7xl pt-3 md:grid-cols-2 gap-2 h-full w-full">
-      <div className="space-y-4">
+      {/* <div className="space-y-4">
         {matches.map((match) => (
           <ProfileCard
             key={match.id}
@@ -71,9 +71,9 @@ function MatchesPage() {
 
       <div className="flex flex-col gap-2">
         <LiveStream />
-        {/* Pass the selected match (single user object) instead of the entire array */}
+     
         <MatchProfileDetails user={selectedMatch} />
-      </div>
+      </div> */}
     </div>
   );
 }

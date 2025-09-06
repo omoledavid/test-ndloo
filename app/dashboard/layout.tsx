@@ -3,23 +3,31 @@
 import Aside from "@/components/dashboard/aside";
 import { MobileBottomNav } from "@/components/dashboard/bottomNav";
 import MatchesHeader from "@/components/dashboard/matches/header";
-// import { useAutoLogout } from "@/hooks/useAutoLogout";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // useAutoLogout();
-
   return (
-    <div className="bg-white h-screen overflow-hidden flex">
+    <div className="bg-white min-h-screen flex">
+      {/* Sidebar (desktop only) */}
       <Aside />
-      <div className="w-full">
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col md:ml-[18%]">
+        {/* Header */}
         <MatchesHeader />
 
-        <div className="md:flex justify-center h-full">{children}</div>
-        <MobileBottomNav />
+        {/* Page Content */}
+        <main className="flex-1 overflow-y-auto px-4 md:px-8 py-4">
+          {children}
+        </main>
+
+        {/* Mobile Bottom Nav */}
+        <div className="md:hidden sticky bottom-0 w-full">
+          <MobileBottomNav />
+        </div>
       </div>
     </div>
   );
