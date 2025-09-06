@@ -11,6 +11,10 @@ import Congratulations from "./Congratulations";
 export default function OnboardingForm() {
   const { progress } = useOnboarding();
 
+  const onboarding = localStorage.getItem("onboarding");
+
+  console.log("onboarding", onboarding);
+
   return (
     <div className="w-full py-8 lg:px-9 px-6">
       <OnboardingProgress />
