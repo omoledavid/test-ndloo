@@ -93,7 +93,10 @@ interface AuthState {
   loading: boolean;
   error: string | null;
 
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{ success: boolean; progress?: number }>;
   verifyEmail: (
     code: string,
     password: string,
@@ -125,11 +128,13 @@ export const useAuthStore = create<AuthState>()(
             { headers: { "Content-Type": "application/json" } }
           );
 
-          console.log("login response", response.data.data);
+          const progress =
+            Number(response.data.data.user.attribute?.on_boarding_progress) ||
+            0;
 
           const { token, token_expiry_time, user } = response.data.data;
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });
-          return true;
+          return { success: true, progress };
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
             const axiosError = err as AxiosError<{ message?: string }>;
@@ -142,7 +147,7 @@ export const useAuthStore = create<AuthState>()(
           } else {
             set({ error: "An unexpected error occurred.", loading: false });
           }
-          return false;
+          return { success: false };
         }
       },
 

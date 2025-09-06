@@ -34,8 +34,11 @@ function CreateAccount() {
   // handle form submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     const success = await signup(form);
     if (success) {
+      console.log("success", success);
+
       router.push("/verifyEmail");
     }
   };

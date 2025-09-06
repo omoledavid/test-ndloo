@@ -21,9 +21,13 @@ function Login() {
     e.preventDefault();
 
     try {
-      const res = await login(email, password);
-      if (res) {
-        router.push("/dashboard/matches"); // navigate after success
+      const { success, progress } = await login(email, password);
+      if (success) {
+        router.push(
+          progress !== undefined && progress < 100
+            ? "/dashboard/onboarding"
+            : "/dashboard/matches"
+        );
       }
     } catch {
       // error state is already managed in Zustand
