@@ -19,16 +19,17 @@ function Aside() {
   const pathname = usePathname();
   const router = useRouter();
   const logout = useAuthStore((state) => state.logout);
+  const { token } = useAuthStore();
 
   const menuItems = [
-    { label: "My matches", icon: matches, path: "/dashboard/matches" },
+    { label: "My matches", icon: matches, path: "/dashboard" },
     { label: "Go live", icon: goLive, path: "/dashboard/live" },
     { label: "Messages", icon: messages, path: "/dashboard/messages" },
     { label: "My Circles", icon: heart, path: "/dashboard/circles" },
     { label: "Wallet", icon: wallet, path: "/dashboard/wallet" },
     { label: "Upgrade", icon: diamond, path: "/dashboard/upgrade" },
     { label: "Settings", icon: settings, path: "/dashboard/settings" },
-    { label: "Log out", icon: logoutIcon, path: "/logout" },
+    { label: "Log out", icon: logoutIcon, path: "/" },
   ];
 
   // Auto-run logout if user visits /logout directly
@@ -39,8 +40,14 @@ function Aside() {
     }
   }, [pathname, logout, router]);
 
+  useEffect(() => {
+    if (!token) {
+      router.replace("/login");
+    }
+  }, [token, router]);
+
   return (
-    <div className="h-full w-[20%] hidden bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover text-white md:flex flex-col py-6">
+    <div className="h-screen w-[20%] hidden bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover text-white md:flex flex-col py-6">
       {/* Logo */}
       <div className="px-6 mb-5">
         <Image src={logo} alt="Logo" width={120} height={40} />

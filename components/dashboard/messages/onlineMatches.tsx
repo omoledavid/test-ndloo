@@ -73,7 +73,7 @@ export default function OnlineMatches() {
     .filter((u) => u.attribute.is_online);
 
   return (
-    <div className="p-4">
+    <div className="p-4 text-black ">
       <div className="flex items-center gap-2 mb-3">
         <h2 className="font-semibold">Online matches</h2>
         <span className="w-2 h-2 bg-green-500 rounded-full"></span>

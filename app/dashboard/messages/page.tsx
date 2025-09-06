@@ -29,6 +29,7 @@ function MessagesPage() {
   return (
     <div className="flex h-screen w-full">
       <div className="w-1/3 border-r">
+        {/* <ChatSearchComponent /> */}
         <OnlineMatches />
         <ConversationsList onSelectConversation={handleSelectConversation} />
       </div>
