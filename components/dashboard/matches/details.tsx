@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-
+import {User} from "@/types/Matches"
 
 function MatchProfileDetails({ user }) {
   const [activeTab, setActiveTab] = useState("General");
@@ -123,7 +123,7 @@ function MatchProfileDetails({ user }) {
   };
 
   return (
-    <div className="max-w-lg mx-auto bg-white rounded-2xl overflow-hidden shadow-sm">
+    <div className="max-w-lg overflow-y-auto mx-auto bg-white rounded-2xl overflow-hidden shadow-sm">
       {/* Profile Image Section */}
       <div className="relative">
         <Image

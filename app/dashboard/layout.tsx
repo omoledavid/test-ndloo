@@ -21,8 +21,8 @@ export default function DashboardLayout({
           <Header />
         </div>
 
-        {/* Page Content */}
-        <main className="flex-1 overflow-y-auto px-4 md:px-8 py-4">
+        {/* Page Content (fills remaining height) */}
+        <main className="flex-1 flex px-4 md:px-8 py-4 overflow-hidden">
           {children}
         </main>
 

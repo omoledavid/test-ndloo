@@ -22,7 +22,7 @@ function Header() {
   return (
     <>
       {/* Desktop / Tablet Header */}
-      <div className="hidden md:flex items-center justify-between px-10 py-6.5 w-full bg-white  text-[#000000] font-semibold border-b-2 border-[#D1D1D1]">
+      <div className="hidden md:flex items-center justify-between px-10 py-6 w-full bg-white  text-[#000000] font-semibold border-b-2 border-[#D1D1D1]">
         {/* Left Section */}
         <h2 className="text-lg lg:text-xl">
           My {title}
