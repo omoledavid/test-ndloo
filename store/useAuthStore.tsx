@@ -139,6 +139,9 @@ export const useAuthStore = create<AuthState>()(
 
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });
           Cookies.set("auth_token", token, { expires: 7, sameSite: "strict" });
+          Cookies.set("on_boarding_progress", progress.toString(), {
+            expires: 7,
+          });
           return { success: true, progress };
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
@@ -247,6 +250,7 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         set({ token: null, tokenExpiry: null, user: null, error: null });
         Cookies.remove("auth_token");
+         Cookies.remove("on_boarding_progress");
       },
 
       setUser: (user) => set({ user }),
