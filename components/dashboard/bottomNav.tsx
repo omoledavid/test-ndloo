@@ -20,7 +20,7 @@ import activeGolive from "@/public/icons/video-playActive.svg";
 const mobileNavItems = [
   {
     label: "Matches",
-    href: "/dashboard",
+    href: "/dashboard/matches",
     icon: matches,
     activeIcon: activeMatches,
   },

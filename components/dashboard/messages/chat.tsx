@@ -43,7 +43,7 @@ interface ApiResponse {
 
 interface Props {
   token: string;
-  conversationId: number;
+  conversationId?: number;
   recipientId: number;
   recipientName: string;
   recipientAvatar?: string;

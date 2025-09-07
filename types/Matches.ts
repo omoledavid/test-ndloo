@@ -19,10 +19,10 @@ export interface UserAttributes {
   dob: string;
   is_online: boolean;
   interests: string;
-  last_seen:string;
-  age:number;
-  profile_image:string;
-  
+  last_seen: string;
+  age: number;
+  profile_image: string;
+
   // comma-separated
 }
 
@@ -42,6 +42,7 @@ export interface User {
 export interface MatchAttribute {
   firstname: string;
   lastname: string;
+  age: number;
   email: string;
   dob: string;
   sex: string;
@@ -62,6 +63,8 @@ export interface MatchAttribute {
   smoking: string;
   social_life_style: string;
   created_at: string;
+  on_boarding_progress: number;
+
 }
 
 export interface Match {

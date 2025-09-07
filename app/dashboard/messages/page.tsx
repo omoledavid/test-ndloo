@@ -36,11 +36,7 @@ function MessagesPage() {
       <div className="flex-1">
         {selectedConversation ? (
           <ChatArea
-            conversationId={selectedConversation.id}
-            recipientId={selectedConversation.recipientId}
-            recipientName={selectedConversation.recipientName}
-            recipientAvatar={selectedConversation.recipientAvatar}
-            token={token}
+            token={token ?? ""}
             {...selectedConversation}
           />
         ) : (

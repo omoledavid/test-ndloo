@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import axios, { AxiosError } from "axios";
-// import Cookies from "js-cookie";
+import Cookies from "js-cookie";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev-api.ndloo.com/api";
@@ -91,8 +91,9 @@ interface AuthState {
   tokenExpiry: string | null;
   user: User | null;
   loading: boolean;
+  _hasHydrated: boolean;
   error: string | null;
-
+  setHasHydrated: (val: boolean) => void;
   login: (
     email: string,
     password: string
@@ -112,12 +113,14 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       token: null,
       tokenExpiry: null,
       user: null,
       loading: false,
+      _hasHydrated: false,
       error: null,
+      setHasHydrated: (val: boolean) => set({ _hasHydrated: val }),
 
       login: async (email, password) => {
         set({ loading: true, error: null });
@@ -133,7 +136,9 @@ export const useAuthStore = create<AuthState>()(
             0;
 
           const { token, token_expiry_time, user } = response.data.data;
+
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });
+          Cookies.set("auth_token", token, { expires: 7, sameSite: "strict" });
           return { success: true, progress };
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
@@ -220,7 +225,7 @@ export const useAuthStore = create<AuthState>()(
 
           const { token, user } = res.data.data;
           set({ token, user, loading: false });
-          // Cookies.set("auth_token", token, { expires: 7 });
+          Cookies.set("auth_token", token, { expires: 7, sameSite: "strict" });
           console.log("success");
           return true;
         } catch (err: unknown) {
@@ -241,13 +246,16 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         set({ token: null, tokenExpiry: null, user: null, error: null });
-        // Cookies.remove("auth_token");
+        Cookies.remove("auth_token");
       },
 
       setUser: (user) => set({ user }),
     }),
     {
       name: "auth-storage",
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
       partialize: (state) => ({
         token: state.token,
         tokenExpiry: state.tokenExpiry,

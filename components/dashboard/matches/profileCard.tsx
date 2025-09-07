@@ -18,6 +18,7 @@ interface ProfileCardProps {
   onGift?: () => void;
   onNext?: () => void;
   onPrevious?: () => void; // Added
+  onClick?: () => void;
 }
 
 export default function ProfileCard({
@@ -27,6 +28,7 @@ export default function ProfileCard({
   onMessage,
   onGift,
   onNext,
+  onClick,
   onPrevious,
 }: ProfileCardProps) {
   const images = user.relationships.images;
@@ -40,7 +42,7 @@ export default function ProfileCard({
   console.log("user:", user);
 
   const age = dayjs().diff(dayjs(user.attribute.dob), "year");
-  const interests = user.attribute.interests.split(",");
+  const interests = user?.attribute.interests?.split(",");
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -126,6 +128,14 @@ export default function ProfileCard({
     [handleNextImage]
   );
 
+  useEffect(() => {
+    const hasSeenHint = localStorage.getItem("seenSwipeHint");
+    if (!hasSeenHint) {
+      setShowHint(true);
+      localStorage.setItem("seenSwipeHint", "true");
+    }
+  }, []);
+
   const currentImage =
     images.length > 0 ? images[currentIndex].attributes.path : "/default.jpg";
 
@@ -166,7 +176,7 @@ export default function ProfileCard({
       {/* Touch areas for image navigation (invisible) */}
       <div className="absolute inset-0 flex">
         <div
-          className="w-1/3 h-full"
+          className="w-1/3 h-full bg-amber-600 "
           onClick={(e) => {
             e.stopPropagation();
             handlePreviousImage();
@@ -174,7 +184,7 @@ export default function ProfileCard({
         />
         <div className="w-1/3 h-full" />
         <div
-          className="w-1/3 h-full"
+          className="w-1/3 h-full bg-red-700 "
           onClick={(e) => {
             e.stopPropagation();
             handleNextImage();
@@ -251,7 +261,7 @@ export default function ProfileCard({
         )}
         {/* Interests */}
         <div className="flex flex-wrap gap-2 mt-2">
-          {interests.map((interest, index) => (
+          {interests?.map((interest, index) => (
             <span
               key={`${interest}-${index}`}
               className="px-3 py-2 border border-white rounded-lg text-xs">

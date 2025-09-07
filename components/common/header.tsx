@@ -7,7 +7,7 @@ import ndlooGradient from "@/public/images/ndlooGradient.svg";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 
-function MatchesHeader() {
+function Header() {
   const pathname = usePathname();
 
   // Extract the last segment of the path (e.g., "circles", "wallet")
@@ -79,4 +79,4 @@ function MatchesHeader() {
   );
 }
 
-export default MatchesHeader;
+export default Header;

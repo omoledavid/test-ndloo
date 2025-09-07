@@ -31,6 +31,8 @@ function Login() {
       // }
       if (progress) {
         router.push("/dashboard/matches");
+      } else {
+        router.push("/dashboard");
       }
     } catch {
       // error state is already managed in Zustand

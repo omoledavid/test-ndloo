@@ -1,10 +1,10 @@
 "use client";
-import axios from "axios";
-import { useAuthStore } from "@/store/useAuthStore";
-import PaymentComponent from "@/components/dashboard/wallet/payment";
+// import axios from "axios";
+// import { useAuthStore } from "@/store/useAuthStore";
+// import PaymentComponent from "@/components/dashboard/wallet/payment";
 
 export default function DashboardHome() {
-  const { token } = useAuthStore();
+  // const { token } = useAuthStore();
 
   
 // const initializePayment = async (token: string) => {

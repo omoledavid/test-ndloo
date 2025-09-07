@@ -3,42 +3,35 @@ import React, { useEffect, useState } from "react";
 import ProfileCard from "@/components/dashboard/matches/profileCard";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Match } from "@/types/Matches";
+import { User } from "@/types/Matches"; // ✅ should import from User types
 import { useMatchesStore } from "@/store/useMatchesStore";
-import { getRandomItem } from "@/lib/utils";
+import { matchToUser } from "@/components/dashboard/matches/matchToUser";
 import MatchProfileDetails from "@/components/dashboard/matches/details";
 import LiveStream from "@/components/dashboard/matches/live";
 
 function MatchesPage() {
-  console.log("Rendering MatchesPage");
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { token, user } = useAuthStore();
-
-  console.log("Auth Store - Token:", token);
-  console.log("Auth Store - User:", user);
+  const { user } = useAuthStore();
 
   useEffect(() => {
     const loadMatches = async () => {
       setLoading(true);
       setError(null);
       try {
-        const data = await useMatchesStore.getState().fetchMatches();
-        console.log("Fetched matches data:", data);
+        const matches: Match[] | null | undefined = await useMatchesStore
+          .getState()
+          .fetchMatches();
 
-        const randomMatch = getRandomItem(data);
-        console.log("Random Match:", randomMatch.item.attribute);
-
-        if (randomMatch.item) {
-          setMatches([randomMatch.item]);
-          setSelectedMatch(randomMatch.item.attribute); // Set the selected match for details
-        } else {
-          setMatches([]);
-          setSelectedMatch(null);
+        if (matches) {
+          const converted = matches.map(matchToUser);
+          setUsers(converted);
+          setCurrentIndex(0); // start with the first
         }
       } catch (err) {
-        console.log(err);
+        console.error(err);
         setError("Failed to load matches.");
       } finally {
         setLoading(false);
@@ -48,32 +41,31 @@ function MatchesPage() {
     loadMatches();
   }, [user]);
 
-  // Function to handle match selection (useful if you want to allow switching between matches)
-  const handleMatchSelect = (match: Match) => {
-    setSelectedMatch(match);
+  const nextUser = () => {
+    setCurrentIndex((prev) => (prev + 1) % users.length); // loop back to start
   };
 
   if (loading) return <p>Loading matches...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
+  if (users.length === 0) return <p>No matches found.</p>;
+
+  const selectedUser = users[currentIndex];
 
   return (
     <div className="space-y-6 grid grid-cols-1 mx-auto md:max-w-7xl pt-3 md:grid-cols-2 gap-2 h-full w-full">
-      {/* <div className="space-y-4">
-        {matches.map((match) => (
-          <ProfileCard
-            key={match.id}
-            user={match}
-            distance={5}
-            onClick={() => handleMatchSelect(match)} // Optional: allow clicking to select
-          />
-        ))}
+      <div className="space-y-4">
+        <ProfileCard
+          key={selectedUser.id}
+          user={selectedUser}
+          distance={5}
+          onNext={nextUser} // ✅ click cycles to next
+        />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="md:flex flex-col gap-2 hidden">
         <LiveStream />
-     
-        <MatchProfileDetails user={selectedMatch} />
-      </div> */}
+        {selectedUser && <MatchProfileDetails user={selectedUser.attribute} />}
+      </div>
     </div>
   );
 }
