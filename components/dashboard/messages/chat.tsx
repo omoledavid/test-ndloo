@@ -7,14 +7,7 @@ import dots from "@/public/icons/3dots.svg";
 import { useAuthStore } from "@/store/useAuthStore";
 import Image from "next/image";
 import MessageInput from "./messageInput";
-import { io, Socket } from "socket.io-client";
-
-interface Message {
-  id: number;
-  sender_id: number;
-  content: string;
-  created_at: string;
-}
+import { Message } from "@/types/message";
 
 interface ApiMessage {
   id: number;
@@ -49,8 +42,6 @@ interface Props {
   recipientAvatar?: string;
 }
 
-let socket: Socket | null = null;
-
 function ChatArea({
   token,
   conversationId,
@@ -65,12 +56,12 @@ function ChatArea({
   const { user } = useAuthStore();
   const userId = user?.id;
 
-  // Auto-scroll to bottom when new messages arrive
+  // Auto-scroll when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Fetch messages
+  // Fetch messages on mount and when conversationId changes
   useEffect(() => {
     const fetchMessages = async () => {
       if (!conversationId || !token) return;
@@ -78,6 +69,8 @@ function ChatArea({
       try {
         setLoading(true);
         setError(null);
+
+        console.log("conversation id", conversationId);
 
         const response = await axios.get<ApiResponse>(
           `https://dev-api.ndloo.com/api/v1/user/messages/conversations/${conversationId}/messages`,
@@ -90,6 +83,8 @@ function ChatArea({
         );
 
         const apiMessages = response.data?.data?.data?.messages ?? [];
+
+        console.log("api messages", apiMessages);
 
         const mappedMessages: Message[] = apiMessages
           .map((m: ApiMessage) => ({
@@ -116,37 +111,7 @@ function ChatArea({
     fetchMessages();
   }, [conversationId, token]);
 
-  // ✅ WebSocket connection for real-time updates
-  useEffect(() => {
-    if (!token || !conversationId) return;
-
-    if (!socket) {
-      socket = io("https://dev-api.ndloo.com", {
-        auth: { token },
-        transports: ["websocket"],
-      });
-    }
-
-    const handleIncomingMessage = (msg: any) => {
-      if (msg.attribute.conversation_id === conversationId) {
-        const newMsg: Message = {
-          id: msg.id,
-          sender_id: msg.attribute.sender_id,
-          content: msg.attribute.content,
-          created_at: msg.attribute.created_at,
-        };
-        setMessages((prev) => [...prev, newMsg]);
-      }
-    };
-
-    socket.on("message", handleIncomingMessage);
-
-    return () => {
-      socket?.off("message", handleIncomingMessage);
-    };
-  }, [conversationId, token]);
-
-  // Handle new message sent (optimistic update)
+  // Optimistic update when a message is sent
   const handleMessageSent = (newMsg: Message) => {
     setMessages((prev) =>
       [...prev, newMsg].sort(
@@ -156,11 +121,9 @@ function ChatArea({
     );
   };
 
-  // Format time for message display
   const formatTime = (dateString: string): string => {
     try {
-      const date = new Date(dateString);
-      return date.toLocaleTimeString([], {
+      return new Date(dateString).toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
       });
@@ -169,7 +132,8 @@ function ChatArea({
     }
   };
 
-  const isMyMessage = (senderId: number): boolean => senderId === userId;
+  const isMyMessage = (senderId: number): boolean =>
+    senderId === Number(userId);
 
   return (
     <div className="flex flex-col h-full max-h-[85vh] bg-gray-50">

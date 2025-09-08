@@ -248,7 +248,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
   return (
     <div className="p-4 w-full">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-semibold text-gray-600">Online matches</h2>
+        <h2 className="text-sm font-semibold text-gray-600">Chats</h2>
         {loading && conversations.length > 0 && (
           <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin"></div>
         )}
