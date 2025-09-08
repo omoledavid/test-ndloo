@@ -61,7 +61,7 @@ function SettingsPage() {
 
       setSuccess(true);
       setIsModalOpen(false);
-      logout(); // ✅ Auto logout after deletion
+      logout();
       router.push("/login");
     } catch (err) {
       const error = err as AxiosError<{ message?: string }>;
@@ -189,11 +189,11 @@ function SettingsPage() {
       )}
 
       {/* Success */}
-      {success && (
+      {/* {success && (
         <p className="text-sm text-green-600">
           Account deleted successfully. Redirecting...
         </p>
-      )}
+      )} */}
     </div>
   );
 }
