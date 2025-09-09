@@ -33,13 +33,12 @@ interface ApiResponse {
     };
   };
 }
-
 interface Props {
   token: string;
   conversationId?: number;
   recipientId: number;
   recipientName: string;
-  recipientAvatar?: string;
+  recipientAvatar?: string | null;
 }
 
 function ChatArea({
@@ -64,7 +63,9 @@ function ChatArea({
   // Fetch messages on mount and when conversationId changes
   useEffect(() => {
     const fetchMessages = async () => {
-      if (!conversationId || !token) return;
+      // if (!conversationId || !token) return;
+
+      console.log("God flow");
 
       try {
         setLoading(true);
@@ -82,7 +83,9 @@ function ChatArea({
           }
         );
 
-        const apiMessages = response.data?.data?.data?.messages ?? [];
+        console.log("response", response);
+
+        const apiMessages = response.data?.data?.data.messages ?? [];
 
         console.log("api messages", apiMessages);
 
@@ -136,9 +139,12 @@ function ChatArea({
     senderId === Number(userId);
 
   return (
-    <div className="flex flex-col h-full max-h-[85vh] bg-gray-50">
+    <div
+      className={`flex flex-col ${
+        conversationId ? "h-screen" : "h-full"
+      } bg-gray-50`}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 shadow-sm">
+      <div className=" hidden  md:flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="relative">
             <Image

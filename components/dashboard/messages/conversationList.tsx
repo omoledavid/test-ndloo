@@ -27,6 +27,7 @@ type Message = {
 };
 type Props = {
   onSelectConversation: (conv: {
+    conversationId?: number;
     id: number;
     recipientId: number;
     recipientName: string;
@@ -38,7 +39,7 @@ type Conversation = {
   id: number;
   type: string;
   attribute: {
-    auth_user: any;
+    auth_user: [];
     other_user: {
       id: number;
       attribute: {
@@ -53,7 +54,7 @@ type Conversation = {
         images: { url: string }[];
       };
     };
-    last_message?: any;
+    last_message?: [];
     messages?: Message[];
     unread_count: number;
     created_at: string;
@@ -86,15 +87,15 @@ export default function ConversationsList({ onSelectConversation }: Props) {
         }
       );
 
-      res.data.data.data.map((a:any) => {
-        console.log(
-          "a-value",
-          a["attribute"]["other_user"]["attribute"]["is_online"]
-        );
-      });
+      // res.data.data.data.map((a: any) => {
+      //   console.log(
+      //     "a-value",
+      //     a["attribute"]["other_user"]["attribute"]["is_online"]
+      //   );
+      // });
 
       const convs: Conversation[] = res.data?.data?.data || [];
-      console.log("convs", convs);
+      // console.log("convs", convs);
 
       setConversations(convs);
       setRetryCount(0); // Reset retry count on success
@@ -246,15 +247,17 @@ export default function ConversationsList({ onSelectConversation }: Props) {
   }
 
   return (
-    <div className="p-4 w-full">
-      <div className="flex items-center justify-between mb-3">
+    <div className=" bg-white">
+      {/* sticky header  */}
+      <div className="flex items-center justify-between mb-3 px-4 py-3 border-b border-gray-200 bg-white sticky top-0 z-10">
         <h2 className="text-sm font-semibold text-gray-600">Chats</h2>
         {loading && conversations.length > 0 && (
           <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin"></div>
         )}
       </div>
 
-      <div className="space-y-2 max-h-[80vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+      {/* scrollable list  */}
+      <div className=" overflow-y-hidden h-full ">
         {conversations.map((conv) => {
           const user = conv.attribute.other_user.attribute;
           const lastMessage = conv.attribute.last_message?.attribute;
@@ -289,7 +292,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
                   id: conv.id,
                   recipientId: recipientId,
                   recipientName: `${user.firstname} ${user.lastname}`,
-                  recipientAvatar: user.profile_image,
+                  recipientAvatar: user?.profile_image,
                 });
               }}
               onKeyDown={(e) => {

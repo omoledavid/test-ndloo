@@ -65,7 +65,7 @@ function Aside() {
                 className={`flex items-center gap-3 rounded-xl px-3 py-4 transition-all duration-200
                   ${
                     isActive
-                      ? "bg-white/20 text-white shadow-md"
+                      ? "bg-white/20 text-white"
                       : "hover:bg-white/10 hover:translate-x-1"
                   }`}>
                 <Image

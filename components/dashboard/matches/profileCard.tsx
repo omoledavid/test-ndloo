@@ -38,8 +38,8 @@ export default function ProfileCard({
   const touchStartTime = useRef<number>(0);
   const isDragging = useRef<boolean>(false);
   const [showHint, setShowHint] = useState(true);
-  console.log("user images:", images);
-  console.log("user:", user);
+  // console.log("user images:", images);
+  // console.log("user:", user);
 
   const age = dayjs().diff(dayjs(user.attribute.dob), "year");
   const interests = user?.attribute.interests?.split(",");
