@@ -39,22 +39,13 @@ export default function MessageInput({
     setNewMessage("");
 
     try {
-      const formData = new FormData();
-      formData.append("recipient_id", recipientId.toString());
-      formData.append("content", msg.content);
+      const response = await axios.post("/api/messages/send", {
+        recipientId,
+        content: msg.content,
+        token,
+      });
 
-      const response = await axios.post(
-        "https://dev-api.ndloo.com/api/v1/user/messages/text",
-        formData,
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      console.log("message sent", response.data);
+      console.log("Message saved + broadcasted:", response.data);
     } catch (error) {
       if (axios.isAxiosError(error)) {
         const axiosError = error as AxiosError<{ message?: string }>;

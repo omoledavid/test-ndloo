@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
+import Pusher from "pusher-js";
 import axios from "axios";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
 import call from "@/public/icons/call.svg";
@@ -8,6 +9,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import Image from "next/image";
 import MessageInput from "./messageInput";
 import { Message } from "@/types/message";
+import { pusherClient } from "@/utils/pusherClient";
 
 interface ApiMessage {
   id: number;
@@ -60,6 +62,33 @@ function ChatArea({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  useEffect(() => {
+    if (!conversationId) return;
+
+    const channel = pusherClient.subscribe("chat-channel");
+
+    channel.bind("new-message", (msg: Message & { recipientId: number }) => {
+      // Ignore if it's my own message (already optimistically added)
+      if (msg.sender_id === Number(userId)) return;
+
+      // Only add if it belongs to this conversation
+      if (msg.recipientId === recipientId || msg.sender_id === Number(userId)) {
+        setMessages((prev) =>
+          [...prev, msg].sort(
+            (a, b) =>
+              new Date(a.created_at).getTime() -
+              new Date(b.created_at).getTime()
+          )
+        );
+      }
+    });
+
+    return () => {
+      channel.unbind_all();
+      channel.unsubscribe();
+    };
+  }, [conversationId, recipientId, userId]);
+
   // Fetch messages on mount and when conversationId changes
   useEffect(() => {
     const fetchMessages = async () => {
@@ -70,8 +99,6 @@ function ChatArea({
       try {
         setLoading(true);
         setError(null);
-
-        console.log("conversation id", conversationId);
 
         const response = await axios.get<ApiResponse>(
           `https://dev-api.ndloo.com/api/v1/user/messages/conversations/${conversationId}/messages`,
