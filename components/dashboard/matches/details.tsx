@@ -3,6 +3,10 @@ import { useState } from "react";
 import Image from "next/image";
 import {User} from "@/types/Matches"
 
+// interface MatchProfileDetailsProps {
+//   user: User | null; // allow null if sometimes missing
+// }
+
 function MatchProfileDetails({ user }) {
   const [activeTab, setActiveTab] = useState("General");
 

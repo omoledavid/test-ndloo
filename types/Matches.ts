@@ -42,7 +42,7 @@ export interface User {
 export interface MatchAttribute {
   firstname: string;
   lastname: string;
-  age: number;
+  age?: number;
   email: string;
   dob: string;
   sex: string;
@@ -63,7 +63,7 @@ export interface MatchAttribute {
   smoking: string;
   social_life_style: string;
   created_at: string;
-  on_boarding_progress: number;
+  on_boarding_progress?: number;
 
 }
 
@@ -72,7 +72,7 @@ export interface Match {
   id: number;
   attribute: MatchAttribute;
   relationships: {
-    images: ImageRelationship[];
+    images:string[];
   };
 }
 
