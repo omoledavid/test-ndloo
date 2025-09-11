@@ -6,7 +6,7 @@ import Image from "next/image";
 export default function OnboardingPage() {
   const { user } = useAuthStore();
 
-  console.log("user onboarding",user);
+  console.log("Onboarding this user", user);
 
   return (
     <div>

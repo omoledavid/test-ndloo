@@ -72,6 +72,10 @@ export default function OnlineMatches() {
     .map((c) => c.attribute.other_user)
     .filter((u) => u.attribute.is_online);
 
+
+    console.log("online users", onlineUsers);
+    
+
   return (
     <div className="p-4 text-black ">
       <div className="flex items-center gap-2 mb-3">
@@ -100,11 +104,11 @@ export default function OnlineMatches() {
                   />
                 ) : (
                   <div className="w-full h-full bg-gray-300 flex items-center justify-center text-white text-sm">
-                    {user.attribute.full_name[0]}
+                    {user?.attribute?.full_name}
                   </div>
                 )}
               </div>
-              <p className="text-sm mt-1">{user.attribute.full_name}</p>
+              <p className="text-sm mt-1">{user?.attribute?.full_name}</p>
             </div>
           ))
         )}

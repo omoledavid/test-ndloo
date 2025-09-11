@@ -15,6 +15,7 @@ interface User {
   password: string;
   password_confirmation: string;
   user?: string;
+  phone?: string;
   relationship?: {
     images?: [
       {
@@ -250,7 +251,7 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         set({ token: null, tokenExpiry: null, user: null, error: null });
         Cookies.remove("auth_token");
-         Cookies.remove("on_boarding_progress");
+        Cookies.remove("on_boarding_progress");
       },
 
       setUser: (user) => set({ user }),

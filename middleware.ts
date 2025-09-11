@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 export function middleware(req: NextRequest) {
   const token = req.cookies.get("auth_token")?.value;
-  // const progress = Number(req.cookies.get("on_boarding_progress")?.value || 0);
+  const progress = Number(req.cookies.get("on_boarding_progress")?.value || 0);
   const { pathname } = req.nextUrl;
 
   // 🚫 Not logged in → redirect to login

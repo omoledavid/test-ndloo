@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useOnboarding } from "@/hooks";
 import IntentionsForm from "./IntentionsForm";
 import OnboardingHeader from "./OnboardingHeader";
@@ -10,15 +11,19 @@ import Congratulations from "./Congratulations";
 
 export default function OnboardingForm() {
   const { progress } = useOnboarding();
+  const [onboarding, setOnboarding] = useState<string | null>(null);
 
-  const onboarding = localStorage.getItem("onboarding");
-
-  console.log("onboarding", onboarding);
+  useEffect(() => {
+    const saved = localStorage.getItem("onboarding");
+    setOnboarding(saved);
+    console.log("onboarding", saved);
+  }, []);
 
   return (
     <div className="w-full py-8 lg:px-9 px-6">
       <OnboardingProgress />
       <OnboardingHeader />
+
       {progress === 1 && <IntentionsForm />}
       {progress === 2 && <DateOfBirthForm />}
       {progress === 3 && <AddImageForm />}
