@@ -24,13 +24,13 @@ export function middleware(req: NextRequest) {
   }
 
   // 🚫 Logged in but onboarding incomplete → force onboarding
-  // if (
-  //   token &&
-  //   progress < 100 &&
-  //   !pathname.startsWith("/dashboard/onboarding")
-  // ) {
-  //   return NextResponse.redirect(new URL("/dashboard/onboarding", req.url));
-  // }
+  if (
+    token &&
+    progress < 100 &&
+    !pathname.startsWith("/dashboard/onboarding")
+  ) {
+    return NextResponse.redirect(new URL("/dashboard/onboarding", req.url));
+  }
 
   return NextResponse.next();
 }

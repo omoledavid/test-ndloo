@@ -105,7 +105,7 @@ export default function TransactionsList() {
                     alt={gift.name}
                     width={24}
                     height={24}
-                    className="object-contain"
+                    className="object-cover"
                   />
                 ) : (
                   <Image
@@ -113,7 +113,7 @@ export default function TransactionsList() {
                     alt="gift"
                     width={24}
                     height={24}
-                    className="object-contain"
+                    className="object-cover"
                   />
                 )}
               </div>
