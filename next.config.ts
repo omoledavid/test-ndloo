@@ -7,8 +7,8 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "dev-api.ndloo.com",
-        port: "", // leave empty unless you have a custom port
-        pathname: "/storage/**", // match your image path
+        port: "",
+        pathname: "/storage/**",
       },
     ],
   },
