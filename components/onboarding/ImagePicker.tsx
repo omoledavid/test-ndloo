@@ -1,21 +1,135 @@
 "use client";
-import { useOnboarding } from "@/hooks";
-import { useRef, DragEvent } from "react";
+
+import { useRef, DragEvent, useState } from "react";
+import axios, { AxiosError } from "axios";
+import useOnboarding from "@/hooks/useOnboarding";
+import toast from "react-hot-toast";
+import Image from "next/image";
+import { useAuthStore } from "@/store/useAuthStore";
+
+// ✅ API response types
+interface ImageAttributes {
+  name: string;
+  path: string;
+  is_main: number;
+  order: number;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface ImageRelationship {
+  id: number;
+  type: "image";
+  attributes: ImageAttributes;
+}
+
+interface UserImageResponse {
+  status: string;
+  message: string;
+  data: {
+    id: number;
+    type: "user";
+    relationships: {
+      images: ImageRelationship[];
+    };
+  };
+}
 
 export default function ImagePicker() {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { setImages } = useOnboarding();
+  const { images, setImages } = useOnboarding();
+  const [uploading, setUploading] = useState(false);
+
+  const { token } = useAuthStore();
+
+  const uploadImages = async (files: File[]) => {
+    if (!token) {
+      toast.error("No authentication token found");
+      return;
+    }
+
+    try {
+      setUploading(true);
+
+      // case 1: add images if fewer than 3 exist
+      if (images.length < 3) {
+        const formData = new FormData();
+        files.forEach((file) => formData.append("images[]", file));
+
+        const res = await axios.post<UserImageResponse>(
+          "https://dev-api.ndloo.com/api/v1/user/image",
+          formData,
+          {
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        console.log("upload response", res.data.data.user.relationships.images);
+
+        const uploadedImages = res.data.data.user.relationships.images;
+
+        // Extract URLs
+        const uploadedUrls = uploadedImages.map(
+          (img: ImageRelationship) => img.attributes.path
+        );
+
+        setImages(uploadedUrls);
+        toast.success(`${uploadedUrls.length} image(s) uploaded`);
+      } else {
+        // case 2: already 3 → replace the oldest (first in array)
+        const file = files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("image", file);
+        formData.append("_method", "put");
+
+        // Replace the first image (you could also let user pick which to replace)
+        const imageIdToReplace = 0; // index 0 by default
+        const res = await axios.post<UserImageResponse>(
+          `https://dev-api.ndloo.com/api/v1/user/image/${imageIdToReplace}`,
+          formData,
+          {
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        const uploadedUrls = res.data.data.relationships.images.map(
+          (img: ImageRelationship) => img.attributes.path
+        );
+
+        setImages(uploadedUrls);
+        toast.success("Image replaced successfully");
+      }
+    } catch (err) {
+      const error = err as AxiosError<{ message?: string }>;
+      const msg =
+        error.response?.data?.message || error.message || "Image upload failed";
+      toast.error(msg);
+      console.error("❌ Upload error:", error.response?.data || error);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files ? Array.from(e.target.files) : [];
-    setImages(files);
+    if (files.length) uploadImages(files);
   };
 
   const handleDrop = (e: DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
     e.stopPropagation();
     const files = Array.from(e.dataTransfer.files);
-    setImages(files);
+    if (files.length) uploadImages(files);
   };
 
   const handleDragOver = (e: DragEvent<HTMLLabelElement>) => {
@@ -25,6 +139,7 @@ export default function ImagePicker() {
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    fileInputRef.current?.click();
   };
 
   return (
@@ -35,16 +150,14 @@ export default function ImagePicker() {
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onClick={handleClick}
-        tabIndex={0}
-      >
+        tabIndex={0}>
         <div className="flex flex-col items-center justify-center pt-5 pb-6">
           <svg
             width="61"
             height="49"
             viewBox="0 0 61 49"
             fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
+            xmlns="http://www.w3.org/2000/svg">
             <path
               fillRule="evenodd"
               clipRule="evenodd"
@@ -58,8 +171,7 @@ export default function ImagePicker() {
                 y1="22.8883"
                 x2="-5.64922"
                 y2="21.3994"
-                gradientUnits="userSpaceOnUse"
-              >
+                gradientUnits="userSpaceOnUse">
                 <stop stopColor="#FF0000" />
                 <stop offset="1" stopColor="#FF6600" />
               </linearGradient>
@@ -68,7 +180,7 @@ export default function ImagePicker() {
 
           <div className="flex my-4 flex-col items-center justify-center">
             <h6 className="text-sm font-semibold text-gray-700">
-              Upload a picture
+              {uploading ? "Uploading..." : "Upload a picture"}
             </h6>
             <span className="text-xs text-gray-500">
               Drag and drop or click to browse
@@ -83,8 +195,25 @@ export default function ImagePicker() {
           accept="image/*"
           className="hidden"
           onChange={handleFileChange}
+          multiple
         />
       </label>
+
+      {/* ✅ Preview uploaded images */}
+      {images.length > 0 && (
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {images.map((url, idx) => (
+            <Image
+              key={idx}
+              src={url}
+              alt={`Uploaded ${idx}`}
+              width={100}
+              height={100}
+              className="w-full h-24 object-cover rounded-lg border"
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

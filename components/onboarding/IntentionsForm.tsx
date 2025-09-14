@@ -1,4 +1,3 @@
-import { useOnboarding } from "@/hooks";
 import { Button } from "../common";
 import toast from "react-hot-toast";
 
@@ -10,29 +9,37 @@ const intentions = [
   { title: "Have a little fun", slug: "fun" },
 ];
 
-export default function IntentionsForm() {
-  const { intention, setIntention, setProgress } = useOnboarding();
+interface IntentionsFormProps {
+  value: string;
+  onChange: (val: string) => void;
+  onNext: () => void;
+}
 
+export default function IntentionsForm({
+  value,
+  onChange,
+  onNext,
+}: IntentionsFormProps) {
   const nextFromIntentions = () => {
-    if (!intention) {
+    if (!value) {
       toast.error("Pick an option from the list");
       return;
     }
-    setProgress(2);
+    onNext();
   };
 
   return (
     <div className="flex flex-col w-full gap-3 py-8">
       <div role="radiogroup" className="flex flex-col gap-3">
         {intentions.map(({ title, slug }) => {
-          const selected = slug === intention;
+          const selected = slug === value;
           return (
             <button
               key={slug}
               role="radio"
               aria-checked={selected}
-              onClick={() => setIntention(slug)}
-              className={`border inline-flex justify-between items-center rounded-md py-3 px-4 transition-colors ${
+              onClick={() => onChange(slug)}
+              className={`border inline-flex justify-between cursor-pointer items-center rounded-md py-3 px-4 transition-colors ${
                 selected
                   ? "border-[#FF6600] bg-[#FFF9F5]"
                   : "border-[#737373] bg-white hover:border-[#FF6600]/50"

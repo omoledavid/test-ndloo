@@ -6,7 +6,7 @@ export function middleware(req: NextRequest) {
   const progress = Number(req.cookies.get("on_boarding_progress")?.value || 0);
   const { pathname } = req.nextUrl;
 
-  // 🚫 Not logged in → redirect to login
+  //  Not logged in → redirect to login
   if (!token && pathname.startsWith("/dashboard")) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
@@ -15,7 +15,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard/matches", req.url));
   }
 
-  // 🚫 If logged in → block access to login/createaccount/verify-email
+  //  If logged in → block access to login/createaccount/verify-email
   if (
     token &&
     ["/login", "/createaccount", "/verifyEmail"].includes(pathname)
@@ -23,7 +23,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard/matches", req.url));
   }
 
-  // 🚫 Logged in but onboarding incomplete → force onboarding
+  //  Logged in but onboarding incomplete → force onboarding
   if (
     token &&
     progress < 100 &&
