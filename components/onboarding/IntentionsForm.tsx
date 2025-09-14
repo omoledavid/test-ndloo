@@ -1,5 +1,8 @@
+"use client";
+
 import { Button } from "../common";
 import toast from "react-hot-toast";
+import useOnboardingStore from "@/store/useOnboardingStore";
 
 const intentions = [
   { title: "Long term partner", slug: "long-term-partner" },
@@ -10,18 +13,14 @@ const intentions = [
 ];
 
 interface IntentionsFormProps {
-  value: string;
-  onChange: (val: string) => void;
   onNext: () => void;
 }
 
-export default function IntentionsForm({
-  value,
-  onChange,
-  onNext,
-}: IntentionsFormProps) {
+export default function IntentionsForm({ onNext }: IntentionsFormProps) {
+  const { intention, setIntention } = useOnboardingStore();
+
   const nextFromIntentions = () => {
-    if (!value) {
+    if (!intention) {
       toast.error("Pick an option from the list");
       return;
     }
@@ -32,13 +31,13 @@ export default function IntentionsForm({
     <div className="flex flex-col w-full gap-3 py-8">
       <div role="radiogroup" className="flex flex-col gap-3">
         {intentions.map(({ title, slug }) => {
-          const selected = slug === value;
+          const selected = slug === intention;
           return (
             <button
               key={slug}
               role="radio"
               aria-checked={selected}
-              onClick={() => onChange(slug)}
+              onClick={() => setIntention(slug)}
               className={`border inline-flex justify-between cursor-pointer items-center rounded-md py-3 px-4 transition-colors ${
                 selected
                   ? "border-[#FF6600] bg-[#FFF9F5]"

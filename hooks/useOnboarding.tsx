@@ -1,12 +1,16 @@
 "use client";
 
-import useOnboardingStore from "@/store/onboardingStore";
+import useOnboardingStore from "@/store/useOnboardingStore";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import axios from "axios";
+import { AxiosError } from "axios";
+import { useAuthStore } from "@/store/useAuthStore";
 
 const useOnboarding = () => {
   const [loading, setLoading] = useState(false);
-
+  const router = useRouter();
   const {
     intention,
     setIntention,
@@ -16,9 +20,14 @@ const useOnboarding = () => {
     setImages,
     progress,
     setProgress,
+    gender,
+    setGender,
   } = useOnboardingStore();
 
-  const calculateAge = async () => {
+  const { token, user } = useAuthStore();
+
+  const calculateAge = () => {
+    if (!dob) return null;
     const birthday = new Date(dob);
     const ageDifMs = Date.now() - birthday.getTime();
     const ageDate = new Date(ageDifMs);
@@ -26,12 +35,54 @@ const useOnboarding = () => {
   };
 
   const submitForm = async () => {
+    if (!dob || !gender || !intention) {
+      toast.error("Missing required onboarding fields");
+      return;
+    }
+
+
+    console.log("user first name", user);
+    
+
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const formData = new FormData();
+      // formData.append("firstname", user?.attribute?.firstname || "");
+      formData.append("dob", dob);
+      formData.append("sex", gender);
+      formData.append("intention", intention);
+
+      // attach images if any
+      images.forEach((img, idx) => {
+        formData.append(`images[${idx}]`, img);
+      });
+
+      console.log("form data", formData);
+
+      const res = await axios.post(
+        "https://dev-api.ndloo.com/api/v1/user/profile",
+        formData,
+        {
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log("response ", res);
+
       toast.success("Onboarding complete");
-    }, 5000);
-    return;
+      router.push("/dashboard/matches");
+    } catch (error) {
+      const err = error as AxiosError<{ message?: string }>;
+      const msg =
+        err.response?.data?.message || "Failed to update profile. Try again.";
+      toast.error(msg);
+      console.error("Profile update error:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return {
@@ -39,11 +90,13 @@ const useOnboarding = () => {
     progress,
     intention,
     setIntention,
-    setProgress,
-    setDob,
     dob,
+    setDob,
     images,
     setImages,
+    gender,
+    setGender,
+    setProgress,
     calculateAge,
     submitForm,
   };

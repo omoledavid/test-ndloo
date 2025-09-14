@@ -3,9 +3,10 @@
 import { useOnboarding } from "@/hooks";
 import { Button } from "../common";
 import toast from "react-hot-toast";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import arrowDown from "@/public/icons/arrowDown.svg";
 import Image from "next/image";
+import useOnboardingStore from "@/store/useOnboardingStore";
 
 interface DateOfBirthFormProps {
   value: string; // DOB
@@ -19,9 +20,10 @@ export default function DateOfBirthForm({
   onNext,
 }: DateOfBirthFormProps) {
   const { dob, setDob, setProgress, calculateAge } = useOnboarding();
-  const [gender, setGender] = useState<string>(
-    () => localStorage.getItem("gender") || "" // load from localStorage if exists
-  );
+
+  // ✅ pull gender directly from zustand
+  const gender = useOnboardingStore((state) => state.gender);
+  const setGender = useOnboardingStore((state) => state.setGender);
 
   // keep dob synced
   useEffect(() => {
@@ -30,20 +32,13 @@ export default function DateOfBirthForm({
     }
   }, [value, dob, setDob]);
 
-  // persist gender to localStorage
-  useEffect(() => {
-    if (gender) {
-      localStorage.setItem("gender", gender);
-    }
-  }, [gender]);
-
   const nextFromDOB = async () => {
     if (!dob) {
       toast.error("Enter your date of birth");
       return;
     }
     const age = await calculateAge();
-    if (age < 18) {
+    if (age !== null && age < 18) {
       toast.error("You must be above 18 to use this site");
       return;
     }
@@ -74,7 +69,7 @@ export default function DateOfBirthForm({
       <div className="relative w-full">
         <select
           id="gender"
-          value={gender}
+          value={gender ?? ""}
           onChange={(e) => setGender(e.target.value)}
           className="gender-select w-full border border-[#DDDDDD] bg-white rounded-md py-4 px-3 h-12 text-sm text-[#585858] cursor-pointer appearance-none">
           <option value="" disabled>

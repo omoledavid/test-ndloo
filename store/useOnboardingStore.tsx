@@ -22,19 +22,31 @@ const useOnboardingStore = create<OnboardingState>()(
     (set) => ({
       progress: 1,
       intention: null,
-      gender: null, 
+      gender: null,
       dob: null,
       images: [],
       setProgress: (step) => set({ progress: step }),
-      setIntention: (intention) => set({ intention }),
-      setGender: (gender) => set({ gender }), 
-      setDob: (dob) => set({ dob }),
+      setIntention: (intention) => {
+        console.log("selected intention", intention);
+
+        set({ intention });
+      },
+      setGender: (gender) => {
+        console.log("selected gender", gender);
+
+        set({ gender });
+      },
+      setDob: (dob) => {
+        console.log("selected dob", dob);
+
+        set({ dob });
+      },
       setImages: (images) => set({ images }),
       reset: () =>
         set({
           progress: 1,
           intention: null,
-          gender: null, 
+          gender: null,
           dob: null,
           images: [],
         }),
