@@ -6,8 +6,10 @@ import { persist } from "zustand/middleware";
 interface OnboardingState {
   progress: number;
   intention: string | null;
+  gender: string | null;
   dob: string | null;
   images: string[];
+  setGender: (gender: string) => void;
   setProgress: (step: number) => void;
   setIntention: (intention: string) => void;
   setDob: (dob: string) => void;
@@ -20,13 +22,22 @@ const useOnboardingStore = create<OnboardingState>()(
     (set) => ({
       progress: 1,
       intention: null,
+      gender: null, 
       dob: null,
       images: [],
       setProgress: (step) => set({ progress: step }),
       setIntention: (intention) => set({ intention }),
+      setGender: (gender) => set({ gender }), 
       setDob: (dob) => set({ dob }),
       setImages: (images) => set({ images }),
-      reset: () => set({ progress: 1, intention: null, dob: null, images: [] }),
+      reset: () =>
+        set({
+          progress: 1,
+          intention: null,
+          gender: null, 
+          dob: null,
+          images: [],
+        }),
     }),
     { name: "onboarding" }
   )

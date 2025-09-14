@@ -4,10 +4,12 @@ import { persist, createJSONStorage } from "zustand/middleware";
 interface OnboardingStoreState {
   intention: string;
   dob: string;
+  gender: string;
   images: string[];
   progress: number;
   setIntention: (payload: string) => void;
   setDob: (payload: string) => void;
+  setGender: (payload: string) => void;
   setImages: (payload: string[]) => void;
   setProgress: (payload: number) => void;
 }
@@ -15,6 +17,7 @@ interface OnboardingStoreState {
 const initialState = {
   intention: "",
   dob: "",
+  gender: "",
   images: [],
   progress: 1,
 };
@@ -22,13 +25,12 @@ const initialState = {
 const useOnboardingStore = create(
   persist<OnboardingStoreState>(
     (set) => ({
-      intention: initialState.intention,
-      dob: initialState.dob,
-      images: initialState.images,
-      progress: initialState.progress,
+      ...initialState,
       setIntention: (payload: string) =>
         set((state) => ({ ...state, intention: payload })),
       setDob: (payload: string) => set((state) => ({ ...state, dob: payload })),
+      setGender: (payload: string) =>
+        set((state) => ({ ...state, gender: payload })),
       setImages: (payload: string[]) =>
         set((state) => ({ ...state, images: payload })),
       setProgress: (payload: number) =>
