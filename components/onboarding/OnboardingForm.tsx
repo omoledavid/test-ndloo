@@ -51,9 +51,9 @@ export default function OnboardingForm() {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("✅ Onboarding data submitted:", onboarding);
+      console.log(" Onboarding data submitted:", onboarding);
     } catch (error) {
-      console.error("❌ Error submitting onboarding data", error);
+      console.error(" Error submitting onboarding data", error);
     }
   };
 
@@ -62,39 +62,13 @@ export default function OnboardingForm() {
       <OnboardingProgress />
       <OnboardingHeader />
 
-      {progress === 1 && (
-        <IntentionsForm
-          value={onboarding.intentions || ""}
-          onChange={(val) =>
-            setOnboarding((prev) => ({ ...prev, intentions: val }))
-          }
-          onNext={() => setProgress(2)}
-        />
-      )}
+      {progress === 1 && <IntentionsForm onNext={() => setProgress(2)} />}
 
-      {progress === 2 && (
-        <DateOfBirthForm
-          value={onboarding.dateOfBirth || ""}
-          onChange={(val: string) =>
-            setOnboarding((prev) => ({ ...prev, dateOfBirth: val }))
-          }
-          onNext={() => setProgress(3)}
-        />
-      )}
+      {progress === 2 && <DateOfBirthForm onNext={() => setProgress(3)} />}
 
-      {progress === 3 && (
-        <AddImageForm
-          value={onboarding.image}
-          onChange={(file: File) =>
-            setOnboarding((prev) => ({ ...prev, image: file }))
-          }
-          onNext={() => setProgress(4)}
-        />
-      )}
+      {progress === 3 && <AddImageForm />}
 
-      {progress === 4 && (
-        <Congratulations onFinish={handleSubmit} data={onboarding} />
-      )}
+      {progress === 4 && <Congratulations />}
     </div>
   );
 }

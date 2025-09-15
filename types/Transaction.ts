@@ -59,7 +59,7 @@ export interface TransactionsResponse {
     transactions: Transaction[];
     pagination: Pagination;
     summary: Summary;
-    filters: any[];
+    // filters: any[];
     sorting: {
       sort_by: string;
       sort_direction: string;

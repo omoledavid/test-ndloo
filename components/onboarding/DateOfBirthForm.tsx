@@ -3,49 +3,38 @@
 import { useOnboarding } from "@/hooks";
 import { Button } from "../common";
 import toast from "react-hot-toast";
-import { useEffect } from "react";
 import arrowDown from "@/public/icons/arrowDown.svg";
 import Image from "next/image";
 import useOnboardingStore from "@/store/useOnboardingStore";
 
 interface DateOfBirthFormProps {
-  value: string; // DOB
-  onChange: (val: string) => void;
   onNext: () => void;
 }
 
-export default function DateOfBirthForm({
-  value,
-  onChange,
-  onNext,
-}: DateOfBirthFormProps) {
+export default function DateOfBirthForm({ onNext }: DateOfBirthFormProps) {
   const { dob, setDob, setProgress, calculateAge } = useOnboarding();
 
-  // ✅ pull gender directly from zustand
+  // pull gender directly from zustand
   const gender = useOnboardingStore((state) => state.gender);
   const setGender = useOnboardingStore((state) => state.setGender);
-
-  // keep dob synced
-  useEffect(() => {
-    if (value !== dob) {
-      setDob(value);
-    }
-  }, [value, dob, setDob]);
 
   const nextFromDOB = async () => {
     if (!dob) {
       toast.error("Enter your date of birth");
       return;
     }
+
     const age = await calculateAge();
     if (age !== null && age < 18) {
       toast.error("You must be above 18 to use this site");
       return;
     }
+
     if (!gender) {
       toast.error("Select your gender");
       return;
     }
+
     setProgress(3);
     onNext();
   };
@@ -59,8 +48,8 @@ export default function DateOfBirthForm({
         <input
           id="dob"
           type="date"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          value={dob || ""}
+          onChange={(e) => setDob(e.target.value)}
           className="w-full border border-[#DDDDDD] bg-white rounded-md py-4 px-3 h-12 text-sm text-[#585858] appearance-none cursor-pointer"
         />
       </div>

@@ -40,9 +40,7 @@ const useOnboarding = () => {
       return;
     }
 
-
     console.log("user first name", user);
-    
 
     setLoading(true);
     try {
@@ -57,7 +55,9 @@ const useOnboarding = () => {
         formData.append(`images[${idx}]`, img);
       });
 
-      console.log("form data", formData);
+      for (const [key, val] of formData.entries()) {
+        console.log(`${key}:`, val);
+      }
 
       const res = await axios.post(
         "https://dev-api.ndloo.com/api/v1/user/profile",
