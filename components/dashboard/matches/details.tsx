@@ -1,16 +1,17 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
+import { ImageRelationship } from "@/types/Matches";
 
 export interface UserDetails {
-  age: number;
-  dob: string; // ISO date string e.g. "1997-08-27T00:00:00.000000Z"
-  firstname: string;
-  lastname: string;
-  interests: string; // comma-separated interests
-  is_online: boolean;
-  last_seen: string; // ISO datetime string
-  profile_image: string; // URL
+  age?: number;
+  dob?: string; // ISO date string e.g. "1997-08-27T00:00:00.000000Z"
+  firstname?: string;
+  lastname?: string;
+  interests?: string; // comma-separated interests
+  is_online?: boolean;
+  last_seen?: string; // ISO datetime string
+  profile_image?: string; // URL
   profile_data?: {
     general?: {
       height?: string;
@@ -28,9 +29,9 @@ export interface UserDetails {
       zodiac_sign?: string;
     };
   };
-  intention: string;
-  relationships: {
-    images: [];
+  intention?: string;
+  relationships?: {
+    images?: ImageRelationship[];
   };
 }
 
@@ -206,7 +207,7 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
                 width={40}
                 height={40}
                 key={idx}
-                src={imageSrc || "/images/profileDetail.svg"}
+                src={imageSrc.attributes.path || "/images/profileDetail.svg"}
                 alt={`thumbnail ${idx + 1}`}
                 className="w-10 h-10 object-cover cursor-pointer rounded-md border-2 border-white"
               />

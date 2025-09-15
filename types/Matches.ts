@@ -33,6 +33,15 @@ export interface UserRelationships {
 export interface User {
   type: string;
   id: number;
+  firstname?: string;
+  lastname?: string;
+  dob?: string;
+  age?: number | undefined;
+interests?:string;
+is_online?:boolean;
+last_seen?:string;
+profile_image?:string;
+intention?:string;
   attribute: UserAttributes;
   relationships: UserRelationships;
 }
@@ -64,7 +73,6 @@ export interface MatchAttribute {
   social_life_style: string;
   created_at: string;
   on_boarding_progress?: number;
-
 }
 
 export interface Match {
@@ -72,7 +80,7 @@ export interface Match {
   id: number;
   attribute: MatchAttribute;
   relationships: {
-    images:string[];
+    images: string[];
   };
 }
 

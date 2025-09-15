@@ -65,7 +65,7 @@ function MatchesPage() {
       {/* Right column (desktop only) */}
       <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
         <LiveStream />
-        {selectedUser && <MatchProfileDetails user={selectedUser.attribute} />}
+        {selectedUser && <MatchProfileDetails user={selectedUser} />}
       </div>
     </div>
   );
