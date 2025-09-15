@@ -23,7 +23,7 @@ function Login() {
     try {
       const { progress, success } = await login(email, password);
 
-      if (!success) return; // do nothing, Zustand shows error
+      if (!success) return;
 
       if (progress !== undefined && progress < 100) {
         router.push("/dashboard/onboarding");
@@ -96,11 +96,11 @@ function Login() {
               <p className="text-red-600 text-sm text-center">{error}</p>
             )}
 
-            <a
+            {/* <a
               className="text-right text-[#FF0000] block hover:underline cursor-pointer"
               href="forgotpassword">
               Forgot Password
-            </a>
+            </a> */}
 
             {/* Submit */}
             <button
