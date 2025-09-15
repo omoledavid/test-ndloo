@@ -1,32 +1,65 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import {User} from "@/types/Matches"
 
-// interface MatchProfileDetailsProps {
-//   user: User | null; // allow null if sometimes missing
-// }
+export interface UserDetails {
+  age: number;
+  dob: string; // ISO date string e.g. "1997-08-27T00:00:00.000000Z"
+  firstname: string;
+  lastname: string;
+  interests: string; // comma-separated interests
+  is_online: boolean;
+  last_seen: string; // ISO datetime string
+  profile_image: string; // URL
+  profile_data?: {
+    general?: {
+      height?: string;
+      preferred_language?: string;
+      working_status?: string;
+    };
+    lifestyle?: {
+      drinking?: string;
+      smoking?: string;
+      religion?: string;
+    };
+    personality?: {
+      interest?: string;
+      love_language?: string;
+      zodiac_sign?: string;
+    };
+  };
+  intention: string;
+  relationships: {
+    images: [];
+  };
+}
 
-function MatchProfileDetails({ user }) {
+interface MatchProfileDetailsProps {
+  user: UserDetails | null; // allow null if sometimes missing
+}
+
+function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
   const [activeTab, setActiveTab] = useState("General");
 
+  console.log("passed user to details", user);
+
   // Use the passed user prop or fallback to default structure
-  const userData = user || {
-    id: null,
+  const userData: UserDetails = user || {
+    age: 0,
+    dob: "",
     firstname: "Unknown",
     lastname: "User",
-    age: 0,
-    email: "",
+    interests: "",
+    is_online: false,
+    last_seen: "",
     profile_image: "/images/profileDetail.svg",
     profile_data: {
-      general: {},
-      lifestyle: {},
-      personality: {},
+      general: { height: "", preferred_language: "" },
+      lifestyle: { drinking: "", smoking: "" },
+      personality: { interest: "", love_language: "", zodiac_sign: "" },
     },
     intention: "",
-    relationships: {
-      images: [],
-    },
+    relationships: { images: [] },
   };
 
   const tabs = [
@@ -96,9 +129,7 @@ function MatchProfileDetails({ user }) {
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500">Interests</span>
-              <span className="font-medium">
-                {personality.interests || "-"}
-              </span>
+              <span className="font-medium">{personality.interest || "-"}</span>
             </div>
           </div>
         );

@@ -23,7 +23,7 @@ export interface UserAttributes {
   age: number;
   profile_image: string;
 
-  // comma-separated
+  // comma-separate
 }
 
 export interface UserRelationships {
