@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import Image from "next/image";
 import { useAuthStore } from "@/store/useAuthStore";
 
-// ✅ API response types
+//  API response types
 interface ImageAttributes {
   name: string;
   path: string;
@@ -68,9 +68,9 @@ export default function ImagePicker() {
           }
         );
 
-        console.log("upload response", res.data.data.user.relationships.images);
+        console.log("upload response", res.data.data.relationships.images);
 
-        const uploadedImages = res.data.data.user.relationships.images;
+        const uploadedImages = res.data.data.relationships.images;
 
         // Extract URLs
         const uploadedUrls = uploadedImages.map(
@@ -199,7 +199,7 @@ export default function ImagePicker() {
         />
       </label>
 
-      {/* ✅ Preview uploaded images */}
+      {/*  Preview uploaded images */}
       {images.length > 0 && (
         <div className="mt-4 grid grid-cols-3 gap-2">
           {images.map((url, idx) => (
