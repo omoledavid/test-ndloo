@@ -2,20 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios, { AxiosError } from "axios";
-
-interface PaymentData {
-  payment_id: string;
-  reference: string;
-  payment_reference: string;
-  account_number: string;
-  bank_name: string;
-  account_name: string;
-  amount: string;
-  account_type: string;
-  currency: string;
-  status: string;
-  message: string;
-}
+import { PaymentData } from "@/types/payment";
 
 interface PaymentInstructionsModalProps {
   open: boolean;
@@ -33,18 +20,21 @@ export default function PaymentInstructionsModal({
   const [status, setStatus] = useState(paymentData?.status || "pending");
   const [loading, setLoading] = useState(false);
 
-  // 🔄 Poll payment status every 10s
+  // 🔄 Poll verify endpoint every 10s
   useEffect(() => {
-    if (!paymentData?.payment_id || !open) return;
+    if (!paymentData?.payment_reference || !open) return;
 
     const interval = setInterval(async () => {
       try {
         setLoading(true);
-        const res = await axios.get(
-          `https://dev-api.ndloo.com/api/v1/user/payments/${paymentData.payment_id}`,
+
+        const res = await axios.post(
+          `https://dev-api.ndloo.com/api/v1/user/payments/verify`,
+          { reference: paymentData.payment_reference }, //  send reference
           {
             headers: {
               Accept: "application/json",
+              "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
           }
@@ -54,12 +44,13 @@ export default function PaymentInstructionsModal({
           setStatus(res.data.data.status);
 
           if (res.data.data.status === "paid") {
-            clearInterval(interval); // ✅ stop polling
+            console.log("✅ Payment verified, Ndloo will credit your bits");
+            clearInterval(interval); // ✅ stop polling once paid
           }
         }
       } catch (err) {
         const error = err as AxiosError;
-        console.error("Polling Error:", error.message);
+        console.error("Verify Polling Error:", error.message);
       } finally {
         setLoading(false);
       }
@@ -88,9 +79,6 @@ export default function PaymentInstructionsModal({
           <p>
             <strong>Amount:</strong> {paymentData.amount} {paymentData.currency}
           </p>
-          {/* <p>
-            <strong>Reference:</strong> {paymentData.reference}
-          </p> */}
           <p>
             <strong>Status:</strong>{" "}
             <span

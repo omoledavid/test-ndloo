@@ -6,13 +6,24 @@ import useCheckout, { BaniPopUpType, EventResponse } from "bani-react";
 import axios, { AxiosError } from "axios";
 import coin from "@/public/icons/ndlooBits.svg";
 import { useAuthStore } from "@/store/useAuthStore";
-import PaymentInstructionsModal from "./paymentInstructions"; // ✅ import the modal we built
-
+import PaymentInstructionsModal from "./paymentInstructions"; //  import the modal we built
+import { PaymentData } from "@/types/payment";
 interface Package {
   id: number;
   label: string;
   price: string;
   bits: number;
+}
+export interface PaymentInitData {
+  payment_id: string;
+  payment_reference: string;
+  account_name: string;
+  account_number: string;
+  account_type: string;
+  bank_name: string;
+  amount: string;
+  currency: string;
+  expires_at: string;
 }
 
 interface NdlooBitsModalProps {
@@ -39,11 +50,10 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
   const [selected, setSelected] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // ✅ State for Payment Instructions modal
+  //  State for Payment Instructions modal
   const [showInstructions, setShowInstructions] = useState(false);
-  const [paymentData, setPaymentData] = useState<any | null>(null);
+  const [paymentData, setPaymentData] = useState<PaymentData | null>(null);
 
-  const { BaniPopUp } = useCheckout();
   const { token } = useAuthStore();
   const user = useAuthStore((state) => state.user);
 
@@ -55,7 +65,7 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
     console.log("On Success: ", response);
   };
 
-  // ✅ API call to initialize payment
+  //  API call to initialize payment
   const initiatePayment = async (bits: number) => {
     try {
       setLoading(true);
@@ -80,8 +90,8 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
       formData.append("payment_method", "bank_transfer");
       formData.append("bank_name", "wema");
 
-      console.log("🚀 Sending form-data:", [...formData.entries()]);
-      console.log("🔑 Token being sent:", token);
+      console.log(" Sending form-data:", [...formData.entries()]);
+      console.log(" Token being sent:", token);
 
       const response = await axios.post(
         "https://dev-api.ndloo.com/api/v1/user/payments/initialize",
@@ -95,7 +105,7 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
         }
       );
 
-      console.log("✅ Payment Init Response:", response.data);
+      console.log(" Payment Init Response:", response.data);
       return response.data;
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
@@ -104,11 +114,11 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
           status?: string;
         }>;
         console.error(
-          "❌ Payment Init Error:",
+          " Payment Init Error:",
           axiosError.response?.data || axiosError.message
         );
       } else {
-        console.error("❌ Unexpected Error:", error);
+        console.error(" Unexpected Error:", error);
       }
     } finally {
       setLoading(false);
@@ -133,7 +143,7 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
 
     if (initResponse?.status === "success") {
       // ✅ Step 2: open PaymentInstructionsModal
-      setPaymentData(initResponse.data);
+      setPaymentData(initResponse.data as PaymentData);
       setShowInstructions(true);
     }
   };
