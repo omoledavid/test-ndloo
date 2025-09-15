@@ -1,14 +1,14 @@
 import Image from "next/image";
-import ndlooBg from "@/public/images/ndlooBg.svg";
 
 function BackgroundImageGradient() {
   return (
     <div className="w-1/2 h-full hidden md:block relative">
       <Image
-        src={ndlooBg}
+        src="/images/ndlooBg.svg"
         alt="Background"
         fill
-        priority={true}
+        priority
+        quality={75}
         className="object-cover"
       />
     </div>

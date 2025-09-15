@@ -3,7 +3,6 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import axios, { AxiosError } from "axios";
 import Cookies from "js-cookie";
-
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev-api.ndloo.com/api";
 
@@ -125,10 +124,12 @@ export const useAuthStore = create<AuthState>()(
 
       login: async (email, password) => {
         set({ loading: true, error: null });
+        console.log("login payload", email, password);
+
         try {
           const response = await axios.post<LoginResponse>(
             `${BASE_URL}/v1/login`,
-            { email, password },
+            { email: email, password: password },
             { headers: { "Content-Type": "application/json" } }
           );
 
@@ -137,12 +138,18 @@ export const useAuthStore = create<AuthState>()(
             0;
 
           const { token, token_expiry_time, user } = response.data.data;
+          // Call Next.js API route to set cookie
+          // await fetch("/api/auth/set-cookie", {
+          //   method: "POST",
+          //   headers: { "Content-Type": "application/json" },
+          //   body: JSON.stringify({
+          //     token,
+          //     expiry: token_expiry_time,
+          //   }),
+          // });
 
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });
-          Cookies.set("auth_token", token, { expires: 7, sameSite: "strict" });
-          Cookies.set("on_boarding_progress", progress.toString(), {
-            expires: 7,
-          });
+          Cookies.set("auth_token", token);
           return { success: true, progress };
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
@@ -229,7 +236,6 @@ export const useAuthStore = create<AuthState>()(
 
           const { token, user } = res.data.data;
           set({ token, user, loading: false });
-          Cookies.set("auth_token", token, { expires: 7, sameSite: "strict" });
           console.log("success");
           return true;
         } catch (err: unknown) {
@@ -249,9 +255,8 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        set({ token: null, tokenExpiry: null, user: null, error: null });
         Cookies.remove("auth_token");
-        Cookies.remove("on_boarding_progress");
+        set({ token: null, tokenExpiry: null, user: null, error: null });
       },
 
       setUser: (user) => set({ user }),

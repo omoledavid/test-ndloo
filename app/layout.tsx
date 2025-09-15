@@ -11,6 +11,11 @@ const sora = Sora({
 export const metadata: Metadata = {
   title: "Ndloo Dating",
   description: "More than just a match",
+  icons: {
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
 };
 
 export default function RootLayout({
@@ -18,7 +23,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  
   return (
     <html lang="en">
       <body className={`${sora.variable} antialiased`}>
