@@ -15,15 +15,12 @@ export default function AsideMenu({
   const logout = useAuthStore((state) => state.logout);
 
   const navItems = [
-    { label: "My Matches", href: "/dashboard" },
-    { label: "Explore", href: "/dashboard/explore" },
+    { label: "My Matches", href: "/dashboard/matches" },
     { label: "Messages", href: "/dashboard/messages" },
-    { label: "My Likes", href: "/dashboard/likes" },
-    { label: "Gifts", href: "/dashboard/gifts" },
-    { label: "Who Likes Me", href: "/dashboard/who-liked-me" },
-    { label: "Dislikes", href: "/dashboard/dislikes" },
-    { label: "Blocked Users", href: "/dashboard/blocked-users" },
+    { label: "Go Live", href: "/dashboard/live" },
+    { label: "My Circle", href: "/dashboard/circles" },
     { label: "Wallet", href: "/dashboard/wallet" },
+    { label: "Upgrade", href: "/dashboard/upgrade" },
     { label: "Settings", href: "/dashboard/settings" },
     { label: "Logout", href: "/" },
   ];
@@ -47,6 +44,8 @@ export default function AsideMenu({
     }
   };
 
+  console.log("navitems", navItems);
+
   if (!isOpen) return null;
 
   return (
@@ -54,7 +53,7 @@ export default function AsideMenu({
       <div className="fixed inset-0 bg-black/50 z-40" onClick={onClose} />
 
       {/* Sidebar */}
-      <aside className="fixed top-0 left-0 w-72 h-full bg-neutral-900 z-50 p-4 text-white shadow-lg">
+      <aside className="fixed top-0 left-0 w-72 h-full bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover bg-neutral-900 z-50 p-4 text-white shadow-lg">
         {/* Close button */}
         <button
           onClick={onClose}
