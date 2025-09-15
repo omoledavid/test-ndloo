@@ -1,85 +1,85 @@
 "use client";
-import React, { useState, useMemo } from "react";
-import { Search, X, MessageCircle, Clock, User } from "lucide-react";
+// import React, { useState, useMemo } from "react";
+// import { Search, X, MessageCircle, Clock, User } from "lucide-react";
 
 const ChatSearchComponent = () => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  // const [searchTerm, setSearchTerm] = useState("");
+  // const [isSearchFocused, setIsSearchFocused] = useState(false);
 
-  // Sample chat data - replace with your actual chat array
-  const chats = [
-    {
-      id: 1,
-      name: "John Doe",
-      lastMessage: "Hey there! How are you doing today?",
-      timestamp: "2 hours ago",
-      unreadCount: 3,
-      avatar: "JD",
-      isOnline: true,
-    },
-    {
-      id: 2,
-      name: "Sarah Wilson",
-      lastMessage: "Can we schedule a meeting for tomorrow?",
-      timestamp: "1 day ago",
-      unreadCount: 0,
-      avatar: "SW",
-      isOnline: false,
-    },
-    {
-      id: 3,
-      name: "Team Alpha",
-      lastMessage: "Project deadline has been moved to next week",
-      timestamp: "3 days ago",
-      unreadCount: 12,
-      avatar: "TA",
-      isOnline: false,
-    },
-    {
-      id: 4,
-      name: "Mike Johnson",
-      lastMessage: "Thanks for your help with the presentation!",
-      timestamp: "1 week ago",
-      unreadCount: 0,
-      avatar: "MJ",
-      isOnline: true,
-    },
-    {
-      id: 5,
-      name: "Design Team",
-      lastMessage: "New mockups are ready for review",
-      timestamp: "2 weeks ago",
-      unreadCount: 5,
-      avatar: "DT",
-      isOnline: false,
-    },
-  ];
+  // // Sample chat data - replace with your actual chat array
+  // const chats = [
+  //   {
+  //     id: 1,
+  //     name: "John Doe",
+  //     lastMessage: "Hey there! How are you doing today?",
+  //     timestamp: "2 hours ago",
+  //     unreadCount: 3,
+  //     avatar: "JD",
+  //     isOnline: true,
+  //   },
+  //   {
+  //     id: 2,
+  //     name: "Sarah Wilson",
+  //     lastMessage: "Can we schedule a meeting for tomorrow?",
+  //     timestamp: "1 day ago",
+  //     unreadCount: 0,
+  //     avatar: "SW",
+  //     isOnline: false,
+  //   },
+  //   {
+  //     id: 3,
+  //     name: "Team Alpha",
+  //     lastMessage: "Project deadline has been moved to next week",
+  //     timestamp: "3 days ago",
+  //     unreadCount: 12,
+  //     avatar: "TA",
+  //     isOnline: false,
+  //   },
+  //   {
+  //     id: 4,
+  //     name: "Mike Johnson",
+  //     lastMessage: "Thanks for your help with the presentation!",
+  //     timestamp: "1 week ago",
+  //     unreadCount: 0,
+  //     avatar: "MJ",
+  //     isOnline: true,
+  //   },
+  //   {
+  //     id: 5,
+  //     name: "Design Team",
+  //     lastMessage: "New mockups are ready for review",
+  //     timestamp: "2 weeks ago",
+  //     unreadCount: 5,
+  //     avatar: "DT",
+  //     isOnline: false,
+  //   },
+  // ];
 
-  // Search functionality
-  const filteredChats = useMemo(() => {
-    if (!searchTerm.trim()) {
-      return chats;
-    }
+  // // Search functionality
+  // const filteredChats = useMemo(() => {
+  //   if (!searchTerm.trim()) {
+  //     return chats;
+  //   }
 
-    return chats.filter(
-      (chat) =>
-        chat.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        chat.lastMessage.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [searchTerm, chats]);
+  //   return chats.filter(
+  //     (chat) =>
+  //       chat.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       chat.lastMessage.toLowerCase().includes(searchTerm.toLowerCase())
+  //   );
+  // }, [searchTerm, chats]);
 
-  const clearSearch = () => {
-    setSearchTerm("");
-  };
+  // const clearSearch = () => {
+  //   setSearchTerm("");
+  // };
 
-  const handleChatClick = (chat) => {
-    console.log("Selected chat:", chat);
-    // Implement your chat selection logic here
-  };
+  // const handleChatClick = (chat) => {
+  //   console.log("Selected chat:", chat);
+  //   // Implement your chat selection logic here
+  // };
 
   return (
     <div>
-      <h2 className="text-black" >Chats</h2>
+      <h2 className="text-black">Chats</h2>
       <div>
         <input type="text" name="chat" id="chats" />
       </div>

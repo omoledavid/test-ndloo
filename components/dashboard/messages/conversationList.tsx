@@ -4,17 +4,36 @@ import { useEffect, useState, useCallback } from "react";
 import axios, { AxiosError } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
 
+type UserAttribute = {
+  firstname: string;
+  id: number;
+  lastname: string;
+  profile_image: string | null;
+  is_online: boolean;
+  last_seen: string;
+  status: string;
+};
+
+
+type OtherUserAttribute = {
+  firstname: string;
+  lastname: string;
+  email: string;
+  age: number;
+  dob: string;
+  profile_image: string | null;
+};
+
+type OtherUser = {
+  id: number;
+  attribute: OtherUserAttribute;
+  relationships: {
+    images: { url: string }[];
+  };
+};
 type User = {
   id: number;
-  attribute: {
-    firstname: string;
-    id: number;
-    lastname: string;
-    profile_image: string | null;
-    is_online: boolean;
-    last_seen: string;
-    status: string;
-  };
+  attribute: UserAttribute;
 };
 
 type Message = {
@@ -39,7 +58,7 @@ type Conversation = {
   id: number;
   type: string;
   attribute: {
-    auth_user: [];
+    auth_user: User;
     other_user: {
       id: number;
       attribute: {
@@ -54,7 +73,7 @@ type Conversation = {
         images: { url: string }[];
       };
     };
-    last_message?: [];
+    last_message?: Message;
     messages?: Message[];
     unread_count: number;
     created_at: string;
@@ -266,10 +285,10 @@ export default function ConversationsList({ onSelectConversation }: Props) {
           // console.log("log resId", recipientId);
 
           const unreadCount =
-            conv.messages?.filter((msg) => !msg.attribute.is_read).length || 0;
+            conv.attribute.messages?.filter((msg:Message) => !msg.attribute.is_read).length || 0;
           const time = lastMessage ? formatTime(lastMessage.created_at) : "";
           const isUnread = unreadCount > 0;
-          const onlineStatus = getOnlineStatus(user);
+          const onlineStatus = getOnlineStatus(conv.attribute.auth_user.attribute);
 
           return (
             <div
@@ -292,7 +311,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
                   id: conv.id,
                   recipientId: recipientId,
                   recipientName: `${user.firstname} ${user.lastname}`,
-                  recipientAvatar: user?.profile_image,
+                  recipientAvatar: user?.profile_image?? null,
                 });
               }}
               onKeyDown={(e) => {
