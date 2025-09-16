@@ -9,7 +9,7 @@ import Image from "next/image";
 import arrowBack from "@/public/icons/arrow-left.svg";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
 import call from "@/public/icons/call.svg";
-// import Pusher from "pusher-js";
+import Pusher from "pusher-js";
 import dots from "@/public/icons/3dots.svg";
 function MessagesPage() {
   const { token } = useAuthStore();
@@ -24,6 +24,27 @@ function MessagesPage() {
   // channel.bind("my-event", function (data: data) {
   //   alert(JSON.stringify(data));
   // });
+
+  // Setup Pusher client only on the client
+  useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_PUSHER_KEY) {
+      console.error("Missing NEXT_PUBLIC_PUSHER_KEY");
+      return;
+    }
+
+    const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY, {
+      cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+    });
+
+    const channel = pusher.subscribe("my-channel");
+    channel.bind("my-event", (data: unknown) => {
+      console.log("Received Pusher event:", data);
+    });
+
+    return () => {
+      pusher.disconnect();
+    };
+  }, []);
 
   const handleSelectConversation = (conv: ConversationSelection) => {
     console.log("selected conv", conv);
