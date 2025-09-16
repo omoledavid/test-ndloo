@@ -51,8 +51,13 @@ export default function ImagePicker() {
     try {
       setUploading(true);
 
-      // case 1: add images if fewer than 3 exist
-      if (images.length < 3) {
+      // case 1: No images yet - require at least 3
+      if (images.length === 0) {
+        if (files.length < 3) {
+          toast.error("Please upload at least 3 images");
+          return;
+        }
+
         const formData = new FormData();
         files.forEach((file) => formData.append("images[]", file));
 
@@ -195,7 +200,7 @@ export default function ImagePicker() {
           accept="image/*"
           className="hidden"
           onChange={handleFileChange}
-          multiple
+          multiple={images.length === 0}
         />
       </label>
 

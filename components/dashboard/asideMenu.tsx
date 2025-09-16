@@ -44,7 +44,7 @@ export default function AsideMenu({
     }
   };
 
-  console.log("navitems", navItems);
+  // console.log("navitems", navItems);
 
   if (!isOpen) return null;
 
