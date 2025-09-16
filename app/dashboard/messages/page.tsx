@@ -25,35 +25,7 @@ function MessagesPage() {
   //   alert(JSON.stringify(data));
   // });
 
-  // Setup Pusher client only in the browser
-  useEffect(() => {
-    async function initPusher() {
-      if (!process.env.NEXT_PUBLIC_PUSHER_KEY) {
-        console.error("Missing NEXT_PUBLIC_PUSHER_KEY");
-        return;
-      }
 
-      const Pusher = (await import("pusher-js")).default;
-
-      const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY, {
-        cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
-      });
-
-      const channel = pusher.subscribe("my-channel");
-      channel.bind("my-event", (data: unknown) => {
-        console.log("Received Pusher event:", data);
-      });
-
-      return () => {
-        pusher.disconnect();
-      };
-    }
-
-    const cleanup = initPusher();
-    return () => {
-      cleanup && cleanup instanceof Function && cleanup();
-    };
-  }, []);
 
   const handleSelectConversation = (conv: ConversationSelection) => {
     console.log("selected conv", conv);
