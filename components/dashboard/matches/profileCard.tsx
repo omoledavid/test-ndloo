@@ -175,13 +175,13 @@ export default function ProfileCard({
       setShowHint(true);
       localStorage.setItem("seenSwipeHint", "true");
     }
-    console.log("user", user);
+    // console.log("user", user);
     user.relationships.images.forEach((image) => {
       const p = image.attributes.path;
       if (typeof p === "string") {
         console.log("individual image", p);
       } else {
-        console.log("individual image", p.attributes.path);
+        console.log("individual image nested", p.attributes.path);
       }
     });
   }, [user]);
