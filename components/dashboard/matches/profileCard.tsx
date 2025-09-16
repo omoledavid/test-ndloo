@@ -21,6 +21,47 @@ interface ProfileCardProps {
   onClick?: () => void;
 }
 
+export interface UserData {
+  type: "user";
+  id: number;
+  attribute: {
+    age: number;
+    dob: string;
+    firstname: string;
+    interests: string;
+    is_online: boolean;
+    last_seen: string;
+    lastname: string;
+    profile_image: string;
+  };
+  relationships: {
+    images: {
+      id: number;
+      type: "image";
+      attributes: {
+        created_at: string;
+        is_main: number;
+        name: string;
+        order: number;
+        // The path attribute here is an object, not a string
+        path: {
+          attributes: {
+            created_at: string;
+            is_main: number;
+            name: string;
+            order: number;
+            path: string;
+            updated_at: string;
+          };
+          id: number;
+          type: "image";
+        };
+        updated_at: string;
+      };
+    }[];
+  };
+}
+
 export default function ProfileCard({
   user,
   distance,
@@ -134,14 +175,29 @@ export default function ProfileCard({
       setShowHint(true);
       localStorage.setItem("seenSwipeHint", "true");
     }
-  }, []);
+    console.log("user", user);
+    user.relationships.images.forEach((image) => {
+      const p = image.attributes.path;
+      if (typeof p === "string") {
+        console.log("individual image", p);
+      } else {
+        console.log("individual image", p.attributes.path);
+      }
+    });
+  }, [user]);
 
   const currentImage =
-    images.length > 0 ? images[currentIndex].attributes.path : "/default.jpg";
+    images.length > 0
+      ? typeof images[currentIndex].attributes.path === "string"
+        ? images[currentIndex].attributes.path
+        : images[currentIndex].attributes.path.attributes.path
+      : "/default.jpg";
+
+  console.log("current image", currentImage);
 
   return (
     <div
-      className="relative w-full h-full md:rounded-2xl overflow-hidden shadow-lg cursor-pointer select-none"
+      className="relative w-full h-[100%] md:rounded-2xl overflow-hidden shadow-lg cursor-pointer select-none"
       onClick={handleClick}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
@@ -176,7 +232,7 @@ export default function ProfileCard({
       {/* Touch areas for image navigation (invisible) */}
       <div className="absolute inset-0 flex">
         <div
-          className="w-1/3 h-full bg-amber-600 "
+          className="w-1/3 h-full "
           onClick={(e) => {
             e.stopPropagation();
             handlePreviousImage();
@@ -184,7 +240,7 @@ export default function ProfileCard({
         />
         <div className="w-1/3 h-full" />
         <div
-          className="w-1/3 h-full bg-red-700 "
+          className="w-1/3 h-full "
           onClick={(e) => {
             e.stopPropagation();
             handleNextImage();
@@ -199,7 +255,7 @@ export default function ProfileCard({
             e.stopPropagation();
             onGift?.();
           }}
-          className="rounded-full bg-black/20 backdrop-blur-sm p-2 hover:bg-black/40 transition-colors duration-200 active:scale-95 transform">
+          className="rounded-full   p-2 transition-colors duration-200 active:scale-95 transform">
           <Image src={gifty} alt="gift" className="w-8 h-8 cursor-pointer" />
         </button>
         <button
@@ -207,7 +263,7 @@ export default function ProfileCard({
             e.stopPropagation();
             onLike?.();
           }}
-          className="rounded-full bg-black/20 backdrop-blur-sm p-2 hover:bg-black/40 transition-colors duration-200 active:scale-95 transform">
+          className="rounded-full  p-2  transition-colors duration-200 active:scale-95 transform">
           <Image src={like} alt="like" className="w-8 h-8 cursor-pointer" />
         </button>
         <button
@@ -215,7 +271,7 @@ export default function ProfileCard({
             e.stopPropagation();
             onMessage?.();
           }}
-          className="rounded-full bg-black/20 backdrop-blur-sm p-2 hover:bg-black/40 transition-colors duration-200 active:scale-95 transform">
+          className="rounded-full p-2 transition-colors duration-200 active:scale-95 transform">
           <Image
             src={instantMessage}
             alt="message"
@@ -227,7 +283,7 @@ export default function ProfileCard({
             e.stopPropagation();
             onNext?.();
           }}
-          className="rounded-full bg-black/20 backdrop-blur-sm p-2 hover:bg-black/40 transition-colors duration-200 active:scale-95 transform">
+          className="rounded-full p-2  transition-colors duration-200 active:scale-95 transform">
           <Image src={next} alt="next" className="w-8 h-8 cursor-pointer" />
         </button>
       </div>

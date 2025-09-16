@@ -7,6 +7,7 @@ import { useMatchesStore } from "@/store/useMatchesStore";
 import { matchToUser } from "@/components/dashboard/matches/matchToUser";
 import MatchProfileDetails from "@/components/dashboard/matches/details";
 import LiveStream from "@/components/dashboard/matches/live";
+import ImageSlides from "@/components/onboarding/ImageSlides";
 
 function MatchesPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -61,6 +62,7 @@ function MatchesPage() {
           onNext={nextUser}
         />
       </div>
+
 
       {/* Right column (desktop only) */}
       <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">

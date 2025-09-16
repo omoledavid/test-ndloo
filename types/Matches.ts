@@ -4,7 +4,20 @@ export interface ImageAttributes {
   is_main: number;
   name: string;
   order: number;
-  path: string;
+  path:
+    | string
+    | {
+        attributes: {
+          created_at: string;
+          is_main: number;
+          name: string;
+          order: number;
+          path: string;
+          updated_at: string;
+        };
+        id: number;
+        type: "image";
+      };
 }
 
 export interface ImageRelationship {
@@ -37,11 +50,11 @@ export interface User {
   lastname?: string;
   dob?: string;
   age?: number | undefined;
-interests?:string;
-is_online?:boolean;
-last_seen?:string;
-profile_image?:string;
-intention?:string;
+  interests?: string;
+  is_online?: boolean;
+  last_seen?: string;
+  profile_image?: string;
+  intention?: string;
   attribute: UserAttributes;
   relationships: UserRelationships;
 }
