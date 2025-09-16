@@ -23,7 +23,7 @@ export default function AddImageForm() {
   return (
     <div className="py-8 space-y-4">
       <ImagePicker />
-      <ImageSlides />
+      {/* <ImageSlides /> */}
 
       {/* Helper text */}
       {images.length < 3 && (
