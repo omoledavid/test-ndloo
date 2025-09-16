@@ -8,6 +8,7 @@ import { matchToUser } from "@/components/dashboard/matches/matchToUser";
 import MatchProfileDetails from "@/components/dashboard/matches/details";
 import LiveStream from "@/components/dashboard/matches/live";
 import ImageSlides from "@/components/onboarding/ImageSlides";
+import { UserDetails } from "@/components/dashboard/matches/details";
 
 function MatchesPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -48,8 +49,14 @@ function MatchesPage() {
   if (loading) return <p>Loading matches...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
   if (users.length === 0) return <p>No matches found.</p>;
-
   const selectedUser = users[currentIndex];
+  const normalizedUser: UserDetails = {
+    ...selectedUser,
+    relationships: {
+      images:
+        selectedUser.relationships?.images?.map((img) => img.attributes) || [],
+    },
+  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mx-auto md:max-w-7xl h-full w-full pt-3">
@@ -63,11 +70,10 @@ function MatchesPage() {
         />
       </div>
 
-
       {/* Right column (desktop only) */}
       <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
         <LiveStream />
-        {selectedUser && <MatchProfileDetails user={selectedUser} />}
+        {selectedUser && <MatchProfileDetails user={normalizedUser} />}
       </div>
     </div>
   );
