@@ -9,21 +9,21 @@ import Image from "next/image";
 import arrowBack from "@/public/icons/arrow-left.svg";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
 import call from "@/public/icons/call.svg";
-// import Pusher from "pusher-js";
+import Pusher from "pusher-js";
 import dots from "@/public/icons/3dots.svg";
 function MessagesPage() {
   const { token } = useAuthStore();
   const [selectedConversation, setSelectedConversation] =
     useState<ConversationSelection | null>(null);
 
-  // const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY as string, {
-  //   cluster: "eu",
-  // });
+  const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY as string, {
+    cluster: "eu",
+  });
 
-  // const channel = pusher.subscribe("my-channel");
-  // channel.bind("my-event", function (data: data) {
-  //   alert(JSON.stringify(data));
-  // });
+  const channel = pusher.subscribe("my-channel");
+  channel.bind("my-event", function (data: unknown) {
+    alert(JSON.stringify(data));
+  });
 
 
 
