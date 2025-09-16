@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { ImageRelationship } from "@/types/Matches";
+import { ImageAttributes } from "@/types/Matches";
+import { getImagePath } from "@/utils/image";
 
 export interface UserDetails {
   age?: number;
@@ -31,7 +32,7 @@ export interface UserDetails {
   };
   intention?: string;
   relationships?: {
-    images?: ImageRelationship[];
+    images?: ImageAttributes[];
   };
 }
 
@@ -73,10 +74,10 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
 
   // Function to render content based on active tab
   const renderTabContent = () => {
-    const { profile_data = {} } = userData;
-    const general = profile_data.general || {};
-    const lifestyle = profile_data.lifestyle || {};
-    const personality = profile_data.personality || {};
+    const { profile_data } = userData;
+    const general = profile_data?.general || {};
+    const lifestyle = profile_data?.lifestyle || {};
+    const personality = profile_data?.personality || {};
 
     switch (activeTab) {
       case "General":
@@ -100,14 +101,12 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500">Age</span>
-              <span className="font-medium">{userData.age || "-"}</span>
+              <span className="font-medium">{user?.age || "-"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500">Intention</span>
               <span className="font-medium capitalize">
-                {userData.intention
-                  ? userData.intention.replace("-", " ")
-                  : "-"}
+                {user?.intention ? user?.intention.replace("-", " ") : "-"}
               </span>
             </div>
           </div>
@@ -163,8 +162,8 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
       {/* Profile Image Section */}
       <div className="relative">
         <Image
-          src={userData.profile_image || "/images/profileDetail.svg"}
-          alt={`${userData.firstname || "User"} ${userData.lastname || ""}`}
+          src={user?.profile_image || "/images/profileDetail.svg"}
+          alt={`${user?.firstname || "User"} ${user?.lastname || ""}`}
           width={500}
           height={500}
           className="w-full h-64 object-cover"
@@ -173,8 +172,8 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
         {/* User Name Overlay */}
         <div className="absolute bottom-16 left-4">
           <h2 className="text-white text-2xl font-bold drop-shadow-lg">
-            {userData.firstname || "Unknown"} {userData.lastname || "User"}
-            {userData.age ? `, ${userData.age}` : ""}
+            {user?.firstname || "Unknown"} {user?.lastname || "User"}
+            {user?.age ? `, ${user?.age}` : ""}
           </h2>
         </div>
 
@@ -200,19 +199,26 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
 
         {/* Image Thumbnails */}
         <div className="absolute bottom-3 left-[30%] flex gap-2">
-          {(userData.relationships?.images || [])
+          {(user?.relationships?.images || [])
             .slice(0, 3)
-            .map((imageSrc, idx) => (
-              <Image
-                width={40}
-                height={40}
-                key={idx}
-                src={imageSrc.attributes.path || "/images/profileDetail.svg"}
-                alt={`thumbnail ${idx + 1}`}
-                className="w-10 h-10 object-cover cursor-pointer rounded-md border-2 border-white"
-              />
-            ))}
-          {(userData.relationships?.images?.length || 0) > 3 && (
+            .map(
+              (imageSrc, idx) => (
+                console.log("image src", imageSrc),
+                (
+                  <Image
+                    width={40}
+                    height={40}
+                    key={idx}
+                    src={
+                      getImagePath(imageSrc.path) || "/images/profileDetail.svg"
+                    }
+                    alt={`thumbnail ${idx + 1}`}
+                    className="w-10 h-10 object-cover cursor-pointer rounded-md border-2 border-white"
+                  />
+                )
+              )
+            )}
+          {(user?.relationships?.images?.length || 0) > 3 && (
             <div className="flex items-center bg-white relative px-10 justify-center text-black cursor-pointer bg-[url('/images/profileDetail.svg')] bg-cover bg-no-repeat rounded-md shadow text-xs font-medium">
               <button className="text-[#520618] absolute bg-white px-2 py-2 rounded-md cursor-pointer">
                 See all
