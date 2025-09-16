@@ -9,7 +9,7 @@ import Image from "next/image";
 import arrowBack from "@/public/icons/arrow-left.svg";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
 import call from "@/public/icons/call.svg";
-import Pusher from "pusher-js";
+// import Pusher from "pusher-js";
 import dots from "@/public/icons/3dots.svg";
 function MessagesPage() {
   const { token } = useAuthStore();
@@ -25,24 +25,33 @@ function MessagesPage() {
   //   alert(JSON.stringify(data));
   // });
 
-  // Setup Pusher client only on the client
+  // Setup Pusher client only in the browser
   useEffect(() => {
-    if (!process.env.NEXT_PUBLIC_PUSHER_KEY) {
-      console.error("Missing NEXT_PUBLIC_PUSHER_KEY");
-      return;
+    async function initPusher() {
+      if (!process.env.NEXT_PUBLIC_PUSHER_KEY) {
+        console.error("Missing NEXT_PUBLIC_PUSHER_KEY");
+        return;
+      }
+
+      const Pusher = (await import("pusher-js")).default;
+
+      const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY, {
+        cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+      });
+
+      const channel = pusher.subscribe("my-channel");
+      channel.bind("my-event", (data: unknown) => {
+        console.log("Received Pusher event:", data);
+      });
+
+      return () => {
+        pusher.disconnect();
+      };
     }
 
-    const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY, {
-      cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
-    });
-
-    const channel = pusher.subscribe("my-channel");
-    channel.bind("my-event", (data: unknown) => {
-      console.log("Received Pusher event:", data);
-    });
-
+    const cleanup = initPusher();
     return () => {
-      pusher.disconnect();
+      cleanup && cleanup instanceof Function && cleanup();
     };
   }, []);
 
