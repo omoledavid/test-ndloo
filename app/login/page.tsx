@@ -11,7 +11,9 @@ import NdlooLogo from "@/components/common/ndlooLogo";
 function Login() {
   const router = useRouter();
 
-  const { login, loading, error } = useAuthStore();
+  const { login, loading, error, token } = useAuthStore();
+
+  console.log("token", token);
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");

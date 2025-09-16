@@ -1,3 +1,4 @@
+// ImagePicker.tsx
 "use client";
 
 import { useRef, DragEvent, useState } from "react";
@@ -6,8 +7,8 @@ import useOnboarding from "@/hooks/useOnboarding";
 import toast from "react-hot-toast";
 import Image from "next/image";
 import { useAuthStore } from "@/store/useAuthStore";
-
-//  API response types
+import imageCompression from "browser-image-compression";
+// API response types
 interface ImageAttributes {
   name: string;
   path: string;
@@ -27,10 +28,12 @@ interface UserImageResponse {
   status: string;
   message: string;
   data: {
-    id: number;
-    type: "user";
-    relationships: {
-      images: ImageRelationship[];
+    user: {
+      id: number;
+      type: "user";
+      relationships: {
+        images: ImageRelationship[];
+      };
     };
   };
 }
@@ -39,97 +42,130 @@ export default function ImagePicker() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { images, setImages } = useOnboarding();
   const [uploading, setUploading] = useState(false);
+  const [previewImages, setPreviewImages] = useState<string[]>([]);
 
   const { token } = useAuthStore();
 
   const uploadImages = async (files: File[]) => {
     if (!token) {
-      toast.error("No authentication token found");
+      toast.error("No authentication token found.");
+
       return;
     }
 
     try {
-      setUploading(true);
+      // Create a new FormData object
 
-      // case 1: No images yet - require at least 3
-      if (images.length === 0) {
-        if (files.length < 3) {
-          toast.error("Please upload at least 3 images");
-          return;
+      const formData = new FormData(); // Append each file to the 'images[]' field
+
+      files.forEach((file) => {
+        formData.append("images[]", file);
+      }); // Make the Axios POST request with proper headers and data
+
+      const res = await axios.post<UserImageResponse>(
+        "https://dev-api.ndloo.com/api/v1/user/image",
+
+        formData,
+
+        {
+          headers: {
+            Accept: "application/json",
+
+            Authorization: `Bearer ${token}`,
+
+            "Content-Type": "multipart/form-data",
+          },
         }
+      ); // Success: Log the response and show a success toast
 
-        const formData = new FormData();
-        files.forEach((file) => formData.append("images[]", file));
+      console.log(
+        "Upload successful:",
+        res.data.data.user.relationships.images
+      );
 
-        const res = await axios.post<UserImageResponse>(
-          "https://dev-api.ndloo.com/api/v1/user/image",
-          formData,
-          {
-            headers: {
-              Accept: "application/json",
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
+      toast.success(`${files.length} images uploaded successfully!`); // You can also update your state here, e.g., set the new images in your useOnboarding hook.
 
-        console.log("upload response", res.data.data.relationships.images);
+      const uploadedUrls = res.data.data.user.relationships.images.map(
+        (img: ImageRelationship) => img.attributes.path
+      );
 
-        const uploadedImages = res.data.data.relationships.images;
+      console.log("uploadedUrls", uploadedUrls);
 
-        // Extract URLs
-        const uploadedUrls = uploadedImages.map(
-          (img: ImageRelationship) => img.attributes.path
-        );
-
-        setImages(uploadedUrls);
-        toast.success(`${uploadedUrls.length} image(s) uploaded`);
-      } else {
-        // case 2: already 3 → replace the oldest (first in array)
-        const file = files[0];
-        if (!file) return;
-
-        const formData = new FormData();
-        formData.append("image", file);
-        formData.append("_method", "put");
-
-        // Replace the first image (you could also let user pick which to replace)
-        const imageIdToReplace = 0; // index 0 by default
-        const res = await axios.post<UserImageResponse>(
-          `https://dev-api.ndloo.com/api/v1/user/image/${imageIdToReplace}`,
-          formData,
-          {
-            headers: {
-              Accept: "application/json",
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
-
-        const uploadedUrls = res.data.data.relationships.images.map(
-          (img: ImageRelationship) => img.attributes.path
-        );
-
-        setImages(uploadedUrls);
-        toast.success("Image replaced successfully");
-      }
+      setImages(uploadedUrls); // Uncomment if you have this state
     } catch (err) {
+      // Error handling using AxiosError for type safety
+
       const error = err as AxiosError<{ message?: string }>;
-      const msg =
-        error.response?.data?.message || error.message || "Image upload failed";
-      toast.error(msg);
-      console.error("❌ Upload error:", error.response?.data || error);
+
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "An unexpected error occurred.";
+
+      console.error("Upload failed:", error.response?.data || error);
+
+      toast.error(errorMessage);
     } finally {
-      setUploading(false);
+      // setUploading(false); // Uncomment to stop the loading state
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files ? Array.from(e.target.files) : [];
-    if (files.length) uploadImages(files);
-  };
 
+    // Check if any files were selected at all
+    if (files.length === 0) {
+      toast.error("upload a photo");
+      return;
+    }
+
+    // Create local URLs for immediate preview
+    const localUrls = files.map((file) => URL.createObjectURL(file));
+    setPreviewImages(localUrls);
+
+    const compressedFiles = [];
+    const maxSizeMB = 2; // The backend limit
+
+    // Loop through each selected file, compressing if needed
+    for (const file of files) {
+      console.log(`original file size ${file.size / 1024 / 1024} MB`);
+
+      if (file.size / 1024 / 1024 > maxSizeMB) {
+        toast.loading(`Compressing ${file.name}...`, { id: "compressing" });
+        try {
+          const options = {
+            maxSizeMB: maxSizeMB,
+            maxWidthOrHeight: 1920,
+            useWebWorker: true,
+          };
+          const compressedFile = await imageCompression(file, options);
+          console.log(
+            `compressed file size ${compressedFile.size / 1024 / 1024} MB`
+          );
+          compressedFiles.push(compressedFile);
+          toast.success(`Compressed ${file.name}!`, { id: "compressing" });
+        } catch (error) {
+          toast.error(`Compression failed for ${file.name}`);
+          console.error("Image compression failed:", error);
+        }
+      } else {
+        // If the file is already under the limit, just add it to the list
+        compressedFiles.push(file);
+      }
+    }
+
+    // Final validation: check if at least 3 photos were successfully processed
+    if (compressedFiles.length < 3) {
+      toast.error("Please upload at least 3 photos");
+      return;
+    }
+
+    // Now, upload the compressed and valid files
+    if (compressedFiles.length > 0) {
+      console.log("files to be uploaded", compressedFiles);
+      uploadImages(compressedFiles);
+    }
+  };
   const handleDrop = (e: DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -142,11 +178,6 @@ export default function ImagePicker() {
     e.stopPropagation();
   };
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    fileInputRef.current?.click();
-  };
-
   return (
     <div className="w-full max-w-md bg-[#FF00000A]">
       <label
@@ -154,7 +185,6 @@ export default function ImagePicker() {
         className="flex flex-col items-center justify-center w-full h-48 border border-dashed border-[#FF6600] rounded-lg cursor-pointer transition"
         onDrop={handleDrop}
         onDragOver={handleDragOver}
-        onClick={handleClick}
         tabIndex={0}>
         <div className="flex flex-col items-center justify-center pt-5 pb-6">
           <svg
@@ -200,25 +230,31 @@ export default function ImagePicker() {
           accept="image/*"
           className="hidden"
           onChange={handleFileChange}
-          multiple={images.length === 0}
+          multiple
         />
       </label>
+      {/* Preview uploaded images */}
+      {/* // Inside your return statement */}
+      <div className="w-full max-w-md bg-[#FF00000A]">
+        {/* ... label and input elements ... */}
 
-      {/*  Preview uploaded images */}
-      {images.length > 0 && (
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {images.map((url, idx) => (
-            <Image
-              key={idx}
-              src={url}
-              alt={`Uploaded ${idx}`}
-              width={100}
-              height={100}
-              className="w-full h-24 object-cover rounded-lg border"
-            />
-          ))}
-        </div>
-      )}
+        {/* Display the images */}
+        {previewImages.length > 0 && (
+          // Show local previews while processing
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {previewImages.map((url, idx) => (
+              <Image
+                key={idx}
+                src={url}
+                alt={`Preview ${idx}`}
+                width={100}
+                height={100}
+                className="w-full h-24 object-cover rounded-lg border"
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
