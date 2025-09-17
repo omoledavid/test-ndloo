@@ -10,7 +10,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white h-screen flex">
+    <div className="bg-white max-h-screen flex">
       {/* Sidebar (desktop only) */}
       <Aside />
 
