@@ -69,9 +69,11 @@ function Header() {
 
         <div className="">
           <Image
-            src={matchesIcon}
-            alt="logo"
-            className="cursor-pointer w-12 h-auto"
+            src={profileImage}
+            width={32}
+            height={32}
+            alt="profile"
+            className="cursor-pointer rounded-full"
           />
         </div>
       </div>
