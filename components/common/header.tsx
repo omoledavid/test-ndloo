@@ -47,11 +47,13 @@ function Header() {
             alt="filter"
             className="cursor-pointer"
           />
-          <div className="relative bg-blue-700 h-12 w-12 flex justify-center items-center rounded-full overflow-hidden">
+          <div className="relative bg-white h-12 w-12 md:h-16 md:w-16 lg:h-20 lg:w-20 rounded-full overflow-hidden">
             <Image
               src={profileImage}
               alt="profile"
               fill
+              priority
+              sizes="(max-width: 768px) 48px, (max-width: 1024px) 64px, 80px"
               className="cursor-pointer object-cover"
             />
           </div>
@@ -68,11 +70,12 @@ function Header() {
           />
         </div>
 
-        <div className="relative bg-blue-700 h-12 w-12 flex justify-center items-center rounded-full overflow-hidden">
+        <div className="relative bg-white h-12 w-12 md:h-16 md:w-16 lg:h-20 lg:w-20 rounded-full overflow-hidden">
           <Image
             src={profileImage}
             alt="profile"
             fill
+            sizes="(max-width: 768px) 48px, (max-width: 1024px) 64px, 80px"
             className="cursor-pointer object-cover"
           />
         </div>
