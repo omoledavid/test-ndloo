@@ -2,7 +2,7 @@
 import Image from "next/image";
 import filter from "@/public/images/filter.svg";
 import profile from "@/public/images/profile.svg";
-import matchesIcon from "@/public/icons/matchesIcon.svg";
+// import matchesIcon from "@/public/icons/matchesIcon.svg";
 import ndlooGradient from "@/public/images/ndlooGradient.svg";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -47,13 +47,14 @@ function Header() {
             alt="filter"
             className="cursor-pointer"
           />
-          <Image
-            src={profileImage}
-            width={32}
-            height={32}
-            alt="profile"
-            className="cursor-pointer rounded-full"
-          />
+          <div className="relative bg-blue-700 h-12 w-12 flex justify-center items-center rounded-full overflow-hidden">
+            <Image
+              src={profileImage}
+              alt="profile"
+              fill
+              className="cursor-pointer object-cover"
+            />
+          </div>
         </div>
       </div>
 
@@ -67,13 +68,12 @@ function Header() {
           />
         </div>
 
-        <div className="">
+        <div className="relative bg-blue-700 h-12 w-12 flex justify-center items-center rounded-full overflow-hidden">
           <Image
             src={profileImage}
-            width={32}
-            height={32}
             alt="profile"
-            className="cursor-pointer rounded-full"
+            fill
+            className="cursor-pointer object-cover"
           />
         </div>
       </div>
