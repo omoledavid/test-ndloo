@@ -133,23 +133,18 @@ export const useAuthStore = create<AuthState>()(
             { headers: { "Content-Type": "application/json" } }
           );
 
+          console.log("login response:", response);
+
           const progress =
             Number(response.data.data.user.attribute?.on_boarding_progress) ||
             0;
 
-          const { token, token_expiry_time, user } = response.data.data;
-          // Call Next.js API route to set cookie
-          // await fetch("/api/auth/set-cookie", {
-          //   method: "POST",
-          //   headers: { "Content-Type": "application/json" },
-          //   body: JSON.stringify({
-          //     token,
-          //     expiry: token_expiry_time,
-          //   }),
-          // });
+          console.log("onboarding progress:", progress);
 
+          const { token, token_expiry_time, user } = response.data.data;
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });
           Cookies.set("auth_token", token);
+          Cookies.set("onboarding progress", String(progress));
           return { success: true, progress };
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
@@ -161,7 +156,7 @@ export const useAuthStore = create<AuthState>()(
               loading: false,
             });
           } else {
-            set({ error: "An unexpected error occurred.", loading: false });
+            set({ error: "An unexpected error occu  rred.", loading: false });
           }
           return { success: false };
         }

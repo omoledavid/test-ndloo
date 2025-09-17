@@ -27,9 +27,9 @@ function Login() {
 
       if (!success) return;
 
-      if (progress !== undefined && progress < 100) {
+      if (progress !== undefined && progress < 50) {
         router.push("/dashboard/onboarding");
-      } else if (progress !== undefined && progress >= 100) {
+      } else if (progress !== undefined && progress > 50) {
         router.push("/dashboard/matches");
       } else {
         router.push("/dashboard");

@@ -1,7 +1,5 @@
 // middleware.ts
-
 import { NextResponse } from "next/server";
-
 import type { NextRequest } from "next/server";
 
 const API_BASE_URL =
@@ -9,36 +7,43 @@ const API_BASE_URL =
 
 export async function middleware(req: NextRequest) {
   const token = req.cookies.get("auth_token")?.value;
-
   const { pathname } = req.nextUrl;
 
-  console.log("middleware log token", token); // Not logged in → redirect to login
-
+  // --------------------
+  // 1. Guest protection
+  // --------------------
   if (!token && pathname.startsWith("/dashboard")) {
     return NextResponse.redirect(new URL("/login", req.url));
-  } // Already logged in → block access to login/signup/verify
+  }
 
+  // --------------------
+  // 2. Block auth pages if already logged in
+  // --------------------
   if (
     token &&
     ["/login", "/createaccount", "/verifyEmail"].includes(pathname)
   ) {
     return NextResponse.redirect(new URL("/dashboard/matches", req.url));
-  } // Redirect root to dashboard if logged in
+  }
 
+  // --------------------
+  // 3. Redirect root (/) if logged in
+  // --------------------
   if (token && pathname === "/") {
     return NextResponse.redirect(new URL("/dashboard/matches", req.url));
-  } // If logged in → fetch user progress from API
+  }
 
+  // --------------------
+  // 4. Onboarding enforcement
+  // --------------------
   if (token) {
     try {
       const res = await fetch(`${API_BASE_URL}/v1/user/profile`, {
         headers: {
           Authorization: `Bearer ${token}`,
-
           Accept: "application/json",
         },
-
-        cache: "no-store", // ensure fresh progress each time
+        cache: "no-store", // always fresh
       });
 
       if (res.ok) {
@@ -47,42 +52,34 @@ export async function middleware(req: NextRequest) {
         const progress =
           Number(data?.data?.user?.attribute?.on_boarding_progress) || 0;
 
-        console.log("middleware progress", progress); // If onboarding incomplete → force onboarding page
-
-        if (
-          progress < 50 &&
-          pathname.startsWith("/dashboard") &&
-          pathname !== "/dashboard/onboarding"
-        ) {
+        // Force onboarding until progress >= 50
+        if (progress < 50 && pathname !== "/dashboard/onboarding") {
           return NextResponse.redirect(
             new URL("/dashboard/onboarding", req.url)
           );
         }
       } else {
-        console.error("Failed to fetch user from API:", res.status); // If token invalid, force logout
-
+        // Token invalid → logout
         return NextResponse.redirect(new URL("/login", req.url));
       }
     } catch (err) {
       console.error("Middleware API error:", err);
-
       return NextResponse.redirect(new URL("/login", req.url));
     }
   }
 
+  // --------------------
+  // 5. Continue normally
+  // --------------------
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
     "/",
-
     "/dashboard/:path*",
-
     "/login",
-
     "/createaccount",
-
     "/verifyEmail",
   ],
 };
