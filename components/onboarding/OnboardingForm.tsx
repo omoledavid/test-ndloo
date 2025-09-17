@@ -19,6 +19,8 @@ interface OnboardingData {
 export default function OnboardingForm() {
   const { progress, setProgress } = useOnboarding();
 
+  console.log("progress", progress);
+
   const [onboarding, setOnboarding] = useState<OnboardingData>({
     intentions: "",
     dateOfBirth: "",

@@ -9,7 +9,7 @@ import ImageSlides from "./ImageSlides";
 export default function AddImageForm() {
   const { loading, submitForm, images, setProgress } = useOnboarding();
 
-  console.log("images  uploaded", images);
+  console.log("images uploaded", images);
 
   const submit = async () => {
     if (images.length < 3) {
@@ -26,12 +26,17 @@ export default function AddImageForm() {
       {/* <ImageSlides /> */}
 
       {/* Helper text */}
-      {images.length < 3 && (
-        <p className="text-sm text-gray-500 text-center">
-          Upload {3 - images.length} more photo
-          {3 - images.length > 1 ? "s" : ""} to continue
+      <div className="text-center space-y-1">
+        {images.length < 3 && (
+          <p className="text-sm text-gray-500">
+            Upload {3 - images.length} more photo
+            {3 - images.length > 1 ? "s" : ""} to continue
+          </p>
+        )}
+        <p className="text-xs text-gray-400">
+          Photos must be under <span className="font-medium">10MB</span> each
         </p>
-      )}
+      </div>
 
       {/* Continue button */}
       <Button

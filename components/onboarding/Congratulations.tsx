@@ -1,17 +1,20 @@
 "use client";
-
+import { useRouter } from "next/navigation";
 import { Button } from "../common";
 import { useState } from "react";
 import useOnboarding from "@/hooks/useOnboarding";
 
 export default function Congratulations() {
-  const { submitForm, loading } = useOnboarding();
+  const { submitForm, loading, progress, setProgress } = useOnboarding();
   const [submitting, setSubmitting] = useState(false);
-
+  const router = useRouter();
   const handleFinish = async () => {
     try {
       setSubmitting(true);
-      await submitForm(); 
+      const success = await submitForm();
+      if (success) {
+        router.push("/dashboard");
+      }
     } finally {
       setSubmitting(false);
     }

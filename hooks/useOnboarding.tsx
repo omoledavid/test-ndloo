@@ -70,16 +70,17 @@ const useOnboarding = () => {
         }
       );
 
-      console.log("response ", res);
+      // console.log("response ", res);
 
       toast.success("Onboarding complete");
-      router.push("/dashboard/matches");
+      return true;
     } catch (error) {
       const err = error as AxiosError<{ message?: string }>;
       const msg =
         err.response?.data?.message || "Failed to update profile. Try again.";
       toast.error(msg);
       console.error("Profile update error:", err);
+      return false;
     } finally {
       setLoading(false);
     }

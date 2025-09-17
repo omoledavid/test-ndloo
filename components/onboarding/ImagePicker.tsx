@@ -43,7 +43,7 @@ export default function ImagePicker() {
   const { images, setImages } = useOnboarding();
   const [uploading, setUploading] = useState(false);
   const [previewImages, setPreviewImages] = useState<string[]>([]);
-
+  const { progress, setProgress } = useOnboarding();
   const { token } = useAuthStore();
 
   const uploadImages = async (files: File[]) => {
@@ -112,60 +112,47 @@ export default function ImagePicker() {
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files ? Array.from(e.target.files) : [];
-
-    // Check if any files were selected at all
     if (files.length === 0) {
-      toast.error("upload a photo");
+      toast.error("Please upload a photo");
       return;
     }
 
-    // Create local URLs for immediate preview
-    const localUrls = files.map((file) => URL.createObjectURL(file));
-    setPreviewImages(localUrls);
+    const previews: string[] = [];
+    const validFiles: File[] = [];
+    const maxSizeMB = 10;
 
-    const compressedFiles = [];
-    const maxSizeMB = 2; // The backend limit
-
-    // Loop through each selected file, compressing if needed
     for (const file of files) {
-      console.log(`original file size ${file.size / 1024 / 1024} MB`);
-
-      if (file.size / 1024 / 1024 > maxSizeMB) {
-        toast.loading(`Compressing ${file.name}...`, { id: "compressing" });
-        try {
-          const options = {
-            maxSizeMB: maxSizeMB,
-            maxWidthOrHeight: 1920,
-            useWebWorker: true,
-          };
-          const compressedFile = await imageCompression(file, options);
-          console.log(
-            `compressed file size ${compressedFile.size / 1024 / 1024} MB`
-          );
-          compressedFiles.push(compressedFile);
-          toast.success(`Compressed ${file.name}!`, { id: "compressing" });
-        } catch (error) {
-          toast.error(`Compression failed for ${file.name}`);
-          console.error("Image compression failed:", error);
-        }
-      } else {
-        // If the file is already under the limit, just add it to the list
-        compressedFiles.push(file);
+      const sizeMB = file.size / 1024 / 1024;
+      if (sizeMB > maxSizeMB) {
+        toast.error(
+          `"${file.name}" is larger than 10MB. Please choose a smaller file.`
+        );
+        continue;
       }
+
+      previews.push(URL.createObjectURL(file));
+      validFiles.push(file);
     }
 
-    // Final validation: check if at least 3 photos were successfully processed
-    if (compressedFiles.length < 3) {
+    if (validFiles.length === 0) return;
+
+    setPreviewImages((prev) => [...prev, ...previews]);
+
+    // Check global + new images
+    const totalImages = images.length + validFiles.length;
+    if (totalImages < 3) {
       toast.error("Please upload at least 3 photos");
       return;
     }
 
-    // Now, upload the compressed and valid files
-    if (compressedFiles.length > 0) {
-      console.log("files to be uploaded", compressedFiles);
-      uploadImages(compressedFiles);
+    try {
+      await uploadImages(validFiles);
+      setProgress(progress + 1); // safely advance only after upload succeeds
+    } catch {
+      toast.error("Image upload failed, please try again.");
     }
   };
+
   const handleDrop = (e: DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
     e.stopPropagation();
