@@ -144,7 +144,7 @@ export const useAuthStore = create<AuthState>()(
           const { token, token_expiry_time, user } = response.data.data;
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });
           Cookies.set("auth_token", token);
-          Cookies.set("onboarding progress", String(progress));
+          Cookies.set("onboarding_progress", String(progress));
           return { success: true, progress };
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {

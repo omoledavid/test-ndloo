@@ -10,14 +10,14 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white min-h-screen flex">
+    <div className="bg-white h-screen flex">
       {/* Sidebar (desktop only) */}
       <Aside />
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col md:ml-[18%]">
+      <div className="flex-1 flex flex-col md:ml-[18%] relative">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-20 bg-white shadow-sm">
+        <div className="absolute top-0 z-20 bg-white border-b border-gray-300 w-full">
           <Header />
         </div>
 
@@ -27,9 +27,7 @@ export default function DashboardLayout({
         </main>
 
         {/* Mobile Bottom Nav */}
-        <div className="md:hidden sticky bottom-0 z-20 w-full bg-white">
-          <MobileBottomNav />
-        </div>
+        <div className="md:hidden absolute bottom-0 z-20 h-[10%] w-full bg-white border-t border-gray-300"></div>
       </div>
     </div>
   );
