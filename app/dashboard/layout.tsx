@@ -22,7 +22,7 @@ export default function DashboardLayout({
         </div>
 
         {/* Page Content (with spacing for header + bottom nav) */}
-        <main className="flex-1 flex flex-col pt-14 pb-18 px-3 md:px-8 overflow-hidden">
+        <main className="flex-1 flex flex-col justify-center pt-14 pb-20 px-3 md:px-8 overflow-hidden">
           <div className="flex-1 overflow-y-auto">{children}</div>
         </main>
 
