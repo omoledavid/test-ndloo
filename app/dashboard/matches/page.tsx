@@ -9,6 +9,7 @@ import MatchProfileDetails from "@/components/dashboard/matches/details";
 import LiveStream from "@/components/dashboard/matches/live";
 import ImageSlides from "@/components/onboarding/ImageSlides";
 import { UserDetails } from "@/components/dashboard/matches/details";
+import MatchesCard from "@/components/dashboard/matches/matchesCard";
 
 function MatchesPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -29,6 +30,7 @@ function MatchesPage() {
         if (matches) {
           const converted = matches.map(matchToUser);
           setUsers(converted);
+
           setCurrentIndex(0);
         }
       } catch (err) {
@@ -58,25 +60,34 @@ function MatchesPage() {
     },
   };
 
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mx-auto md:max-w-7xl h-full w-full pt-3">
-      {/* Left column */}
-      <div className="flex flex-col h-full">
-        <ProfileCard
-          key={selectedUser.id}
-          user={selectedUser}
-          distance={5}
-          onNext={nextUser}
-        />
-      </div>
+  console.log("matches", users);
 
-      {/* Right column (desktop only) */}
-      <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
-        <LiveStream />
-        {selectedUser && <MatchProfileDetails user={normalizedUser} />}
-      </div>
+  return (
+    <div>
+      <MatchesCard />
+      <h2 className="text-blue-800" >
+        Lorem ipsum dolor, sit amet consectetur adipisicing elit. Repellat nemo atque, in similique maxime debitis totam illo vel quo quasi? Sint id facilis suscipit quae explicabo neque! Non, eos!
+      </h2>
     </div>
   );
 }
 
 export default MatchesPage;
+
+//  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mx-auto md:max-w-7xl h-full w-full pt-3">
+//       {/* Left column */}
+//       <div className="flex flex-col h-full">
+//         <ProfileCard
+//           key={selectedUser.id}
+//           user={selectedUser}
+//           distance={5}
+//           onNext={nextUser}
+//         />
+//       </div>
+
+//       {/* Right column (desktop only) */}
+//       <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
+//         <LiveStream />
+//         {selectedUser && <MatchProfileDetails user={normalizedUser} />}
+//       </div>
+//     </div>

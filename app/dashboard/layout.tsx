@@ -22,8 +22,8 @@ export default function DashboardLayout({
         </div>
 
         {/* Page Content (scroll only here) */}
-        <main className="flex-1 flex px-4 md:px-8 py-4 overflow-hidden">
-          <div className="w-full h-full bg-red-700 overflow-y-auto">{children}</div>
+        <main className="flex-1 flex px-3 md:px-8 py-6 overflow-hidden">
+          <div className="w-full h-full overflow-y-auto">{children}</div>
         </main>
 
         {/* Mobile Bottom Nav */}
