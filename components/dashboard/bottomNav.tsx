@@ -62,7 +62,7 @@ export function MobileBottomNav() {
       </div>
 
       {/* Navigation items */}
-      <div className="relative flex justify-around items-center h-16 px-2">
+      <div className="relative flex justify-around items-center px-3 py-2">
         {mobileNavItems.map((item) => {
           const isActive = pathname === item.href;
 
@@ -77,7 +77,6 @@ export function MobileBottomNav() {
                   <Image
                     src={isActive ? item.activeIcon : item.icon}
                     alt={item.label}
-                
                     className={`transition-all w-10 h-auto duration-200 ${
                       isActive
                         ? "opacity-100 filter brightness-110"
@@ -115,13 +114,14 @@ export function MobileBottomNav() {
                   }`}
                 />
                 <span
-                  className={`mt-1 ${
+                  className={`mt-1 max-w-[4rem] truncate text-center leading-tight ${
                     isActive
                       ? "text-transparent bg-gradient-to-r from-[#FF6600] to-[#FF0000] bg-clip-text font-semibold"
                       : "text-gray-400"
                   }`}>
                   {item.label}
                 </span>
+
                 {/* {isActive && (
                   <div className="absolute inset-0 bg-gradient-to-r from-[#FF6600] to-[#FF0000] opacity-25 rounded-xl" />
                 )} */}

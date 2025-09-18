@@ -10,26 +10,24 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white h-[100dvh] max-h-[100dvh] flex overflow-hidden">
+    <div className="bg-white h-[100dvh] flex overflow-hidden">
       {/* Sidebar (desktop only) */}
       <Aside />
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col md:ml-[18%] relative overflow-hidden">
-        {/* Header */}
+      <div className="flex-1 flex flex-col md:ml-[18%] relative">
+        {/* Header (fixed at top) */}
         <div className="absolute top-0 z-20 bg-white border-b border-gray-300 w-full">
           <Header />
         </div>
 
-        {/* Page Content (scroll only here) */}
-        <main className="flex-1 flex px-3 md:px-8 py-6 overflow-hidden">
-          <div className="w-full h-full overflow-y-auto">{children}</div>
+        {/* Page Content (with spacing for header + bottom nav) */}
+        <main className="flex-1 flex flex-col pt-14 pb-18 px-3 md:px-8 overflow-hidden">
+          <div className="flex-1 overflow-y-auto">{children}</div>
         </main>
 
-        {/* Mobile Bottom Nav */}
-        <div className="md:hidden absolute bottom-0 z-20 h-[10%] w-full bg-white border-t border-gray-300">
-          <MobileBottomNav />
-        </div>
+        {/* Mobile Bottom Nav (already fixed inside component) */}
+        <MobileBottomNav />
       </div>
     </div>
   );

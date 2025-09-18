@@ -63,10 +63,12 @@ function MatchesPage() {
   console.log("matches", users);
 
   return (
-    <div>
+    <div className="space-y-4">
       <MatchesCard />
-      <h2 className="text-blue-800" >
-        Lorem ipsum dolor, sit amet consectetur adipisicing elit. Repellat nemo atque, in similique maxime debitis totam illo vel quo quasi? Sint id facilis suscipit quae explicabo neque! Non, eos!
+      <h2 className="text-blue-800">
+        Lorem ipsum dolor, sit amet consectetur adipisicing elit. Repellat nemo
+        atque, in similique maxime debitis totam illo vel quo quasi? Sint id
+        facilis suscipit quae explicabo neque! Non, eos!
       </h2>
     </div>
   );
