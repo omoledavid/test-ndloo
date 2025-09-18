@@ -60,7 +60,7 @@ function MatchesPage() {
     },
   };
 
-  console.log("matches", users);
+  // console.log("matches", users);
 
   return (
     <div className="h-full flex gap-2 ">
@@ -71,6 +71,9 @@ function MatchesPage() {
         user={selectedUser}
         distance={5}
         onNext={nextUser}
+        onLike={() => {
+          console.log("liked", selectedUser.id);
+        }}
       />
 
       <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
@@ -83,7 +86,8 @@ function MatchesPage() {
 
 export default MatchesPage;
 
-{/* <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mx-auto md:max-w-7xl h-full w-full pt-3">
+{
+  /* <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mx-auto md:max-w-7xl h-full w-full pt-3">
 
   <div className="flex flex-col h-full">
     <ProfileCard
@@ -95,4 +99,5 @@ export default MatchesPage;
   </div>
 
 
-</div>; */}
+</div>; */
+}

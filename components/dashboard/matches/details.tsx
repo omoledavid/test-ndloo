@@ -43,7 +43,7 @@ interface MatchProfileDetailsProps {
 function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
   const [activeTab, setActiveTab] = useState("General");
 
-  console.log("passed user to details", user);
+  // console.log("passed user to details", user);
 
   // Use the passed user prop or fallback to default structure
   const userData: UserDetails = user || {
@@ -203,7 +203,7 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
             .slice(0, 3)
             .map(
               (imageSrc, idx) => (
-                console.log("image src", imageSrc),
+                // console.log("image src", imageSrc),
                 (
                   <Image
                     width={40}

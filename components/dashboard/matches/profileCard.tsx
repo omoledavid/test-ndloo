@@ -9,6 +9,8 @@ import gifty from "@/public/icons/gifty.svg";
 import like from "@/public/icons/like.svg";
 import next from "@/public/icons/next.svg";
 import instantMessage from "@/public/icons/instant-message.svg";
+import { useReaction } from "@/hooks/useReaction";
+import toast from "react-hot-toast";
 
 interface ProfileCardProps {
   user: User;
@@ -72,6 +74,7 @@ export default function ProfileCard({
   onClick,
   onPrevious,
 }: ProfileCardProps) {
+  const { reactToUser, loading, error } = useReaction();
   const images = user.relationships.images;
   const [currentIndex, setCurrentIndex] = useState(0);
   const touchStartX = useRef<number>(0);
@@ -79,7 +82,7 @@ export default function ProfileCard({
   const touchStartTime = useRef<number>(0);
   const isDragging = useRef<boolean>(false);
   const [showHint, setShowHint] = useState(true);
-  console.log("user images:", images);
+  // console.log("user images:", images);
   // console.log("user:", user);
 
   const age = dayjs().diff(dayjs(user.attribute.dob), "year");
@@ -179,12 +182,24 @@ export default function ProfileCard({
     user.relationships.images.forEach((image) => {
       const p = image.attributes.path;
       if (typeof p === "string") {
-        console.log("individual image", p);
+        // console.log("individual image", p);
       } else {
-        console.log("individual image nested", p.attributes.path);
+        // console.log("individual image nested", p.attributes.path);
       }
     });
   }, [user]);
+
+  const handleLike = async (userId: number) => {
+    console.log("liking this user", userId);
+
+    const res = await reactToUser(userId, "like");
+    if (res.success) {
+      onLike?.();
+      onNext?.()
+    } else {
+      toast.error(res.message ?? "failed to react");
+    }
+  };
 
   const currentImage =
     images.length > 0
@@ -193,7 +208,7 @@ export default function ProfileCard({
         : images[currentIndex].attributes.path.attributes.path
       : "/default.jpg";
 
-  console.log("current image", currentImage);
+  // console.log("current image", currentImage);
 
   return (
     <div
@@ -263,8 +278,9 @@ export default function ProfileCard({
         <button
           onClick={(e) => {
             e.stopPropagation();
-            onLike?.();
+            handleLike(user.id);
           }}
+          disabled={loading}
           className="rounded-full  p-2  transition-colors duration-200 active:scale-95 transform">
           <Image src={like} alt="like" className="w-10 h-10 cursor-pointer" />
         </button>
