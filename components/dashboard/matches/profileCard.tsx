@@ -11,6 +11,7 @@ import next from "@/public/icons/next.svg";
 import instantMessage from "@/public/icons/instant-message.svg";
 import { useReaction } from "@/hooks/useReaction";
 import toast from "react-hot-toast";
+import MessageDialog from "./messageDialog";
 
 interface ProfileCardProps {
   user: User;
@@ -75,6 +76,7 @@ export default function ProfileCard({
   onPrevious,
 }: ProfileCardProps) {
   const { reactToUser, loading, error } = useReaction();
+  const [showMessageBox, setShowMessageBox] = useState(false);
   const images = user.relationships.images;
   const [currentIndex, setCurrentIndex] = useState(0);
   const touchStartX = useRef<number>(0);
@@ -195,7 +197,7 @@ export default function ProfileCard({
     const res = await reactToUser(userId, "like");
     if (res.success) {
       onLike?.();
-      onNext?.()
+      onNext?.();
     } else {
       toast.error(res.message ?? "failed to react");
     }
@@ -288,6 +290,7 @@ export default function ProfileCard({
           onClick={(e) => {
             e.stopPropagation();
             onMessage?.();
+            setShowMessageBox(true);
           }}
           className="rounded-full p-2 transition-colors duration-200 active:scale-95 transform">
           <Image
@@ -315,6 +318,13 @@ export default function ProfileCard({
           </div>
         </div>
       )}
+
+      {/* Message dialog */}
+      <MessageDialog
+        isOpen={showMessageBox}
+        onClose={() => setShowMessageBox(false)}
+        recipientId={user.id}
+      />
 
       {/* Bottom info */}
       <div className="absolute bottom-4 left-4 right-4 text-white z-20 pointer-events-none">
