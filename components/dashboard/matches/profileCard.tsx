@@ -197,7 +197,7 @@ export default function ProfileCard({
 
   return (
     <div
-      className="relative w-full h-[100%] md:rounded-2xl overflow-hidden shadow-lg cursor-pointer select-none"
+      className="relative w-full h-full md:rounded-2xl overflow-hidden shadow-lg cursor-pointer select-none"
       onClick={handleClick}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}

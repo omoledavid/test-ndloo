@@ -64,9 +64,13 @@ function MatchesPage() {
 
   return (
     <div className=" bg-red-900 h-full ">
-      <MatchesCard 
-      user={normalizedUser} 
-      onNext={nextUser}
+      {/* <MatchesCard user={normalizedUser} onNext={nextUser} /> */}
+
+      <ProfileCard
+        key={selectedUser.id}
+        user={selectedUser}
+        distance={5}
+        onNext={nextUser}
       />
     </div>
   );

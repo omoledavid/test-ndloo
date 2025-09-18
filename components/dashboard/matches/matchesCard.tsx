@@ -5,9 +5,11 @@ interface MatchesCardProps {
 }
 
 export default function MatchesCard({ user, onNext }: MatchesCardProps) {
-  return (
-    <div className="h-full bg-amber-700 w-full ">
-    
-    </div>
-  );
+  console.log("user", user);
+
+  return <div className="h-full bg-amber-700 w-full ">
+    <button className="bg-blue-600 p-6 flex items-center justify-center px-3" onClick={onNext} >
+      next user
+    </button>
+  </div>;
 }
