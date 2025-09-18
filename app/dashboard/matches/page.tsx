@@ -63,7 +63,7 @@ function MatchesPage() {
   console.log("matches", users);
 
   return (
-    <div className=" bg-red-900 h-full ">
+    <div className="h-full flex gap-2 ">
       {/* <MatchesCard user={normalizedUser} onNext={nextUser} /> */}
 
       <ProfileCard
@@ -72,26 +72,27 @@ function MatchesPage() {
         distance={5}
         onNext={nextUser}
       />
+
+      <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
+        <LiveStream />
+        {selectedUser && <MatchProfileDetails user={normalizedUser} />}
+      </div>
     </div>
   );
 }
 
 export default MatchesPage;
 
-//  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mx-auto md:max-w-7xl h-full w-full pt-3">
-//       {/* Left column */}
-//       <div className="flex flex-col h-full">
-//         <ProfileCard
-//           key={selectedUser.id}
-//           user={selectedUser}
-//           distance={5}
-//           onNext={nextUser}
-//         />
-//       </div>
+{/* <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mx-auto md:max-w-7xl h-full w-full pt-3">
 
-//       {/* Right column (desktop only) */}
-//       <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
-//         <LiveStream />
-//         {selectedUser && <MatchProfileDetails user={normalizedUser} />}
-//       </div>
-//     </div>
+  <div className="flex flex-col h-full">
+    <ProfileCard
+      key={selectedUser.id}
+      user={selectedUser}
+      distance={5}
+      onNext={nextUser}
+    />
+  </div>
+
+
+</div>; */}

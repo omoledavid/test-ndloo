@@ -79,7 +79,7 @@ export default function ProfileCard({
   const touchStartTime = useRef<number>(0);
   const isDragging = useRef<boolean>(false);
   const [showHint, setShowHint] = useState(true);
-  // console.log("user images:", images);
+  console.log("user images:", images);
   // console.log("user:", user);
 
   const age = dayjs().diff(dayjs(user.attribute.dob), "year");
@@ -197,7 +197,7 @@ export default function ProfileCard({
 
   return (
     <div
-      className="relative w-full h-full md:rounded-2xl overflow-hidden shadow-lg cursor-pointer select-none"
+      className="relative w-full h-full rounded-xl overflow-hidden  cursor-pointer select-none"
       onClick={handleClick}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
@@ -214,12 +214,14 @@ export default function ProfileCard({
 
       {/* Image indicators */}
       {images.length > 1 && (
-        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 flex space-x-2 z-20">
+        <div className="absolute top-4 left-1/2 w-full bg-white/50 transform -translate-x-1/2 flex items-center justify-center  z-20">
           {images.map((_, index) => (
             <div
               key={index}
-              className={`w-2 h-2 rounded-full transition-colors duration-200 ${
-                index === currentIndex ? "bg-red-700" : "bg-white/50"
+              className={`w-full h-2 rounded-full transition-colors duration-200 ${
+                index === currentIndex
+                  ? "bg-gradient-to-r from-[#FF0000] to-[#FF6600]"
+                  : "bg-white/50"
               }`}
             />
           ))}
