@@ -258,7 +258,7 @@ export default function ProfileCard({
             onGift?.();
           }}
           className="rounded-full   p-2 transition-colors duration-200 active:scale-95 transform">
-          <Image src={gifty} alt="gift" className="w-8 h-8 cursor-pointer" />
+          <Image src={gifty} alt="gift" className="w-10 h-10 cursor-pointer" />
         </button>
         <button
           onClick={(e) => {
@@ -266,7 +266,7 @@ export default function ProfileCard({
             onLike?.();
           }}
           className="rounded-full  p-2  transition-colors duration-200 active:scale-95 transform">
-          <Image src={like} alt="like" className="w-8 h-8 cursor-pointer" />
+          <Image src={like} alt="like" className="w-10 h-10 cursor-pointer" />
         </button>
         <button
           onClick={(e) => {
@@ -277,7 +277,7 @@ export default function ProfileCard({
           <Image
             src={instantMessage}
             alt="message"
-            className="w-8 h-8 cursor-pointer"
+            className="w-10 h-10 cursor-pointer"
           />
         </button>
         <button
@@ -286,7 +286,7 @@ export default function ProfileCard({
             onNext?.();
           }}
           className="rounded-full p-2  transition-colors duration-200 active:scale-95 transform">
-          <Image src={next} alt="next" className="w-8 h-8 cursor-pointer" />
+          <Image src={next} alt="next" className="w-10 h-10 cursor-pointer" />
         </button>
       </div>
 
@@ -322,7 +322,7 @@ export default function ProfileCard({
           {interests?.map((interest, index) => (
             <span
               key={`${interest}-${index}`}
-              className="px-3 py-2 border border-white rounded-lg text-xs">
+              className="px-2 py-1 border border-white rounded-lg text-xs">
               {interest.trim()}
             </span>
           ))}
