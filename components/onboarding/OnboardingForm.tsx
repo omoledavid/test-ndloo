@@ -8,7 +8,7 @@ import OnboardingProgress from "./OnboardingProgress";
 import DateOfBirthForm from "./DateOfBirthForm";
 import AddImageForm from "./AddImageForm";
 import Congratulations from "./Congratulations";
-import axios from "axios";
+// import axios from "axios";
 
 interface OnboardingData {
   intentions?: string;
@@ -40,24 +40,24 @@ export default function OnboardingForm() {
     localStorage.setItem("onboarding", JSON.stringify(onboarding));
   }, [onboarding]);
 
-  const handleSubmit = async () => {
-    try {
-      const formData = new FormData();
-      formData.append("intentions", onboarding.intentions || "");
-      formData.append("dateOfBirth", onboarding.dateOfBirth || "");
-      if (onboarding.image) {
-        formData.append("image", onboarding.image);
-      }
+  // const handleSubmit = async () => {
+  //   try {
+  //     const formData = new FormData();
+  //     formData.append("intentions", onboarding.intentions || "");
+  //     formData.append("dateOfBirth", onboarding.dateOfBirth || "");
+  //     if (onboarding.image) {
+  //       formData.append("image", onboarding.image);
+  //     }
 
-      await axios.post("/api/onboarding", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+  //     await axios.post("/api/onboarding", formData, {
+  //       headers: { "Content-Type": "multipart/form-data" },
+  //     });
 
-      console.log(" Onboarding data submitted:", onboarding);
-    } catch (error) {
-      console.error(" Error submitting onboarding data", error);
-    }
-  };
+  //     console.log(" Onboarding data submitted:", onboarding);
+  //   } catch (error) {
+  //     console.error(" Error submitting onboarding data", error);
+  //   }
+  // };
 
   return (
     <div className="w-full py-8 lg:px-9 px-6">

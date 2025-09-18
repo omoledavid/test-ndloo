@@ -219,7 +219,7 @@ export default function ProfileCard({
             <div
               key={index}
               className={`w-2 h-2 rounded-full transition-colors duration-200 ${
-                index === currentIndex ? "bg-white" : "bg-white/50"
+                index === currentIndex ? "bg-red-700" : "bg-white/50"
               }`}
             />
           ))}
