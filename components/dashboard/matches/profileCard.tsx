@@ -12,7 +12,7 @@ import instantMessage from "@/public/icons/instant-message.svg";
 import { useReaction } from "@/hooks/useReaction";
 import toast from "react-hot-toast";
 import MessageDialog from "./messageDialog";
-
+import GiftModal from "./giftModal";
 interface ProfileCardProps {
   user: User;
   distance?: number; // kilometers
@@ -77,6 +77,7 @@ export default function ProfileCard({
 }: ProfileCardProps) {
   const { reactToUser, loading, error } = useReaction();
   const [showMessageBox, setShowMessageBox] = useState(false);
+  const [showGiftModal, setShowGiftModal] = useState(false);
   const images = user.relationships.images;
   const [currentIndex, setCurrentIndex] = useState(0);
   const touchStartX = useRef<number>(0);
@@ -273,6 +274,7 @@ export default function ProfileCard({
           onClick={(e) => {
             e.stopPropagation();
             onGift?.();
+            setShowGiftModal(true);
           }}
           className="rounded-full   p-2 transition-colors duration-200 active:scale-95 transform">
           <Image src={gifty} alt="gift" className="w-10 h-10 cursor-pointer" />
@@ -315,6 +317,28 @@ export default function ProfileCard({
           <div className="bg-black/50 backdrop-blur-sm rounded-lg px-4 py-2">
             <p>Tap to change photo</p>
             <p className="text-xs mt-1">Swipe left/right for next match</p>
+          </div>
+        </div>
+      )}
+
+      {/* Gift modal */}
+      {showGiftModal && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          onClick={() => setShowGiftModal(false)}>
+          <div
+            className="bg-white rounded-xl max-w-md w-full p-4"
+            onClick={(e) => e.stopPropagation()} // prevent close on inside click
+          >
+            <GiftModal
+              onClose={() => setShowGiftModal(false)}
+              otherUserId={user.id}
+            />
+            <button
+              onClick={() => setShowGiftModal(false)}
+              className="mt-4 w-full bg-gray-200 py-2 rounded-lg">
+              Close
+            </button>
           </div>
         </div>
       )}
