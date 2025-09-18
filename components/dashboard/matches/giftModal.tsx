@@ -35,7 +35,7 @@ export default function GiftModal({
   return (
     <div className="flex flex-col space-y-4 p-4">
       <div className="grid grid-cols-2 gap-4">
-        {gifts.slice(0, 8).map((gift) => (
+        {gifts.slice(0, 4).map((gift) => (
           <div
             key={gift.id}
             onClick={() => selectGift(gift.id)}
@@ -43,7 +43,7 @@ export default function GiftModal({
               selectedGiftId === gift.id ? "border-red-500" : "border-gray-300"
             }`}>
             <Image
-              src={gift.attribute.image_url}
+              src={gift.attribute.image_url.replace(/([^:]\/)\/+/g, "$1")}
               width={100}
               height={100}
               alt={gift.attribute.name}
