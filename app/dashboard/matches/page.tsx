@@ -7,9 +7,7 @@ import { useMatchesStore } from "@/store/useMatchesStore";
 import { matchToUser } from "@/components/dashboard/matches/matchToUser";
 import MatchProfileDetails from "@/components/dashboard/matches/details";
 import LiveStream from "@/components/dashboard/matches/live";
-import ImageSlides from "@/components/onboarding/ImageSlides";
 import { UserDetails } from "@/components/dashboard/matches/details";
-import MatchesCard from "@/components/dashboard/matches/matchesCard";
 
 function MatchesPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -85,19 +83,3 @@ function MatchesPage() {
 }
 
 export default MatchesPage;
-
-{
-  /* <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mx-auto md:max-w-7xl h-full w-full pt-3">
-
-  <div className="flex flex-col h-full">
-    <ProfileCard
-      key={selectedUser.id}
-      user={selectedUser}
-      distance={5}
-      onNext={nextUser}
-    />
-  </div>
-
-
-</div>; */
-}
