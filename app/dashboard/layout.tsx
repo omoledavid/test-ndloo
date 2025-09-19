@@ -10,14 +10,14 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-black h-[100dvh] flex overflow-hidden">
+    <div className="bg-white h-[100dvh] flex overflow-hidden">
       {/* Sidebar (desktop only) */}
       <Aside />
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col md:ml-[18%] relative">
         {/* Header (fixed at top) */}
-        <div className="absolute top-0 z-20 bg-black w-full">
+        <div className="absolute top-0 z-20 bg-white w-full">
           <Header />
         </div>
 

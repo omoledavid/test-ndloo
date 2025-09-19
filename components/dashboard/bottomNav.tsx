@@ -73,11 +73,11 @@ export function MobileBottomNav() {
                 className="relative flex-1 flex justify-center">
                 <button
                   onClick={() => setShowAside(true)}
-                  className="relative flex flex-col items-center justify-center text-xs py-2 px-3 rounded-2xl">
+                  className="relative flex flex-col items-center justify-center text-xs py-1 px-3 rounded-2xl">
                   <Image
                     src={isActive ? item.activeIcon : item.icon}
                     alt={item.label}
-                    className={`transition-all w-10 h-auto duration-200 ${
+                    className={`transition-all w-8 h-auto duration-200 ${
                       isActive
                         ? "opacity-100 filter brightness-110"
                         : "opacity-60"
@@ -85,7 +85,9 @@ export function MobileBottomNav() {
                   />
                   <span
                     className={`mt-1 ${
-                      isActive ? "text-white font-semibold" : "text-gray-400"
+                      isActive
+                        ? "text-red-500 font-semibold"
+                        : "text-[#737373]"
                     }`}>
                     {item.label}
                   </span>
@@ -107,7 +109,7 @@ export function MobileBottomNav() {
                 <Image
                   src={isActive ? item.activeIcon : item.icon}
                   alt={item.label}
-                  className={`transition-all w-10 h-auto duration-200 ${
+                  className={`transition-all w-8 h-auto duration-200 ${
                     isActive
                       ? "opacity-100 filter brightness-110"
                       : "opacity-60"
@@ -117,7 +119,7 @@ export function MobileBottomNav() {
                   className={`mt-1 max-w-[4rem] truncate text-center leading-tight ${
                     isActive
                       ? "text-transparent bg-gradient-to-r from-[#FF6600] to-[#FF0000] bg-clip-text font-semibold"
-                      : "text-[#B2B2B2]"
+                      : "text-[#737373]"
                   }`}>
                   {item.label}
                 </span>
