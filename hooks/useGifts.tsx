@@ -44,7 +44,6 @@ export function useGifts() {
   const [gifts, setGifts] = useState<Gift[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedGiftId, setSelectedGiftId] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
 
   const fetchGifts = async () => {
@@ -61,7 +60,6 @@ export function useGifts() {
         }
       );
       console.log("gifts collection", res.data);
-      
       setGifts(res.data.data.gifts);
     } catch (err) {
       const axiosErr = err as AxiosError<{ message?: string }>;
@@ -75,13 +73,15 @@ export function useGifts() {
     }
   };
 
-  const sendGift = async (recipientId: number): Promise<boolean> => {
-    if (!selectedGiftId) {
+  // ✅ Now accepts giftId directly
+  const sendGift = async (
+    recipientId: number,
+    giftId: number
+  ): Promise<boolean> => {
+    if (!giftId) {
       setError("No gift selected");
       return false;
     }
-
-    console.log("recipient id", recipientId);
 
     setSending(true);
     setError(null);
@@ -89,7 +89,7 @@ export function useGifts() {
     try {
       const formData = new FormData();
       formData.append("recipient_id", recipientId.toString());
-      formData.append("gift_id", selectedGiftId.toString());
+      formData.append("gift_id", giftId.toString());
 
       const res = await axios.post<GiftSendResponse>(
         "https://dev-api.ndloo.com/api/v1/user/messages/gift",
@@ -127,8 +127,6 @@ export function useGifts() {
     gifts,
     loading,
     error,
-    selectedGiftId,
-    selectGift: (id: number) => setSelectedGiftId(id),
     refetch: fetchGifts,
     sendGift,
     sending,

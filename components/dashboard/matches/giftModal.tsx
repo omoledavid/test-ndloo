@@ -12,21 +12,13 @@ export default function GiftModal({
   otherUserId: number;
   onClose: () => void;
 }) {
-  const {
-    gifts,
-    loading,
-    error,
-    selectedGiftId,
-    selectGift,
-    sendGift,
-    sending,
-  } = useGifts();
+  const { gifts, loading, error, sendGift, sending } = useGifts();
 
-  if (loading) return <p>Loading gifts...</p>;
+  if (loading) return <p className="text-yellow-600">Loading gifts...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
 
-  const handleSend = async () => {
-    const success = await sendGift(otherUserId);
+  const handleSend = async (giftId: number) => {
+    const success = await sendGift(otherUserId, giftId);
     if (success) {
       toast.success("Gift sent successfully");
       onClose();
@@ -61,14 +53,17 @@ export default function GiftModal({
           {gifts.map((gift) => (
             <div
               key={gift.id}
-              onClick={() => selectGift(gift.id)}
+              onClick={() => handleSend(gift.id)} // ✅ send immediately when clicked
               className={`flex flex-col items-center justify-center p-2 rounded-lg cursor-pointer transition ${
-                selectedGiftId === gift.id
-                  ? "bg-gradient-to-br from-pink-500/40 to-orange-500/40 border border-pink-500"
-                  : "bg-black/40 border border-transparent hover:border-gray-600"
-              }`}>
+                sending
+                  ? "opacity-50 pointer-events-none"
+                  : "hover:border-gray-600"
+              } bg-black/40 border border-transparent`}>
               <Image
-                src={gift.attribute.image_url.replace(/([^:]\/)\/+/g, "$1") ||iceCream }
+                src={
+                  gift.attribute.image_url?.replace(/([^:]\/)\/+/g, "$1") ||
+                  iceCream
+                }
                 alt={gift.attribute.name}
                 width={48}
                 height={48}
@@ -84,14 +79,6 @@ export default function GiftModal({
             </div>
           ))}
         </div>
-
-        {/* Action button */}
-        <button
-          onClick={handleSend}
-          disabled={!selectedGiftId || sending}
-          className="mt-4 bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 rounded-lg font-semibold disabled:opacity-50">
-          {sending ? "Sending..." : "Send Gift"}
-        </button>
       </div>
     </div>
   );
