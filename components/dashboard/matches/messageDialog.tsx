@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Smile, Send } from "lucide-react";
+import { Smile } from "lucide-react";
 import { useInstantMessage } from "@/hooks/useInstantMessage";
 import Image from "next/image";
 import sendIcon from "@/public/icons/send.svg";
@@ -17,6 +17,7 @@ export default function MessageDialog({
 }: MessageDialogProps) {
   const [content, setContent] = useState("");
   const { sendInstantMessage, loading } = useInstantMessage();
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   if (!isOpen) return null;
 
@@ -28,6 +29,13 @@ export default function MessageDialog({
       onClose();
     }
   };
+
+  const handleEmojiClick = (emoji: string) => {
+    setContent((prev) => prev + emoji);
+    setShowEmojiPicker(false);
+  };
+
+  const emojis: string[] = ["😀", "😂", "😍", "😎", "🥰", "🔥", "👍", "🎉"];
 
   return (
     <div
@@ -65,7 +73,10 @@ export default function MessageDialog({
         {/* Input + Send */}
         <div className="flex items-center space-x-2">
           <div className="flex items-center bg-black rounded-full px-4 py-3 flex-1 text-gray-400 text-sm">
-            <Smile className="w-5 h-5 mr-2" />
+            <Smile
+              className="w-5 h-5 mr-2"
+              onClick={() => setShowEmojiPicker((prev) => !prev)}
+            />
             <input
               type="text"
               value={content}
@@ -87,6 +98,20 @@ export default function MessageDialog({
               height={30}
             />
           </button>
+
+          {/* Emoji Picker */}
+          {showEmojiPicker && (
+            <div className="absolute bottom-14 left-0 bg-gray-800 p-2 rounded-lg shadow-lg flex flex-wrap gap-2 w-48">
+              {emojis.map((emoji) => (
+                <button
+                  key={emoji}
+                  className="text-lg"
+                  onClick={() => handleEmojiClick(emoji)}>
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
