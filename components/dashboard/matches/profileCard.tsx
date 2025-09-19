@@ -269,7 +269,7 @@ export default function ProfileCard({
       </div>
 
       {/* Action buttons (right side) */}
-      <div className="action-buttons absolute right-3 top-[60%] md:3/5 flex flex-col space-y-4 z-30">
+      <div className="action-buttons absolute right-3 top-3/5 md:3/5 flex flex-col space-y-4 z-30">
         <button
           onClick={(e) => {
             e.stopPropagation();
