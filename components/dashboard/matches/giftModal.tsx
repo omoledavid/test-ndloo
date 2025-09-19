@@ -16,8 +16,7 @@ export default function GiftModal({
   const { gifts, loading, error, sendGift, sending } = useGifts();
   const { walletBalance, refetch: refetchUser } = useUserProfile();
 
-  if (loading)
-    return <p className="text-red-600 text-center">Loading gifts...</p>;
+  if (loading) return <p className="text-red-600 text-center"></p>;
   if (error) return <p className="text-red-500">{error}</p>;
 
   const handleSend = async (giftId: number) => {
