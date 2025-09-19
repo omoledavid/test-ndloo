@@ -17,7 +17,10 @@ export default function GiftModal({
     selectGift,
     sendGift,
     sending,
+     // make sure your hook exposes this
   } = useGifts();
+
+ 
 
   if (loading) return <p>Loading gifts...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
@@ -26,43 +29,61 @@ export default function GiftModal({
     const success = await sendGift(otherUserId);
     if (success) {
       toast.success("Gift sent successfully");
-      onClose(); // ✅ close modal
+      onClose();
     } else {
       toast.error("Failed to send gift");
     }
   };
 
   return (
-    <div className="flex flex-col space-y-4 p-4">
-      <div className="grid grid-cols-2 gap-4">
-        {gifts.slice(0, 4).map((gift) => (
-          <div
-            key={gift.id}
-            onClick={() => selectGift(gift.id)}
-            className={`cursor-pointer border rounded-lg p-2 ${
-              selectedGiftId === gift.id ? "border-red-500" : "border-gray-300"
-            }`}>
-            <Image
-              src={gift.attribute.image_url.replace(/([^:]\/)\/+/g, "$1")}
-              width={100}
-              height={100}
-              alt={gift.attribute.name}
-              className="w-full h-24 object-contain"
-            />
-            <p className="text-sm font-medium">{gift.attribute.name}</p>
-            <p className="text-xs text-gray-500">
-              {gift.attribute.formatted_price}
-            </p>
-          </div>
-        ))}
-      </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
+      <div className="w-full max-w-md bg-black/70 backdrop-blur-md rounded-2xl p-4 flex flex-col max-h-[90vh]">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-white font-semibold text-lg">Gifts</h2>
+          <span className="text-gray-200 text-sm">
+            Wallet balance:{" "}
+            <span className="text-white font-bold">${10}</span>
+          </span>
+        </div>
 
-      <button
-        onClick={handleSend}
-        disabled={!selectedGiftId || sending}
-        className="bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 px-4 rounded-lg disabled:opacity-50">
-        {sending ? "Sending..." : "Send Gift"}
-      </button>
+        {/* Gift grid */}
+        <div className="grid grid-cols-4 gap-4 overflow-y-auto scrollbar-hide flex-1">
+          {gifts.map((gift) => (
+            <div
+              key={gift.id}
+              onClick={() => selectGift(gift.id)}
+              className={`flex flex-col items-center justify-center p-2 rounded-lg cursor-pointer transition ${
+                selectedGiftId === gift.id
+                  ? "bg-gradient-to-br from-pink-500/40 to-orange-500/40 border border-pink-500"
+                  : "bg-black/40 border border-transparent hover:border-gray-600"
+              }`}>
+              <Image
+                src={gift.attribute.image_url.replace(/([^:]\/)\/+/g, "$1")}
+                alt={gift.attribute.name}
+                width={48}
+                height={48}
+                className="object-contain"
+              />
+              <p className="mt-1 text-xs text-gray-200">
+                {gift.attribute.name}
+              </p>
+              <div className="flex items-center space-x-1 text-yellow-400 text-xs font-medium">
+                <span>●</span>
+                <span>${gift.attribute.price}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Action button */}
+        <button
+          onClick={handleSend}
+          disabled={!selectedGiftId || sending}
+          className="mt-4 bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 rounded-lg font-semibold disabled:opacity-50">
+          {sending ? "Sending..." : "Send Gift"}
+        </button>
+      </div>
     </div>
   );
 }

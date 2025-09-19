@@ -62,7 +62,7 @@ export function MobileBottomNav() {
       </div>
 
       {/* Navigation items */}
-      <div className="relative flex justify-around items-center px-3 py-2">
+      <div className="relative flex justify-around items-center px-3 py-1">
         {mobileNavItems.map((item) => {
           const isActive = pathname === item.href;
 
@@ -117,7 +117,7 @@ export function MobileBottomNav() {
                   className={`mt-1 max-w-[4rem] truncate text-center leading-tight ${
                     isActive
                       ? "text-transparent bg-gradient-to-r from-[#FF6600] to-[#FF0000] bg-clip-text font-semibold"
-                      : "text-gray-400"
+                      : "text-[#B2B2B2]"
                   }`}>
                   {item.label}
                 </span>

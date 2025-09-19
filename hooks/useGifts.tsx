@@ -60,6 +60,8 @@ export function useGifts() {
           },
         }
       );
+      console.log("gifts collection", res.data);
+      
       setGifts(res.data.data.gifts);
     } catch (err) {
       const axiosErr = err as AxiosError<{ message?: string }>;
