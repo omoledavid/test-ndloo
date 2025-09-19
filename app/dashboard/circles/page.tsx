@@ -65,28 +65,26 @@ function CirclesPage() {
   };
 
   return (
-    <div className="md:px-4 bg-white h-full w-full">
+    <div className="md:px-4 h-full w-full">
       {/* Tabs */}
-      <div className="w-full mb-6">
-        <div className="flex gap-3 px-2 py-2 overflow-x-auto md:overflow-x-visible no-scrollbar">
-          {[
-            { key: "matches", label: "Matches " },
-            { key: "whoLikesMe", label: "Who likes me" },
-            { key: "myLikes", label: "My likes" },
-            { key: "blockedUsers", label: "Blocked users" },
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`flex-shrink-0 px-4 py-2 rounded-md cursor-pointer text-sm font-medium whitespace-nowrap ${
-                activeTab === tab.key
-                  ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-                  : "bg-gray-200 text-gray-700"
-              }`}>
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      <div className="w-full flex justify-center gap-1 my-4  h-10 ">
+        {[
+          { key: "matches", label: "Matches " },
+          { key: "whoLikesMe", label: "Who likes me" },
+          { key: "myLikes", label: "My likes" },
+          { key: "blockedUsers", label: "Blocked users" },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`flex-shrink-0 px-2 py-1 rounded-md mt-2 cursor-pointer text-sm font-medium whitespace-nowrap ${
+              activeTab === tab.key
+                ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
+                : "bg-gray-200 text-gray-700"
+            }`}>
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* User grid */}
