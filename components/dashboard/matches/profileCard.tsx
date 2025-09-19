@@ -327,18 +327,18 @@ export default function ProfileCard({
           className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
           onClick={() => setShowGiftModal(false)}>
           <div
-            className="bg-white rounded-xl max-w-md w-full p-4"
+            className="bg-transparent rounded-xl max-w-md w-full p-4"
             onClick={(e) => e.stopPropagation()} // prevent close on inside click
           >
             <GiftModal
               onClose={() => setShowGiftModal(false)}
               otherUserId={user.id}
             />
-            <button
+            {/* <button
               onClick={() => setShowGiftModal(false)}
               className="mt-4 w-full bg-gray-200 py-2 rounded-lg">
               Close
-            </button>
+            </button> */}
           </div>
         </div>
       )}
