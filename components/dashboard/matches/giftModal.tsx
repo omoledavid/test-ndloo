@@ -1,6 +1,9 @@
+"use client";
+
 import { useGifts } from "@/hooks/useGifts";
 import Image from "next/image";
 import toast from "react-hot-toast";
+import iceCream from "@/public/icons/ice_cream.svg";
 
 export default function GiftModal({
   otherUserId,
@@ -17,10 +20,7 @@ export default function GiftModal({
     selectGift,
     sendGift,
     sending,
-     // make sure your hook exposes this
   } = useGifts();
-
- 
 
   if (loading) return <p>Loading gifts...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
@@ -36,14 +36,23 @@ export default function GiftModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
-      <div className="w-full max-w-md bg-black/70 backdrop-blur-md rounded-2xl p-4 flex flex-col max-h-[90vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm"
+      onClick={onClose}>
+      <div
+        className="
+          w-full max-w-md bg-[#1E1E1E] rounded-t-2xl p-4 flex flex-col max-h-[90vh]
+          mb-[5rem]              /* ✅ push above MobileBottomNav */
+          md:mb-0                /* ✅ no offset on desktop */
+          safe-area-inset-bottom  /* ✅ extra for iOS/Android */
+        "
+        onClick={(e) => e.stopPropagation()} // ✅ prevent overlay close when clicking inside
+      >
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-white font-semibold text-lg">Gifts</h2>
           <span className="text-gray-200 text-sm">
-            Wallet balance:{" "}
-            <span className="text-white font-bold">${10}</span>
+            Wallet balance: <span className="text-white font-bold">${10}</span>
           </span>
         </div>
 
@@ -59,7 +68,7 @@ export default function GiftModal({
                   : "bg-black/40 border border-transparent hover:border-gray-600"
               }`}>
               <Image
-                src={gift.attribute.image_url.replace(/([^:]\/)\/+/g, "$1")}
+                src={gift.attribute.image_url.replace(/([^:]\/)\/+/g, "$1") ||iceCream }
                 alt={gift.attribute.name}
                 width={48}
                 height={48}

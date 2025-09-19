@@ -39,7 +39,7 @@ export default function MessageDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm  "
       onClick={onClose}>
       <div
         className="
@@ -53,7 +53,7 @@ export default function MessageDialog({
         }}>
         {/* Header */}
         <p className="text-white text-sm font-medium leading-snug">
-          Send an instant message to get Virtue <br /> Attention more
+          Send an instant message
         </p>
 
         {/* Quick replies */}
