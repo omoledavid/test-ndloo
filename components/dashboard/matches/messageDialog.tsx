@@ -30,14 +30,19 @@ export default function MessageDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm"
+      onClick={onClose}>
       <div
         className="
           w-full bg-[#1E1E1E] rounded-t-2xl p-4 space-y-4
           mb-[5rem]              /* ✅ push above MobileBottomNav */
           md:mb-0                /* ✅ no offset on desktop */
           safe-area-inset-bottom  /* ✅ extra for iOS/Android */
-        ">
+        "
+        onClick={(e) => {
+          e.stopPropagation();
+        }}>
         {/* Header */}
         <p className="text-white text-sm font-medium leading-snug">
           Send an instant message to get Virtue <br /> Attention more
