@@ -5,6 +5,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import MyCircleCard from "@/components/dashboard/circles/profileCard";
 import { User } from "@/types/Matches";
 import EmptyState from "@/components/common/emptyState";
+import Link from "next/link";
 
 function CirclesPage() {
   const [activeTab, setActiveTab] = useState("matches");
@@ -92,30 +93,32 @@ function CirclesPage() {
       {loading ? (
         <p className="text-center text-gray-500">Loading...</p>
       ) : users.length === 0 ? (
-        <EmptyState/>
+        <EmptyState />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {users.map((user: User) => (
-            <MyCircleCard
-              key={user.id}
-              image={
-                user.attribute.profile_image || "/images/default-avatar.jpg"
-              }
-              name={`${user.attribute.firstname} ${user.attribute.lastname}`}
-              age={calculateAge(user.attribute.dob, user.attribute?.age)}
-              timeAgo={formatTimeAgo(user.attribute.last_seen)}
-              distance="51 kilometers away" // replace with actual if API provides
-              isOnline={user.attribute.is_online}
-              tags={
-                user.attribute.interests
-                  ? user.attribute.interests.split(",")
-                  : ["No interests"]
-              }
-              description={`Interests: ${
-                user.attribute.interests || "No interests shared"
-              }`}
-              className=""
-            />
+            <Link key={user.id} href={`/profile/${user.id}`}>
+              <MyCircleCard
+                key={user.id}
+                image={
+                  user.attribute.profile_image || "/images/default-avatar.jpg"
+                }
+                name={`${user.attribute.firstname} ${user.attribute.lastname}`}
+                age={calculateAge(user.attribute.dob, user.attribute?.age)}
+                timeAgo={formatTimeAgo(user.attribute.last_seen)}
+                distance="51 kilometers away" // replace with actual if API provides
+                isOnline={user.attribute.is_online}
+                tags={
+                  user.attribute.interests
+                    ? user.attribute.interests.split(",")
+                    : ["No interests"]
+                }
+                description={`Interests: ${
+                  user.attribute.interests || "No interests shared"
+                }`}
+                className=""
+              />
+            </Link>
           ))}
         </div>
       )}

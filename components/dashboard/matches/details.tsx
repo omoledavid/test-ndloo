@@ -3,8 +3,10 @@ import { useState } from "react";
 import Image from "next/image";
 import { ImageAttributes } from "@/types/Matches";
 import { getImagePath } from "@/utils/image";
+import GiftModal from "./giftModal";
 
 export interface UserDetails {
+  id?:number;
   age?: number;
   dob?: string; // ISO date string e.g. "1997-08-27T00:00:00.000000Z"
   firstname?: string;
@@ -38,16 +40,19 @@ export interface UserDetails {
 
 interface MatchProfileDetailsProps {
   user: UserDetails | null; // allow null if sometimes missing
+  userid?:number;
 }
 
-function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
+function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
   const [activeTab, setActiveTab] = useState("General");
+  const [showGiftModal, setShowGiftModal] = useState(false);
 
-  // console.log("passed user to details", user);
+  console.log("passed user to details", user);
 
   // Use the passed user prop or fallback to default structure
   const userData: UserDetails = user || {
-    age: 0,
+    id:userid || 1,
+    age: 27,
     dob: "",
     firstname: "Unknown",
     lastname: "User",
@@ -64,13 +69,7 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
     relationships: { images: [] },
   };
 
-  const tabs = [
-    "Appearance",
-    "General",
-    "Personality",
-    "Life style",
-    " Favorites",
-  ];
+  const tabs = ["General", "Personality", "Life style"];
 
   // Function to render content based on active tab
   const renderTabContent = () => {
@@ -201,23 +200,17 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
         <div className="absolute bottom-3 left-[30%] flex gap-2">
           {(user?.relationships?.images || [])
             .slice(0, 3)
-            .map(
-              (imageSrc, idx) => (
-                // console.log("image src", imageSrc),
-                (
-                  <Image
-                    width={40}
-                    height={40}
-                    key={idx}
-                    src={
-                      getImagePath(imageSrc.path) || "/images/profileDetail.svg"
-                    }
-                    alt={`thumbnail ${idx + 1}`}
-                    className="w-10 h-10 object-cover cursor-pointer rounded-md border-2 border-white"
-                  />
-                )
-              )
-            )}
+            .map((imageSrc, idx) => (
+              // console.log("image src", imageSrc),
+              <Image
+                width={40}
+                height={40}
+                key={idx}
+                src={getImagePath(imageSrc.path) || "/images/profileDetail.svg"}
+                alt={`thumbnail ${idx + 1}`}
+                className="w-10 h-10 object-cover cursor-pointer rounded-md border-2 border-white"
+              />
+            ))}
           {(user?.relationships?.images?.length || 0) > 3 && (
             <div className="flex items-center bg-white relative px-10 justify-center text-black cursor-pointer bg-[url('/images/profileDetail.svg')] bg-cover bg-no-repeat rounded-md shadow text-xs font-medium">
               <button className="text-[#520618] absolute bg-white px-2 py-2 rounded-md cursor-pointer">
@@ -231,7 +224,7 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
       {/* Details Section */}
       <div className="p-4">
         {/* Tabs */}
-        <div className="flex gap-3 pb-2 border-b">
+        <div className="flex justify-center items-center gap-3 pb-2 border-b">
           {tabs.map((tab) => (
             <button
               key={tab}
@@ -250,9 +243,30 @@ function MatchProfileDetails({ user }: MatchProfileDetailsProps) {
         <div className="mt-4">{renderTabContent()}</div>
       </div>
 
+      {showGiftModal && userid !== undefined && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+          onClick={() => setShowGiftModal(false)}>
+          <div
+            className="bg-transparent rounded-xl max-w-md w-full p-4"
+            onClick={(e) => e.stopPropagation()} // prevent close on inside click
+          >
+            <GiftModal
+              onClose={() => setShowGiftModal(false)}
+              otherUserId={userid} // ✅ now always number
+            />
+          </div>
+        </div>
+      )}
+
       {/* Gift Button */}
       <div className="p-4">
-        <button className="w-full py-3 cursor-pointer bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white font-medium rounded-xl flex items-center justify-center gap-2 shadow hover:shadow-lg transition-shadow">
+        <button
+          className="w-full py-3 cursor-pointer bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white font-medium rounded-xl flex items-center justify-center gap-2 shadow hover:shadow-lg transition-shadow"
+          onClick={() => {
+            setShowGiftModal(true);
+
+          }}>
           Send me a gift
           <Image src="/icons/gift.svg" alt="gift" width={20} height={20} />
         </button>
