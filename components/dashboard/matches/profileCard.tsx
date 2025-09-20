@@ -84,29 +84,19 @@ export default function ProfileCard({
   const touchStartY = useRef<number>(0);
   const touchStartTime = useRef<number>(0);
   const isDragging = useRef<boolean>(false);
-  const [showHint, setShowHint] = useState(true);
+  const [showHint, setShowHint] = useState<boolean>(() => {
+    // Check localStorage on init
+    return !localStorage.getItem("seenSwipeHint");
+  });
   // console.log("user images:", images);
   // console.log("user:", user);
 
   const age = dayjs().diff(dayjs(user.attribute.dob), "year");
   const interests = user?.attribute.interests?.split(",");
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowHint(false);
-    }, 3000); // show for 3s
-    return () => clearTimeout(timer);
-  }, []);
-
   const handleNextImage = useCallback(() => {
     if (images.length > 0) {
       setCurrentIndex((prev) => (prev + 1) % images.length);
-    }
-  }, [images.length]);
-
-  const handlePreviousImage = useCallback(() => {
-    if (images.length > 0) {
-      setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
     }
   }, [images.length]);
 
@@ -176,11 +166,17 @@ export default function ProfileCard({
   );
 
   useEffect(() => {
-    const hasSeenHint = localStorage.getItem("seenSwipeHint");
-    if (!hasSeenHint) {
-      setShowHint(true);
-      localStorage.setItem("seenSwipeHint", "true");
+    if (showHint) {
+      const timer = setTimeout(() => {
+        setShowHint(false);
+        localStorage.setItem("seenSwipeHint", "true");
+      }, 3000);
+
+      return () => clearTimeout(timer);
     }
+  }, [showHint]);
+
+  useEffect(() => {
     // console.log("user", user);
     user.relationships.images.forEach((image) => {
       const p = image.attributes.path;
@@ -216,7 +212,6 @@ export default function ProfileCard({
   return (
     <div
       className="relative w-full h-full rounded-xl overflow-hidden  cursor-pointer select-none"
-      onClick={handleClick}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}>
@@ -250,23 +245,12 @@ export default function ProfileCard({
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
 
       {/* Touch areas for image navigation (invisible) */}
-      <div className="absolute inset-0 flex">
-        <div
-          className="w-1/3 h-full "
-          onClick={(e) => {
-            e.stopPropagation();
-            handlePreviousImage();
-          }}
-        />
-        <div className="w-1/3 h-full" />
-        <div
-          className="w-1/3 h-full "
-          onClick={(e) => {
-            e.stopPropagation();
-            handleNextImage();
-          }}
-        />
-      </div>
+      <div
+        className="absolute inset-0 flex"
+        onClick={handleNextImage}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}></div>
 
       {/* Action buttons (right side) */}
       <div className="action-buttons absolute right-3 top-2/4 md:3/5 flex flex-col space-y-4 z-30">
@@ -334,11 +318,6 @@ export default function ProfileCard({
               onClose={() => setShowGiftModal(false)}
               otherUserId={user.id}
             />
-            {/* <button
-              onClick={() => setShowGiftModal(false)}
-              className="mt-4 w-full bg-gray-200 py-2 rounded-lg">
-              Close
-            </button> */}
           </div>
         </div>
       )}
