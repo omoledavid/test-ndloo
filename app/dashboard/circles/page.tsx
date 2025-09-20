@@ -4,6 +4,7 @@ import { useCircleStore } from "@/store/useCircleStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import MyCircleCard from "@/components/dashboard/circles/profileCard";
 import { User } from "@/types/Matches";
+import EmptyState from "@/components/common/emptyState";
 
 function CirclesPage() {
   const [activeTab, setActiveTab] = useState("matches");
@@ -91,7 +92,7 @@ function CirclesPage() {
       {loading ? (
         <p className="text-center text-gray-500">Loading...</p>
       ) : users.length === 0 ? (
-        <p className="text-center text-gray-500">No users found</p>
+        <EmptyState/>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {users.map((user: User) => (
