@@ -36,8 +36,6 @@ export interface UserAttributes {
   last_seen: string;
   age: number;
   profile_image: string;
-
-  // comma-separate
 }
 
 export interface UserRelationships {

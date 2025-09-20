@@ -1,18 +1,14 @@
 "use client";
 import Image from "next/image";
-import { useGiftsStore } from "@/store/useGiftsStore";
-import { useEffect } from "react";
 import gown from "@/public/images/gownGift.svg";
+import { useTransactions } from "@/hooks/useTransaction";
 
 function GiftsList() {
-  const { gifts, fetchGifts, loading, error } = useGiftsStore();
-
-  useEffect(() => {
-    fetchGifts();
-  }, [fetchGifts]);
+  const { data, loading, error } = useTransactions();
 
   if (loading) return <p>Loading Gifts...</p>;
   if (error) return <p className="text-red-600">{error}</p>;
+  if (!data?.recent_gifts.length) return <p>No gifts received yet.</p>;
 
   return (
     <div className="w-full max-w-[95%] my-6 mx-auto">
@@ -20,41 +16,39 @@ function GiftsList() {
 
       {/* --- Mobile: only first 4 gifts --- */}
       <div className="grid grid-cols-4 gap-4 sm:hidden">
-        {gifts.slice(0, 4).map((gift) => (
+        {data.recent_gifts.slice(0, 4).map((gift) => (
           <div key={gift.id} className="flex flex-col items-center text-center">
             <div className="bg-[#FFCCCC] flex items-center justify-center h-16 w-16 rounded-full">
               <Image
-                // src={gift.attribute.image_url}
-                src={gown}
-                alt={gift.attribute.name}
+                src={gift.gift.attribute.image_url || gown}
+                alt={gift.gift.attribute.name}
                 width={40}
                 height={40}
                 className="object-contain"
               />
             </div>
             <p className="mt-2 text-black text-sm font-medium truncate w-full">
-              {gift.attribute.name}
+              {gift.gift.attribute.name}
             </p>
           </div>
         ))}
       </div>
 
-      {/* --- Desktop: show all gifts --- */}
+      {/* --- Desktop: show up to 10 gifts --- */}
       <div className="hidden sm:grid grid-cols-6 lg:grid-cols-8 gap-4">
-        {gifts.slice(0, 10).map((gift) => (
+        {data.recent_gifts.slice(0, 10).map((gift) => (
           <div key={gift.id} className="flex flex-col items-center text-center">
             <div className="bg-[#FFCCCC] flex items-center justify-center h-16 w-16 rounded-full">
               <Image
-                // src={gift.attribute.image_url}
-                src={gown}
-                alt={gift.attribute.name}
+                src={gift.gift.attribute.image_url || gown}
+                alt={gift.gift.attribute.name}
                 width={40}
                 height={40}
                 className="object-contain"
               />
             </div>
             <p className="mt-2 text-black text-sm font-medium truncate w-full">
-              {gift.attribute.name}
+              {gift.gift.attribute.name}
             </p>
           </div>
         ))}

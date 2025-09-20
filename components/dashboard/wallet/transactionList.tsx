@@ -1,91 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
-import axios, { AxiosError } from "axios";
-import { useAuthStore } from "@/store/useAuthStore";
-
-interface Transaction {
-  id: number;
-  type: string;
-  attributes: {
-    amount: string;
-    formatted_amount: string;
-    signed_amount: string;
-    description: string;
-    type: string;
-    created_at: string;
-  };
-  relationships?: {
-    gift?: {
-      attribute: {
-        image_url: string;
-        animation_url: string;
-        name: string;
-      };
-    };
-  };
-}
-
-function normalizeUrl(url: string) {
-  return url.replace(/([^:]\/)\/+/g, "$1");
-}
+import gown from "@/public/images/gownGift.svg";
+import { useTransactions } from "@/hooks/useTransaction";
+import { useState } from "react";
 
 export default function TransactionsList() {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const { data, loading, error } = useTransactions();
   const [visibleCount, setVisibleCount] = useState(10);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const token = useAuthStore((state) => state.token);
-
-  useEffect(() => {
-    if (!token) return;
-
-    const fetchTransactions = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const res = await axios.get(
-          "https://dev-api.ndloo.com/api/v1/user/transactions",
-          {
-            headers: {
-              Accept: "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        console.log(
-          "transac image url",
-          res.data.data.transactions[0].relationships.gift.attribute.image_url
-        );
-
-        setTransactions(res.data.data.transactions || []);
-      } catch (err) {
-        if (axios.isAxiosError(err)) {
-          const axiosErr = err as AxiosError<{ message?: string }>;
-          const msg =
-            axiosErr.response?.data?.message ||
-            `Error ${axiosErr.response?.status}: ${axiosErr.message}`;
-          setError(msg);
-        } else {
-          setError("An unexpected error occurred");
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchTransactions();
-  }, [token]);
-
-  if (!token)
-    return <p className="text-center">Please log in to view transactions</p>;
   if (loading) return <p className="text-center">Loading...</p>;
   if (error) return <p className="text-center text-red-500">{error}</p>;
+  if (!data?.transactions.length)
+    return <p className="text-center">No transactions yet.</p>;
 
-  const visibleTransactions = transactions.slice(0, visibleCount);
+  const visibleTransactions = data.transactions.slice(0, visibleCount);
 
   return (
     <div className="space-y-4">
@@ -95,27 +24,17 @@ export default function TransactionsList() {
         return (
           <div
             key={tx.id}
-            className="flex items-center justify-between p-4 rounded-lg text-black">
+            className="flex items-center justify-between p-4 rounded-lg text-black bg-white">
             {/* Left side - Gift Icon + Name */}
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 flex items-center justify-center rounded-full bg-red-100">
-                {gift?.image_url ? (
-                  <Image
-                    src={gift.image_url}
-                    alt={gift.name}
-                    width={24}
-                    height={24}
-                    className="object-cover"
-                  />
-                ) : (
-                  <Image
-                    src="/images/gownGift.svg"
-                    alt="gift"
-                    width={24}
-                    height={24}
-                    className="object-cover"
-                  />
-                )}
+                <Image
+                  src={gift?.image_url || gown}
+                  alt={gift?.name || "gift"}
+                  width={24}
+                  height={24}
+                  className="object-cover"
+                />
               </div>
               <span className="capitalize truncate max-w-[120px]">
                 {gift?.name || tx.attributes.type}
@@ -137,11 +56,11 @@ export default function TransactionsList() {
       })}
 
       {/* See more button */}
-      {visibleCount < transactions.length && (
+      {visibleCount < data.transactions.length && (
         <div className="text-center">
           <button
             onClick={() => setVisibleCount((prev) => prev + 10)}
-            className="px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition">
+            className="px-4 cursor-pointer py-2 text-sm font-medium text-white bg-gradient-to-l from-[#FF6600] to-[#FF0000] rounded-lg transition">
             See more
           </button>
         </div>
