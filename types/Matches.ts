@@ -27,7 +27,7 @@ export interface ImageRelationship {
 }
 
 export interface UserAttributes {
-  id:number;
+
   firstname: string;
   lastname: string;
   dob: string;
