@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ImageAttributes } from "@/types/Matches";
 import { getImagePath } from "@/utils/image";
 import GiftModal from "./giftModal";
+import { useReaction } from "@/hooks/useReaction"; 
 
 export interface UserDetails {
   id?:number;
@@ -46,6 +47,7 @@ interface MatchProfileDetailsProps {
 function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
   const [activeTab, setActiveTab] = useState("General");
   const [showGiftModal, setShowGiftModal] = useState(false);
+  const { reactToUser, loading } = useReaction();
 
   console.log("passed user to details", user);
 
@@ -68,6 +70,11 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
     intention: "",
     relationships: { images: [] },
   };
+
+   const handleLike = async () => {
+     if (!userData.id) return;
+     await reactToUser(userData.id, "like");
+   };
 
   const tabs = ["General", "Personality", "Life style"];
 
@@ -178,7 +185,10 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
 
         {/* Top Right Icons */}
         <div className="absolute top-3 right-3 flex gap-2">
-          <button className="cursor-pointer rounded-full">
+          <button
+            onClick={handleLike}
+            disabled={loading}
+            className="cursor-pointer rounded-full disabled:opacity-50 disabled:cursor-not-allowed">
             <Image
               src="/icons/heart-color.svg"
               alt="like"
@@ -186,14 +196,14 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
               height={30}
             />
           </button>
-          <button className="cursor-pointer rounded-full">
+          {/* <button className="cursor-pointer rounded-full">
             <Image
               src="/icons/report.svg"
               alt="report"
               width={30}
               height={30}
             />
-          </button>
+          </button> */}
         </div>
 
         {/* Image Thumbnails */}
@@ -224,7 +234,7 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
       {/* Details Section */}
       <div className="p-4">
         {/* Tabs */}
-        <div className="flex justify-center items-center gap-3 pb-2 border-b">
+        <div className="flex justify-start items-center gap-3 pb-2 border-b">
           {tabs.map((tab) => (
             <button
               key={tab}
@@ -265,7 +275,6 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
           className="w-full py-3 cursor-pointer bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white font-medium rounded-xl flex items-center justify-center gap-2 shadow hover:shadow-lg transition-shadow"
           onClick={() => {
             setShowGiftModal(true);
-
           }}>
           Send me a gift
           <Image src="/icons/gift.svg" alt="gift" width={20} height={20} />
