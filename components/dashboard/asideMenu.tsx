@@ -60,7 +60,7 @@ export default function AsideMenu({
       />
 
       {/* Sidebar */}
-      <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover bg-black z-50 p-4 text-white shadow-lg">
+      <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover bg-black z-50  text-white shadow-lg">
         <ProfileProgressCard  onClose={onClose} />
 
         {/* Navigation */}

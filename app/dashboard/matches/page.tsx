@@ -58,7 +58,7 @@ function MatchesPage() {
     },
   };
 
-  // console.log("matches", users);
+  console.log("selected matches", selectedUser);
 
   return (
     <div className="h-full flex gap-2 ">

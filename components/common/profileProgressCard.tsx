@@ -33,7 +33,7 @@ export default function ProfileProgressCard({
   const profileCompletion = attribute.on_boarding_progress ?? 0;
 
   return (
-    <div className="relative bg-neutral-900 p-4 rounded-2xl">
+    <div className="relative bg-neutral-900 py-8 rounded">
       {/* Close button top-right */}
       {onClose && (
         <button
