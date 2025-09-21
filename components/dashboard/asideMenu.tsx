@@ -25,7 +25,7 @@ export default function AsideMenu({
 
   const navItems = [
     { label: "Wallet", href: "/dashboard/wallet", icon: walletIcon },
-    { label: "Upgrade", href: "/dashboard/upgrade", icon: upgradeIcon },
+    // { label: "Upgrade", href: "/dashboard/upgrade", icon: upgradeIcon },
     { label: "Settings", href: "/dashboard/settings", icon: settingsIcon },
     { label: "Logout", href: "/", icon: logOutIcon },
   ];
@@ -60,7 +60,7 @@ export default function AsideMenu({
       />
 
       {/* Sidebar */}
-      <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover bg-black z-50  text-white shadow-lg">
+      <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-center bg-no-repeat bg-cover bg-white z-50  text-white">
         <ProfileProgressCard  onClose={onClose} />
 
         {/* Navigation */}

@@ -33,7 +33,7 @@ export default function ProfileProgressCard({
   const profileCompletion = attribute.on_boarding_progress ?? 0;
 
   return (
-    <div className="relative bg-neutral-900 py-8 rounded">
+    <div className="relative bg-white text-black py-8">
       {/* Close button top-right */}
       {onClose && (
         <button
@@ -101,10 +101,10 @@ export default function ProfileProgressCard({
 
         {/* User Info */}
         <div>
-          <p className="text-white font-medium text-lg leading-tight">
+          <p className="text-black font-medium text-lg leading-tight">
             {attribute.firstname} {attribute.lastname}
           </p>
-          <p className="text-sm text-gray-400">{attribute.age} years</p>
+          <p className="text-sm text-black">{attribute.age} years</p>
 
           {profileCompletion < 100 && (
             <button
