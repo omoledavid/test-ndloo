@@ -4,10 +4,10 @@ import Image from "next/image";
 import { ImageAttributes } from "@/types/Matches";
 import { getImagePath } from "@/utils/image";
 import GiftModal from "./giftModal";
-import { useReaction } from "@/hooks/useReaction"; 
+import { useReaction } from "@/hooks/useReaction";
 
 export interface UserDetails {
-  id?:number;
+  id?: number;
   age?: number;
   dob?: string; // ISO date string e.g. "1997-08-27T00:00:00.000000Z"
   firstname?: string;
@@ -41,7 +41,7 @@ export interface UserDetails {
 
 interface MatchProfileDetailsProps {
   user: UserDetails | null; // allow null if sometimes missing
-  userid?:number;
+  userid?: number;
 }
 
 function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
@@ -53,7 +53,7 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
 
   // Use the passed user prop or fallback to default structure
   const userData: UserDetails = user || {
-    id:userid || 1,
+    id: userid || 1,
     age: 27,
     dob: "",
     firstname: "Unknown",
@@ -71,10 +71,12 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
     relationships: { images: [] },
   };
 
-   const handleLike = async () => {
-     if (!userData.id) return;
-     await reactToUser(userData.id, "like");
-   };
+  const handleLike = async (user_id?: number) => {
+    if (!user_id) return;
+    console.log("liking user with id:", user_id);
+
+    await reactToUser(user_id, "like");
+  };
 
   const tabs = ["General", "Personality", "Life style"];
 
@@ -186,7 +188,9 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
         {/* Top Right Icons */}
         <div className="absolute top-3 right-3 flex gap-2">
           <button
-            onClick={handleLike}
+            onClick={() => {
+              handleLike(userData.id);
+            }}
             disabled={loading}
             className="cursor-pointer rounded-full disabled:opacity-50 disabled:cursor-not-allowed">
             <Image
