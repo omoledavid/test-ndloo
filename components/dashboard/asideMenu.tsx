@@ -60,7 +60,7 @@ export default function AsideMenu({
       <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-white z-50 text-black flex flex-col">
         {/* Top section */}
         <div className="p-4">
-          <ProfileProgressCard onClose={onClose} />
+          <ProfileProgressCard  />
         </div>
 
         {/* Nav items (fills remaining height) */}
