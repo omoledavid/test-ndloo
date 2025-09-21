@@ -61,18 +61,10 @@ export default function AsideMenu({
 
       {/* Sidebar */}
       <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover bg-black z-50 p-4 text-white shadow-lg">
-        <ProfileProgressCard />
-
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          aria-label="Close sidebar"
-          className="absolute top-6 right-3 p-1 rounded hover:bg-white/10">
-          <X size={20} />
-        </button>
+        <ProfileProgressCard  onClose={onClose} />
 
         {/* Navigation */}
-        <ul className="space-y-4 mt-4">
+        <ul className="space-y-4 mt-4  ">
           {navItems.map((item) => (
             <li key={item.label}>
               <button

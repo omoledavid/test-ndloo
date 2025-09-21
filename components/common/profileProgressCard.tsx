@@ -2,10 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { ChevronRight } from "lucide-react";
+import { X } from "lucide-react";
 import { useUserProfile } from "@/hooks/useUserProfile";
 
-export default function ProfileProgressCard() {
+export default function ProfileProgressCard({
+  onClose,
+}: {
+  onClose?: () => void;
+}) {
   const router = useRouter();
   const { user, loading, error } = useUserProfile();
 
@@ -29,11 +33,21 @@ export default function ProfileProgressCard() {
   const profileCompletion = attribute.on_boarding_progress ?? 0;
 
   return (
-    <div className="relative flex items-center justify-between bg-neutral-900 p-4 rounded-2xl">
-      {/* Left Section: Avatar + Progress */}
-      <div className="relative flex flex-col items-center w-full">
-        <div className="relative w-24 h-24">
-          {/* Circular progress ring */}
+    <div className="relative bg-neutral-900 p-4 rounded-2xl">
+      {/* Close button top-right */}
+      {onClose && (
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-white/10 transition">
+          <X size={20} />
+        </button>
+      )}
+
+      {/* Content centered */}
+      <div className="flex flex-col items-center gap-3 text-center">
+        {/* Avatar with progress ring */}
+        <div className="relative w-20 h-20">
           <svg className="absolute top-0 left-0 w-full h-full transform -rotate-90">
             <circle
               cx="50%"
@@ -70,7 +84,6 @@ export default function ProfileProgressCard() {
             </defs>
           </svg>
 
-          {/* User avatar */}
           <Image
             src={attribute.profile_image || "/default-avatar.png"}
             alt={`${attribute.firstname} ${attribute.lastname}`}
@@ -84,27 +97,22 @@ export default function ProfileProgressCard() {
               {profileCompletion}%
             </span>
           </div>
-
-          {/* Arrow navigation */}
-          {/* <button
-            onClick={() => router.push("/dashboard/profile")}
-            className="p-2 rounded-full hover:bg-neutral-800 transition">
-            <ChevronRight className="w-6 h-6 text-gray-400" />
-          </button> */}
         </div>
 
         {/* User Info */}
-        <div className="ml-4">
+        <div>
+          <p className="text-white font-medium text-lg leading-tight">
+            {attribute.firstname} {attribute.lastname}
+          </p>
+          <p className="text-sm text-gray-400">{attribute.age} years</p>
+
           {profileCompletion < 100 && (
             <button
               onClick={() => router.push("/dashboard/onboarding")}
-              className="px-3 py-1 text-xs bg-neutral-800 text-gray-200 rounded-md mb-1 hover:bg-neutral-700 transition">
+              className="mt-2 px-3 py-1 text-xs bg-neutral-800 text-gray-200 rounded-md hover:bg-neutral-700 transition">
               Complete profile
             </button>
           )}
-          <p className="text-white font-medium text-lg">
-            {attribute.firstname} {attribute.lastname} {attribute.age}
-          </p>
         </div>
       </div>
     </div>
