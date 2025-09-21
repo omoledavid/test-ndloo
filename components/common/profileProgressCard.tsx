@@ -2,14 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { X } from "lucide-react";
+import { LucideArrowRight } from "lucide-react";
 import { useUserProfile } from "@/hooks/useUserProfile";
 
-export default function ProfileProgressCard({
-  onClose,
-}: {
-  onClose?: () => void;
-}) {
+export default function ProfileProgressCard() {
   const router = useRouter();
   const { user, loading, error } = useUserProfile();
 
@@ -35,14 +31,16 @@ export default function ProfileProgressCard({
   return (
     <div className="relative bg-white text-black py-8">
       {/* Close button top-right */}
-      {onClose && (
+      {
         <button
-          onClick={onClose}
+          onClick={() => {
+            console.log("move to profile");
+          }}
           aria-label="Close"
           className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-white/10 transition">
-          <X size={20} />
+          <LucideArrowRight size={20} />
         </button>
-      )}
+      }
 
       {/* Content centered */}
       <div className="flex flex-col items-center gap-3 text-center">

@@ -10,7 +10,7 @@ import ProfileProgressCard from "../common/profileProgressCard";
 import walletIcon from "@/public/icons/wallet-money.svg";
 import logOutIcon from "@/public/icons/logout.svg";
 import settingsIcon from "@/public/icons/setting.svg";
-
+import { ArrowRight } from "lucide-react";
 export default function AsideMenu({
   isOpen,
   onClose,
