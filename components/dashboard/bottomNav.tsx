@@ -1,9 +1,11 @@
 "use client";
+
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import AsideMenu from "./asideMenu";
+
 import matches from "@/public/icons/lovelymobile.svg";
 import messages from "@/public/icons/messagesmobile.svg";
 import mycircle from "@/public/icons/heartmobile.svg";
@@ -42,17 +44,28 @@ const mobileNavItems = [
     icon: mycircle,
     activeIcon: activeMycircle,
   },
-  {
-    label: "More",
-    href: "/dashboard/more",
-    icon: more,
-    activeIcon: activeMore,
-  },
+  { label: "More", href: "#", icon: more, activeIcon: activeMore },
 ];
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const [showAside, setShowAside] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>(pathname);
+
+  // Close aside after route changes
+  useEffect(() => {
+    if (activeTab !== "More") {
+      setShowAside(false);
+      setActiveTab(pathname);
+    }
+  }, [pathname, activeTab]);
+
+  const handleNavClick = (href: string) => {
+    setActiveTab(href); // highlight immediately
+    router.push(href); // trigger navigation
+    // aside closes automatically when pathname updates (see useEffect)
+  };
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
@@ -64,16 +77,18 @@ export function MobileBottomNav() {
       {/* Navigation items */}
       <div className="relative flex justify-around items-center px-3 py-1">
         {mobileNavItems.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = activeTab === item.label || activeTab === item.href;
 
           if (item.label === "More") {
-            const isActive = showAside;
             return (
               <div
                 key={item.label}
                 className="relative flex-1 flex justify-center">
                 <button
-                  onClick={() => setShowAside(true)}
+                  onClick={() => {
+                    setShowAside(true);
+                    setActiveTab("More");
+                  }}
                   className="relative flex flex-col items-center justify-center text-xs py-1 px-3 rounded-2xl">
                   <Image
                     src={isActive ? item.activeIcon : item.icon}
@@ -86,15 +101,10 @@ export function MobileBottomNav() {
                   />
                   <span
                     className={`mt-1 ${
-                      isActive
-                        ? "text-red-500 font-semibold"
-                        : "text-[#737373]"
+                      isActive ? "text-red-500 font-semibold" : "text-[#737373]"
                     }`}>
                     {item.label}
                   </span>
-                  {isActive && (
-                    <span className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-red-500 rounded-full  " />
-                  )}
                 </button>
               </div>
             );
@@ -104,8 +114,8 @@ export function MobileBottomNav() {
             <div
               key={item.label}
               className="relative flex-1 flex justify-center">
-              <Link
-                href={item.href}
+              <button
+                onClick={() => handleNavClick(item.href)}
                 className="relative flex flex-col items-center justify-center text-xs py-2 px-3 rounded-2xl">
                 <Image
                   src={isActive ? item.activeIcon : item.icon}
@@ -124,11 +134,7 @@ export function MobileBottomNav() {
                   }`}>
                   {item.label}
                 </span>
-
-                {/* {isActive && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#FF6600] to-[#FF0000] opacity-25 rounded-xl" />
-                )} */}
-              </Link>
+              </button>
             </div>
           );
         })}
