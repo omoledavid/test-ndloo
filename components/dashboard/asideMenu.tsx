@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { X } from "lucide-react";
+import ProfileProgressCard from "../common/profileProgressCard";
 
 export default function AsideMenu({
   isOpen,
@@ -44,16 +45,19 @@ export default function AsideMenu({
     }
   };
 
-  // console.log("navitems", navItems);
-
   if (!isOpen) return null;
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/50 z-40" onClick={onClose} />
+      {/* Overlay that stops above bottom nav */}
+      <div
+        className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-black/50 z-40"
+        onClick={onClose}
+      />
 
       {/* Sidebar */}
-      <aside className="fixed top-0 left-0 w-72 h-full bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover bg-neutral-900 z-50 p-4 text-white shadow-lg">
+      <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover bg-neutral-900 z-50 p-4 text-white shadow-lg">
+        <ProfileProgressCard />
         {/* Close button */}
         <button
           onClick={onClose}

@@ -67,6 +67,7 @@ export function MobileBottomNav() {
           const isActive = pathname === item.href;
 
           if (item.label === "More") {
+            const isActive = showAside;
             return (
               <div
                 key={item.label}

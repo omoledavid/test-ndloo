@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import {useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import coinIcon from "@/public/icons/ndlooBits.svg";
 import walletBg from "@/public/images/walletBg.svg";
 import recieveMoney from "@/public/icons/money-recive.svg";
@@ -16,8 +16,11 @@ function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { walletBalance, refetch, loading, error } = useUserProfile();
 
-  const handleBuyTokens = () => {
-    setIsModalOpen(true);
+  const handleBuyTokens = () => setIsModalOpen(true);
+
+  const handleWithdraw = () => {
+    if (onWithdraw) onWithdraw();
+    refetch(); // ✅ refresh after withdraw
   };
 
   const handleCloseModal = () => {
@@ -25,21 +28,12 @@ function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
     refetch(); // 🔄 refresh balance after closing modal
   };
 
- useEffect(() => {
-   // fetch balance on mount
-   refetch();
-
-   // auto-refresh every 30 seconds
-   const interval = setInterval(() => {
-     refetch();
-   }, 30000);
-
-   // cleanup
-   return () => clearInterval(interval);
- }, [walletBalance]);
+  useEffect(() => {
+    refetch();
+  }, []);
 
   return (
-    <div className="relative w-full max-w-[95%] mx-auto rounded-xl overflow-hidden shadow-md">
+    <div className="relative w-full max-w-sm mx-auto rounded-xl overflow-hidden shadow-md">
       {/* Background Image */}
       <Image
         src={walletBg}
@@ -50,37 +44,42 @@ function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
       />
 
       {/* Overlay Content */}
-      <div className="relative z-10 flex flex-col gap-3 p-6 text-white">
-        <h2 className="font-normal">Ndloo Bits Balance</h2>
+      <div className="relative z-10 flex flex-col gap-2 p-4 text-white">
+        <h2 className="text-sm font-medium">Ndloo Bits Balance</h2>
 
         {/* Balance */}
-        <div className="flex items-center gap-3 my-4">
-          <Image src={coinIcon} alt="coin" width={60} height={60} />
+        <div className="flex items-center gap-2 my-2">
+          <Image src={coinIcon} alt="coin" width={36} height={36} />
           {loading ? (
-            <div className="text-2xl font-semibold">Loading...</div>
+            <div className="text-lg font-semibold">Loading...</div>
           ) : error ? (
-            <div className="text-red-400 text-sm">{error}</div>
+            <div className="text-red-400 text-xs">{error}</div>
           ) : (
-            <div className="text-6xl font-semibold">{walletBalance}</div>
+            <div className="text-3xl font-bold">{walletBalance}</div>
           )}
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 mt-4 md:mt-0">
+        <div className="flex gap-2 mt-2">
           <button
             onClick={handleBuyTokens}
-            className="bg-white text-[#FF0000] font-semibold cursor-pointer p-2 hover:bg-gray-100 rounded-lg whitespace-nowrap flex items-center justify-center gap-2">
-            <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-10 w-10 rounded-full">
-              <Image src={recieveMoney} alt="buy tokens" className="w-full" />
+            className="bg-white text-[#FF0000] text-xs font-semibold px-2 py-1 hover:bg-gray-100 rounded-md flex items-center gap-1">
+            <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-7 w-7 rounded-full flex items-center justify-center">
+              <Image
+                src={recieveMoney}
+                alt="buy tokens"
+                width={14}
+                height={14}
+              />
             </div>
             Buy Tokens
           </button>
 
           <button
             onClick={onWithdraw}
-            className="bg-transparent border border-white font-semibold cursor-pointer p-2 rounded-lg flex items-center justify-center gap-2">
-            <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-10 w-10 rounded-full">
-              <Image src={sendMoney} alt="withdraw" className="w-full" />
+            className="bg-transparent border border-white text-xs font-semibold px-2 py-1 rounded-md flex items-center gap-1">
+            <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-7 w-7 rounded-full flex items-center justify-center">
+              <Image src={sendMoney} alt="withdraw" width={14} height={14} />
             </div>
             Withdraw
           </button>

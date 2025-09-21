@@ -9,6 +9,9 @@ export default function TransactionsList() {
   const { data, loading, error } = useTransactions();
   const [visibleCount, setVisibleCount] = useState(10);
 
+  console.log("transaction list", data);
+  
+
   if (loading) return <p className="text-center">Loading...</p>;
   if (error) return <p className="text-center text-red-500">{error}</p>;
   if (!data?.transactions.length)
