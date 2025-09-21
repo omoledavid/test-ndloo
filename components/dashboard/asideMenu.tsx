@@ -69,7 +69,7 @@ export default function AsideMenu({
             <li key={item.label}>
               <button
                 onClick={() => handleNavClick(item)}
-                className="flex items-center gap-3 w-full text-left hover:text-red-400 transition">
+                className="flex items-center gap-3 w-full text-left text-black hover:text-red-400 transition">
                 <Image
                   src={item.icon}
                   alt={item.label}
