@@ -1,5 +1,4 @@
-"use client";
-
+import { redirect } from "next/navigation";
 export default function DashboardHome() {
-  return <div className="w-full"></div>;
+  redirect("/dashboard/matches");
 }

@@ -23,14 +23,14 @@ export async function middleware(req: NextRequest) {
     token &&
     ["/login", "/createaccount", "/verifyEmail"].includes(pathname)
   ) {
-    return NextResponse.redirect(new URL("/dashboard/matches", req.url));
+    return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
   // --------------------
   // 3. Redirect root (/) if logged in
   // --------------------
   if (token && pathname === "/") {
-    return NextResponse.redirect(new URL("/dashboard/matches", req.url));
+  return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
   // --------------------

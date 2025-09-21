@@ -88,7 +88,7 @@ export default function AsideMenu({
           <div className="pt-6 border-t border-gray-200">
             <button
               onClick={() => handleNavClick(navItems[navItems.length - 1])}
-              className="flex items-center gap-3 w-full text-left text-red-600 hover:text-red-400 transition">
+              className="flex items-center gap-3 w-full text-left text-[#FF0000] hover:text-[#FF0000] transition">
               <Image
                 src={logOutIcon}
                 alt="Logout"
