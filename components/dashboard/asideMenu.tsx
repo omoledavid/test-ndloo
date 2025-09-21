@@ -3,14 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
-import { X } from "lucide-react";
 import Image from "next/image";
 import ProfileProgressCard from "../common/profileProgressCard";
 
 // icons
 import walletIcon from "@/public/icons/wallet-money.svg";
 import logOutIcon from "@/public/icons/logout.svg";
-import upgradeIcon from "@/public/icons/diamonds.svg";
 import settingsIcon from "@/public/icons/setting.svg";
 
 export default function AsideMenu({
@@ -25,7 +23,6 @@ export default function AsideMenu({
 
   const navItems = [
     { label: "Wallet", href: "/dashboard/wallet", icon: walletIcon },
-    // { label: "Upgrade", href: "/dashboard/upgrade", icon: upgradeIcon },
     { label: "Settings", href: "/dashboard/settings", icon: settingsIcon },
     { label: "Logout", href: "/", icon: logOutIcon },
   ];
@@ -60,28 +57,49 @@ export default function AsideMenu({
       />
 
       {/* Sidebar */}
-      <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-center bg-no-repeat bg-cover bg-white z-50  text-white">
-        <ProfileProgressCard  onClose={onClose} />
+      <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-white z-50 text-black flex flex-col">
+        {/* Top section */}
+        <div className="p-4">
+          <ProfileProgressCard onClose={onClose} />
+        </div>
 
-        {/* Navigation */}
-        <ul className="space-y-4 mt-4  ">
-          {navItems.map((item) => (
-            <li key={item.label}>
-              <button
-                onClick={() => handleNavClick(item)}
-                className="flex items-center gap-3 w-full text-left text-black hover:text-red-400 transition">
-                <Image
-                  src={item.icon}
-                  alt={item.label}
-                  width={20}
-                  height={20}
-                  className="w-5 h-5"
-                />
-                <span>{item.label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {/* Nav items (fills remaining height) */}
+        <div className="flex-1 flex flex-col justify-between p-6">
+          <ul className="space-y-6">
+            {navItems.slice(0, -1).map((item) => (
+              <li key={item.label}>
+                <button
+                  onClick={() => handleNavClick(item)}
+                  className="flex items-center gap-3 w-full text-left hover:text-red-400 transition">
+                  <Image
+                    src={item.icon}
+                    alt={item.label}
+                    width={20}
+                    height={20}
+                    className="w-5 h-5"
+                  />
+                  <span>{item.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {/* Logout stays pinned to bottom */}
+          <div className="pt-6 border-t border-gray-200">
+            <button
+              onClick={() => handleNavClick(navItems[navItems.length - 1])}
+              className="flex items-center gap-3 w-full text-left text-red-600 hover:text-red-400 transition">
+              <Image
+                src={logOutIcon}
+                alt="Logout"
+                width={20}
+                height={20}
+                className="w-5 h-5"
+              />
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
       </aside>
     </>
   );
