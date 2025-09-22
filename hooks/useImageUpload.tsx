@@ -7,6 +7,7 @@ export const useImageUpload = () => {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
 
+  // ---- Upload ----
   const uploadImage = async (userId: number | string, file: File) => {
     const formData = new FormData();
     formData.append("image", file);
@@ -14,7 +15,7 @@ export const useImageUpload = () => {
 
     try {
       const response = await axios.post(
-        `https://dev-api.ndloo.com/api/v1/user/image/${userId}`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image/${userId}`,
         formData,
         {
           headers: {
@@ -27,7 +28,6 @@ export const useImageUpload = () => {
 
       const newImage = response.data?.data;
 
-      // ✅ Corrected update (plural `relationships`)
       if (user && newImage) {
         setUser({
           ...user,
@@ -46,5 +46,37 @@ export const useImageUpload = () => {
     }
   };
 
-  return { uploadImage };
+  // ---- Delete ----
+  const deleteImage = async (imageId: number) => {
+    try {
+      await axios.delete(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image/${imageId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (user) {
+        setUser({
+          ...user,
+          relationships: {
+            ...user.relationships,
+            images: user?.relationships?.images?.filter(
+              (img) => img.id !== imageId
+            ),
+          },
+        });
+      }
+
+      toast.success("Image deleted successfully!");
+    } catch (error) {
+      const err = error as AxiosError<{ message?: string }>;
+      toast.error(err.response?.data?.message || "Image delete failed");
+    }
+  };
+
+  return { uploadImage, deleteImage };
 };

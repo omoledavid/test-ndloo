@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import axios, { AxiosError } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
 
+// ---- Types ----
 export interface UserAttribute {
   firstname: string;
   lastname: string;
@@ -32,18 +33,34 @@ export interface UserAttribute {
   call_token: string;
   push_token: string | null;
   profile_data: {
-    general: unknown;
-    personality: unknown;
-    lifestyle: unknown;
+    general?: string | null ;
+    personality?: string | null ;
+    lifestyle?: string | null ;
   };
   on_boarding_progress: number;
   created_at: string;
+}
+
+export interface UserImage {
+  type: string;
+  id: number;
+  attributes: {
+    path: string;
+    name?: string;
+    is_main?: boolean;
+    order?: number;
+    created_at?: string;
+    updated_at?: string;
+  };
 }
 
 export interface User {
   type: string;
   id: number;
   attribute: UserAttribute;
+  relationships?: {
+    images: UserImage[];
+  };
 }
 
 interface UserResponse {
@@ -54,6 +71,7 @@ interface UserResponse {
   };
 }
 
+// ---- Hook ----
 export function useUserProfile() {
   const { token } = useAuthStore();
   const [user, setUser] = useState<User | null>(null);
@@ -61,6 +79,7 @@ export function useUserProfile() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Fetch profile
   const fetchUserProfile = async () => {
     if (!token) return;
     setLoading(true);
@@ -92,6 +111,38 @@ export function useUserProfile() {
     }
   };
 
+  // ---- Helpers for images ----
+  const addImageToGallery = (newImage: UserImage) => {
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            relationships: {
+              ...prev.relationships,
+              images: [...(prev.relationships?.images || []), newImage],
+            },
+          }
+        : prev
+    );
+  };
+
+  const removeImageFromGallery = (imageId: number) => {
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            relationships: {
+              ...prev.relationships,
+              images:
+                prev.relationships?.images.filter(
+                  (img) => img.id !== imageId
+                ) || [],
+            },
+          }
+        : prev
+    );
+  };
+
   useEffect(() => {
     if (token) {
       fetchUserProfile();
@@ -104,5 +155,7 @@ export function useUserProfile() {
     loading,
     error,
     refetch: fetchUserProfile,
+    addImageToGallery, // ✅ expose helper
+    removeImageFromGallery, // ✅ expose helper
   };
 }

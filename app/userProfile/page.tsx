@@ -6,147 +6,18 @@ import { useState } from "react";
 import { LucideArrowLeft, X } from "lucide-react";
 import addImage from "@/public/icons/add-image.svg";
 import editIcon from "@/public/icons/edit-pencil.svg";
-import axios, { AxiosError } from "axios";
-import { useAuthStore } from "@/store/useAuthStore";
 import { useImageUpload } from "@/hooks/useImageUpload";
-
-// ---- Types ----
-interface ProfileData {
-  general: string | null;
-  personality: string | null;
-  lifestyle: string | null;
-}
-
-interface ImageAttributes {
-  name: string;
-  path: string;
-  is_main: boolean;
-  order: number;
-  created_at: string;
-  updated_at: string;
-}
-
-interface UserImage {
-  type: string;
-  id: number;
-  attributes: ImageAttributes;
-}
-
-interface UserRelationships {
-  images: UserImage[];
-}
-
-interface UserAttributes {
-  firstname: string;
-  lastname: string;
-  email: string;
-  age: number;
-  dob: string;
-  sex: string;
-  coins: number;
-  app_language: string;
-  profile_image: string;
-  status: string;
-  push_notice: boolean;
-  is_admin: boolean;
-  is_online: boolean;
-  last_seen: string;
-  intention: string | null;
-  work_status: string | null;
-  love_language: string | null;
-  interests: string | null;
-  education: string | null;
-  religion: string | null;
-  smoking: string | null;
-  social_life_style: string | null;
-  lat: string | null;
-  long: string | null;
-  call_token: string;
-  push_token: string | null;
-  profile_data: ProfileData;
-  on_boarding_progress: number;
-  created_at: string;
-}
-
-interface User {
-  type: string;
-  id: number;
-  attribute: UserAttributes;
-  relationships: UserRelationships;
-}
 
 // ---- Component ----
 export default function UserProfilePage() {
-  const { user, loading, error } = useUserProfile() as {
-    user: User | null;
-    loading: boolean;
-    error: unknown;
-  };
-
-  const userId = user?.id;
-
+  const { user, loading, error } = useUserProfile();
   const [activeTab, setActiveTab] = useState<
     "general" | "personality" | "lifestyle"
   >("general");
   const [deleting, setDeleting] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const { uploadImage } = useImageUpload();
-  const [file, setFile] = useState<File | null>(null);
-  const handleDelete = async (imageId: number) => {
-    try {
-      setDeleting(imageId);
-
-      const token = document.cookie
-        .split("; ")
-        .find((row) => row.startsWith("auth_token="))
-        ?.split("=")[1];
-
-      if (!token) {
-        throw new Error("No authentication token found.");
-      }
-
-      await axios.delete(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image/${imageId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        }
-      );
-
-      // Optimistically update UI (remove deleted image)
-      if (user) {
-        user.relationships.images = user.relationships.images.filter(
-          (img) => img.id !== imageId
-        );
-      }
-    } catch (err) {
-      const axiosErr = err as AxiosError<{ message?: string }>;
-      console.error(
-        "Delete error:",
-        axiosErr.response?.data || axiosErr.message
-      );
-      alert(
-        axiosErr.response?.data?.message ||
-          "Failed to delete image. Please try again."
-      );
-    } finally {
-      setDeleting(null);
-    }
-  };
-
-  // Upload Image
-  const handleAddImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !userId) return;
-    const file = e.target.files[0];
-    if (!file) return;
-
-    await uploadImage(userId, file);
-
-      e.target.value = "";
-  };
+  const { uploadImage, deleteImage } = useImageUpload();
 
   if (loading) {
     return (
@@ -164,8 +35,28 @@ export default function UserProfilePage() {
     );
   }
 
-  const { attribute, relationships } = user;
+  const { id: userId, attribute, relationships } = user;
   const profileCompletion = attribute.on_boarding_progress ?? 0;
+
+  // ---- Upload ----
+  const handleAddImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || !userId) return;
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setUploading(true);
+    await uploadImage(userId, file);
+    setUploading(false);
+
+    e.target.value = "";
+  };
+
+  // ---- Delete ----
+  const handleDelete = async (imageId: number) => {
+    setDeleting(imageId);
+    await deleteImage(imageId);
+    setDeleting(null);
+  };
 
   return (
     <div className="min-h-screen bg-white text-black">
@@ -201,11 +92,10 @@ export default function UserProfilePage() {
             className="w-20 h-20 relative rounded-md overflow-hidden">
             <Image
               src={img.attributes.path}
-              alt={img.attributes.name}
+              alt={img.attributes.name || "User Image"}
               fill
               className="object-cover"
             />
-
             {/* Delete (X) button */}
             <button
               onClick={() => handleDelete(img.id)}
@@ -215,6 +105,7 @@ export default function UserProfilePage() {
             </button>
           </div>
         ))}
+
         {/* Add image (label triggers file input) */}
         <label className="w-20 h-20 flex items-center justify-center border-2 border-dashed border-gray-500 text-gray-400 text-sm rounded-md cursor-pointer">
           <Image src={addImage} alt="Add" width={24} height={24} />
