@@ -7,11 +7,11 @@ import Image from "next/image";
 import ProfileProgressCard from "../common/profileProgressCard";
 
 // icons
-import walletIcon from "@/public/icons/wallet-money.svg";
-import logOutIcon from "@/public/icons/logout.svg";
-import settingsIcon from "@/public/icons/setting.svg";
-import lock from "@/public/icons/lock.svg";
-import boost from "@/public/icons/boost-profile.svg";
+import walletIcon from "@/public/icons/wallet-colored.svg";
+import logOutIcon from "@/public/icons/logout-colored.svg";
+import settingsIcon from "@/public/icons/setting-colored.svg";
+import lock from "@/public/icons/lock-colored.svg";
+import boost from "@/public/icons/boost-colored.svg";
 
 export default function AsideMenu({
   isOpen,
@@ -87,7 +87,7 @@ export default function AsideMenu({
                   disabled={item.disabled}
                   className={`flex items-center gap-3 w-full text-left transition relative ${
                     item.disabled
-                      ? "text-gray-400 cursor-not-allowed"
+                      ? " cursor-not-allowed"
                       : "hover:text-red-400"
                   }`}>
                   <Image
