@@ -58,6 +58,28 @@ export default function UserProfilePage() {
     setDeleting(null);
   };
 
+  // ---- Render profile data section ----
+  const renderProfileData = (
+    data: Record<string, string | null | undefined> | undefined
+  ) => {
+    if (!data || Object.keys(data).length === 0) {
+      return <p className="text-gray-500">No information provided</p>;
+    }
+
+    return (
+      <ul className="space-y-2">
+        {Object.entries(data).map(([key, value]) => (
+          <li key={key} className="flex justify-between pb-1">
+            <span className="capitalize text-gray-700">
+              {key.replace(/_/g, " ")}
+            </span>
+            <span className="font-medium text-black">{value ?? "Not set"}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-white text-black">
       {/* Header */}
@@ -116,7 +138,6 @@ export default function UserProfilePage() {
             onChange={handleAddImage}
             disabled={uploading}
           />
-        
         </label>
       </div>
 
@@ -161,15 +182,12 @@ export default function UserProfilePage() {
 
       {/* Tab content */}
       <div className="px-4 py-3 text-sm">
-        {activeTab === "general" && (
-          <p>{attribute.profile_data?.general ?? "No general info"}</p>
-        )}
-        {activeTab === "personality" && (
-          <p>{attribute.profile_data?.personality ?? "No personality info"}</p>
-        )}
-        {activeTab === "lifestyle" && (
-          <p>{attribute.profile_data?.lifestyle ?? "No lifestyle info"}</p>
-        )}
+        {activeTab === "general" &&
+          renderProfileData(attribute.profile_data?.general)}
+        {activeTab === "personality" &&
+          renderProfileData(attribute.profile_data?.personality)}
+        {activeTab === "lifestyle" &&
+          renderProfileData(attribute.profile_data?.lifestyle)}
       </div>
     </div>
   );

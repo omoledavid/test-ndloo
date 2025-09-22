@@ -5,6 +5,24 @@ import axios, { AxiosError } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
 
 // ---- Types ----
+export interface ProfileData {
+  general?: {
+    height?: string;
+    preferred_language?: string;
+    working_status?: string;
+  };
+  personality?: {
+    interests?: string;
+    love_language?: string;
+    zodiac_sign?: string;
+  };
+  lifestyle?: {
+    smoking?: string;
+    drinking?: string;
+    religion?: string;
+  };
+}
+
 export interface UserAttribute {
   firstname: string;
   lastname: string;
@@ -32,11 +50,7 @@ export interface UserAttribute {
   long: string | null;
   call_token: string;
   push_token: string | null;
-  profile_data: {
-    general?: string | null ;
-    personality?: string | null ;
-    lifestyle?: string | null ;
-  };
+  profile_data: ProfileData;
   on_boarding_progress: number;
   created_at: string;
 }
@@ -155,7 +169,7 @@ export function useUserProfile() {
     loading,
     error,
     refetch: fetchUserProfile,
-    addImageToGallery, // ✅ expose helper
-    removeImageFromGallery, // ✅ expose helper
+    addImageToGallery,
+    removeImageFromGallery,
   };
 }
