@@ -3,9 +3,12 @@
 import Image from "next/image";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { useState } from "react";
-import { LucideArrowLeft } from "lucide-react";
+import { LucideArrowLeft, X } from "lucide-react";
 import addImage from "@/public/icons/add-image.svg";
 import editIcon from "@/public/icons/edit-pencil.svg";
+import axios, { AxiosError } from "axios";
+import { useAuthStore } from "@/store/useAuthStore";
+import { useImageUpload } from "@/hooks/useImageUpload";
 
 // ---- Types ----
 interface ProfileData {
@@ -79,9 +82,71 @@ export default function UserProfilePage() {
     loading: boolean;
     error: unknown;
   };
+
+  const userId = user?.id;
+
   const [activeTab, setActiveTab] = useState<
     "general" | "personality" | "lifestyle"
   >("general");
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const { uploadImage } = useImageUpload();
+  const [file, setFile] = useState<File | null>(null);
+  const handleDelete = async (imageId: number) => {
+    try {
+      setDeleting(imageId);
+
+      const token = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("auth_token="))
+        ?.split("=")[1];
+
+      if (!token) {
+        throw new Error("No authentication token found.");
+      }
+
+      await axios.delete(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image/${imageId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+        }
+      );
+
+      // Optimistically update UI (remove deleted image)
+      if (user) {
+        user.relationships.images = user.relationships.images.filter(
+          (img) => img.id !== imageId
+        );
+      }
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message?: string }>;
+      console.error(
+        "Delete error:",
+        axiosErr.response?.data || axiosErr.message
+      );
+      alert(
+        axiosErr.response?.data?.message ||
+          "Failed to delete image. Please try again."
+      );
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  // Upload Image
+  const handleAddImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || !userId) return;
+    const file = e.target.files[0];
+    if (!file) return;
+
+    await uploadImage(userId, file);
+
+      e.target.value = "";
+  };
 
   if (loading) {
     return (
@@ -140,11 +205,27 @@ export default function UserProfilePage() {
               fill
               className="object-cover"
             />
+
+            {/* Delete (X) button */}
+            <button
+              onClick={() => handleDelete(img.id)}
+              disabled={deleting === img.id}
+              className="absolute top-1 right-1 bg-black/70 text-white p-1 rounded-full hover:bg-red-600 transition">
+              <X size={14} />
+            </button>
           </div>
         ))}
-        <button className="w-20 h-20 flex items-center justify-center border-2 border-dashed border-gray-500 text-gray-400 text-sm rounded-md">
+        {/* Add image (label triggers file input) */}
+        <label className="w-20 h-20 flex items-center justify-center border-2 border-dashed border-gray-500 text-gray-400 text-sm rounded-md cursor-pointer">
           <Image src={addImage} alt="Add" width={24} height={24} />
-        </button>
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleAddImage}
+            disabled={uploading}
+          />
+        </label>
       </div>
 
       {/* User info */}
