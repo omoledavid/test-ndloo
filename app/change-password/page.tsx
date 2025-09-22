@@ -21,7 +21,6 @@ function ChangePassword() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // get token from store
   const token = useAuthStore((state) => state.token);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,74 +63,79 @@ function ChangePassword() {
   };
 
   return (
-    <div className="h-screen w-full flex">
-      <div className="min-h-screen w-full flex items-center justify-center bg-white">
-        <div className="w-full max-w-md p-6 flex flex-col justify-between">
-          {/* Title */}
-          <div
-            className="flex text-black items-center gap-3"
-            onClick={() => window.history.back()}>
-            <LucideArrowLeft size={24} className="cursor-pointer" />
-            <p className="text-center mt-1">Change Password</p>
-          </div>
+    <div className="h-screen w-full flex flex-col bg-white">
+      {/* Top header */}
+      <div
+        className="flex items-center gap-3 p-4 text-black"
+        onClick={() => window.history.back()}
+      >
+        <LucideArrowLeft size={24} className="cursor-pointer" />
+        <p className="text-lg font-medium">Change Password</p>
+      </div>
 
-          {/* Form */}
-          <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-            {/* Current Password */}
+      {/* Form in the center */}
+      <div className="flex-1 flex items-center justify-center px-6">
+        <form className="w-full max-w-md space-y-4" onSubmit={handleSubmit}>
+          {/* Current Password */}
+          <input
+            type="password"
+            placeholder="Current Password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className="w-full px-4 py-3 placeholder-gray-400 text-gray-700 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+            required
+          />
+
+          {/* New password */}
+          <div className="relative">
             <input
-              type="password"
-              placeholder="Current Password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              type={showPassword ? "text" : "password"}
+              placeholder="New Password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
               className="w-full px-4 py-3 placeholder-gray-400 text-gray-700 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
               required
             />
-
-            {/* New password */}
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="New Password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-4 py-3 placeholder-gray-400 text-gray-700 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute cursor-pointer right-3 top-3 text-gray-400">
-                <Image src={eye} alt="eye" className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Confirm Password */}
-            <div className="relative">
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm Password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 border text-gray-700 border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-3 cursor-pointer text-gray-400">
-                <Image src={eye} alt="eye" className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Submit */}
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer disabled:opacity-50">
-              {loading ? "Changing..." : "Change Password"}
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute cursor-pointer right-3 top-3 text-gray-400"
+            >
+              <Image src={eye} alt="eye" className="w-5 h-5" />
             </button>
-          </form>
-        </div>
+          </div>
+
+          {/* Confirm Password */}
+          <div className="relative">
+            <input
+              type={showConfirmPassword ? "text" : "password"}
+              placeholder="Confirm Password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full px-4 py-3 border text-gray-700 border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-3 top-3 cursor-pointer text-gray-400"
+            >
+              <Image src={eye} alt="eye" className="w-5 h-5" />
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Bottom submit button */}
+      <div className="p-6">
+        <button
+          type="submit"
+          disabled={loading}
+          form="change-password-form"
+          className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer disabled:opacity-50"
+        >
+          {loading ? "Changing..." : "Change Password"}
+        </button>
       </div>
     </div>
   );

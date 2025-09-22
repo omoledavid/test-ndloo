@@ -93,6 +93,8 @@ interface AuthState {
   _hasHydrated: boolean;
   error: string | null;
   setHasHydrated: (val: boolean) => void;
+  updateUser: (user: User) => void;
+  updateOnboarding: (progress: number) => void;
   login: (
     email: string,
     password: string
@@ -120,6 +122,34 @@ export const useAuthStore = create<AuthState>()(
       _hasHydrated: false,
       error: null,
       setHasHydrated: (val: boolean) => set({ _hasHydrated: val }),
+
+      updateUser: (user) => {
+        set({ user });
+        Cookies.set(
+          "onboarding_progress",
+          String(user.attribute?.on_boarding_progress || 0)
+        );
+      },
+
+      updateOnboarding: (progress) => {
+        set((state) => {
+          const updatedUser = state.user
+            ? {
+                ...state.user,
+                attribute: {
+                  ...state.user.attribute,
+                  on_boarding_progress: String(progress),
+                },
+              }
+            : null;
+
+          if (updatedUser) {
+            Cookies.set("onboarding_progress", String(progress));
+          }
+
+          return { user: updatedUser };
+        });
+      },
 
       login: async (email, password) => {
         set({ loading: true, error: null });
