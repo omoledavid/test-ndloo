@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import axios, { AxiosError } from "axios";
 import Cookies from "js-cookie";
+import toast from "react-hot-toast";
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev-api.ndloo.com/api";
 
@@ -132,6 +133,7 @@ export const useAuthStore = create<AuthState>()(
           );
 
           console.log("login response:", response);
+          toast.success("Login successful!");
 
           const progress =
             Number(response.data.data.user.attribute?.on_boarding_progress) ||
@@ -145,6 +147,9 @@ export const useAuthStore = create<AuthState>()(
           Cookies.set("onboarding_progress", String(progress));
           return { success: true, progress };
         } catch (err: unknown) {
+          toast.error("Login failed. Please try again.");
+          console.error("Login error:", err);
+
           if (axios.isAxiosError(err)) {
             const axiosError = err as AxiosError<{ message?: string }>;
             set({
@@ -227,6 +232,11 @@ export const useAuthStore = create<AuthState>()(
             { headers: { "Content-Type": "application/json" } }
           );
 
+          toast.success("Email verified successfully!");
+          Cookies.set("auth_token", res.data.data.token);
+          console.log("auth_token set in cookies");
+          Cookies.set("onboarding_progress", "0");
+          console.log("onboarding_progress set in cookies");
           const { token, user } = res.data.data;
           set({ token, user, loading: false });
           console.log("success");
