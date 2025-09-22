@@ -10,7 +10,9 @@ import ProfileProgressCard from "../common/profileProgressCard";
 import walletIcon from "@/public/icons/wallet-money.svg";
 import logOutIcon from "@/public/icons/logout.svg";
 import settingsIcon from "@/public/icons/setting.svg";
-import { ArrowRight } from "lucide-react";
+import lock from "@/public/icons/lock.svg";
+import boost from "@/public/icons/boost-profile.svg";
+
 export default function AsideMenu({
   isOpen,
   onClose,
@@ -23,7 +25,18 @@ export default function AsideMenu({
 
   const navItems = [
     { label: "Wallet", href: "/dashboard/wallet", icon: walletIcon },
+    {
+      label: "Boost Profile",
+      href: "/dashboard/boost",
+      icon: boost,
+      disabled: true,
+    },
     { label: "Settings", href: "/dashboard/settings", icon: settingsIcon },
+    {
+      label: "Change Password",
+      href: "/change-password",
+      icon: lock,
+    },
     { label: "Logout", href: "/", icon: logOutIcon },
   ];
 
@@ -36,6 +49,7 @@ export default function AsideMenu({
   }, [onClose]);
 
   const handleNavClick = async (item: (typeof navItems)[number]) => {
+    if (item.disabled) return; // prevent navigation for disabled
     if (item.label === "Logout") {
       await logout();
       onClose();
@@ -50,7 +64,7 @@ export default function AsideMenu({
 
   return (
     <>
-      {/* Overlay that stops above bottom nav */}
+      {/* Overlay */}
       <div
         className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-black/50 z-40"
         onClick={onClose}
@@ -60,17 +74,22 @@ export default function AsideMenu({
       <aside className="fixed top-0 left-0 w-full h-[calc(100%-4rem)] bg-white z-50 text-black flex flex-col">
         {/* Top section */}
         <div className="p-4">
-          <ProfileProgressCard  />
+          <ProfileProgressCard />
         </div>
 
-        {/* Nav items (fills remaining height) */}
+        {/* Nav items */}
         <div className="flex-1 flex flex-col justify-between p-6">
           <ul className="space-y-6">
             {navItems.slice(0, -1).map((item) => (
               <li key={item.label}>
                 <button
                   onClick={() => handleNavClick(item)}
-                  className="flex items-center gap-3 w-full text-left hover:text-red-400 transition">
+                  disabled={item.disabled}
+                  className={`flex items-center gap-3 w-full text-left transition relative ${
+                    item.disabled
+                      ? "text-gray-400 cursor-not-allowed"
+                      : "hover:text-red-400"
+                  }`}>
                   <Image
                     src={item.icon}
                     alt={item.label}
@@ -79,16 +98,22 @@ export default function AsideMenu({
                     className="w-5 h-5"
                   />
                   <span>{item.label}</span>
+
+                  {item.disabled && (
+                    <span className="ml-auto text-xs bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white px-3 py-2 rounded-md">
+                      Coming Soon
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
           </ul>
 
-          {/* Logout stays pinned to bottom */}
+          {/* Logout pinned bottom */}
           <div className="pt-6 border-t border-gray-200">
             <button
               onClick={() => handleNavClick(navItems[navItems.length - 1])}
-              className="flex items-center gap-3 w-full text-left text-[#FF0000] hover:text-[#FF0000] transition">
+              className="flex items-center gap-3 w-full text-left text-[#FF6600] hover:text-[#FF0000] transition">
               <Image
                 src={logOutIcon}
                 alt="Logout"
