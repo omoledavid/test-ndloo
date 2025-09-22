@@ -1,4 +1,3 @@
-// hooks/useUploadImage.ts
 import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -26,19 +25,18 @@ export const useImageUpload = () => {
         }
       );
 
-      // API should return the new image object
       const newImage = response.data?.data;
 
-      // Optimistically update Zustand user state
-    //   if (user && newImage) {
-    //     setUser({
-    //       ...user,
-    //       relationship: {
-    //         ...user.relationship,
-    //         images: [...(user.relationship?.images || []), newImage],
-    //       },
-    //     });
-    //   }
+      // ✅ Corrected update (plural `relationships`)
+      if (user && newImage) {
+        setUser({
+          ...user,
+          relationships: {
+            ...user.relationships,
+            images: [...(user.relationships?.images || []), newImage],
+          },
+        });
+      }
 
       toast.success("Image uploaded successfully!");
       return newImage;

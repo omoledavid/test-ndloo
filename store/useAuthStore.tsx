@@ -15,21 +15,19 @@ interface User {
   password_confirmation: string;
   user?: string;
   phone?: string;
-  relationship?: {
-    images?: [
-      {
-        type?: string;
-        id?: number;
-        attributes?: {
-          path?: string;
-          is_main?: number;
-          name?: string;
-          order?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
-      }
-    ];
+  relationships?: {
+    images?: {
+      type?: string;
+      id?: number;
+      attributes?: {
+        path?: string;
+        is_main?: number;
+        name?: string;
+        order?: number;
+        created_at?: string;
+        updated_at?: string;
+      };
+    }[];
   };
   attribute?: {
     profile_image?: string;
