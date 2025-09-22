@@ -107,7 +107,7 @@ export default function UserProfilePage() {
         ))}
 
         {/* Add image (label triggers file input) */}
-        <label className="w-20 h-20 flex items-center justify-center border-2  border-gray-500 text-gray-800 text-sm rounded-md cursor-pointer">
+        <label className="w-20 h-20 flex items-center justify-center border-2 border-dashed border-gray-500 text-gray-800 text-sm rounded-md cursor-pointer">
           <Image src={addImage} alt="Add" width={24} height={24} />
           <input
             type="file"
@@ -116,7 +116,7 @@ export default function UserProfilePage() {
             onChange={handleAddImage}
             disabled={uploading}
           />
-          Add images
+        
         </label>
       </div>
 
