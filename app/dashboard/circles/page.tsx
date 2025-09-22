@@ -6,11 +6,12 @@ import MyCircleCard from "@/components/dashboard/circles/profileCard";
 import { User } from "@/types/Matches";
 import EmptyState from "@/components/common/emptyState";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 function CirclesPage() {
   const [activeTab, setActiveTab] = useState("matches");
   const [loading, setLoading] = useState(false);
-
+const router = useRouter();
   const { token } = useAuthStore();
   const { circle, fetchCircle } = useCircleStore();
 
@@ -95,8 +96,12 @@ function CirclesPage() {
       ) : users.length === 0 ? (
         <div className="flex flex-col items-center justify-between  gap-2 ">
           <EmptyState />
-          <button className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] py-2 px-12 rounded-xl mt-3  text-white text-center">
-            No Users
+          <button
+            className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] py-2 px-12 rounded-xl mt-3  text-white text-center"
+            onClick={() => {
+            router.push("/dashboard/matches");
+            }}>
+            Go to matches
           </button>
         </div>
       ) : (

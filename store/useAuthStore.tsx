@@ -259,6 +259,7 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         Cookies.remove("auth_token");
+        Cookies.remove("onboarding_progress");
         set({ token: null, tokenExpiry: null, user: null, error: null });
       },
 
