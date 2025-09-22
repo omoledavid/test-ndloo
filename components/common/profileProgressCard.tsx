@@ -30,13 +30,11 @@ export default function ProfileProgressCard() {
 
   return (
     <div className="relative bg-white text-black py-8">
-      {/* Close button top-right */}
+      {/* move to profile */}
       {
         <button
-          onClick={() => {
-            console.log("move to profile");
-          }}
-          aria-label="Close"
+          onClick={() => router.push("/userProfile")}
+          aria-label="profile"
           className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-white/10 transition">
           <LucideArrowRight size={20} />
         </button>
@@ -108,7 +106,7 @@ export default function ProfileProgressCard() {
             <button
               onClick={() => router.push("/dashboard/profile")}
               className="mt-2 px-3 py-1 text-xs bg-neutral-800 text-gray-200 rounded-md hover:bg-neutral-700 transition">
-              {profileCompletion < 100 ? " Complete profile" : "Update Profile"}
+              Complete your profile
             </button>
           )}
         </div>
