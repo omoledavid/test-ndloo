@@ -63,12 +63,11 @@ function ChangePassword() {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col bg-white">
+    <div className="h-dvh w-full flex flex-col bg-white">
       {/* Top header */}
       <div
         className="flex items-center gap-3 p-4 text-black"
-        onClick={() => window.history.back()}
-      >
+        onClick={() => window.history.back()}>
         <LucideArrowLeft size={24} className="cursor-pointer" />
         <p className="text-lg font-medium">Change Password</p>
       </div>
@@ -99,8 +98,7 @@ function ChangePassword() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute cursor-pointer right-3 top-3 text-gray-400"
-            >
+              className="absolute cursor-pointer right-3 top-3 text-gray-400">
               <Image src={eye} alt="eye" className="w-5 h-5" />
             </button>
           </div>
@@ -118,8 +116,7 @@ function ChangePassword() {
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-3 top-3 cursor-pointer text-gray-400"
-            >
+              className="absolute right-3 top-3 cursor-pointer text-gray-400">
               <Image src={eye} alt="eye" className="w-5 h-5" />
             </button>
           </div>
@@ -132,8 +129,7 @@ function ChangePassword() {
           type="submit"
           disabled={loading}
           form="change-password-form"
-          className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer disabled:opacity-50"
-        >
+          className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer disabled:opacity-50">
           {loading ? "Changing..." : "Change Password"}
         </button>
       </div>
