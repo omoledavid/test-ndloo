@@ -14,7 +14,6 @@ type UserAttribute = {
   status: string;
 };
 
-
 type OtherUserAttribute = {
   firstname: string;
   lastname: string;
@@ -105,6 +104,8 @@ export default function ConversationsList({ onSelectConversation }: Props) {
           timeout: 10000, // 10 second timeout
         }
       );
+
+      console.log("fetch conversations", res);
 
       // res.data.data.data.map((a: any) => {
       //   console.log(
@@ -285,10 +286,14 @@ export default function ConversationsList({ onSelectConversation }: Props) {
           // console.log("log resId", recipientId);
 
           const unreadCount =
-            conv.attribute.messages?.filter((msg:Message) => !msg.attribute.is_read).length || 0;
+            conv.attribute.messages?.filter(
+              (msg: Message) => !msg.attribute.is_read
+            ).length || 0;
           const time = lastMessage ? formatTime(lastMessage.created_at) : "";
           const isUnread = unreadCount > 0;
-          const onlineStatus = getOnlineStatus(conv.attribute.auth_user.attribute);
+          const onlineStatus = getOnlineStatus(
+            conv.attribute.auth_user.attribute
+          );
 
           return (
             <div
@@ -311,7 +316,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
                   id: conv.id,
                   recipientId: recipientId,
                   recipientName: `${user.firstname} ${user.lastname}`,
-                  recipientAvatar: user?.profile_image?? null,
+                  recipientAvatar: user?.profile_image ?? null,
                 });
               }}
               onKeyDown={(e) => {

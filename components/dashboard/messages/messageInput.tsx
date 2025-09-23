@@ -69,7 +69,7 @@ export default function MessageInput({
   };
 
   return (
-    <div className="p-3 flex items-center gap-2 bg-white border-t border-gray-200">
+    <div className="p-3 flex items-center gap-2 bg-red-600">
       <input
         value={newMessage}
         onChange={(e) => setNewMessage(e.target.value)}

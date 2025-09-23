@@ -1,12 +1,12 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import Pusher from "pusher-js";
 import axios from "axios";
+import Image from "next/image";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
 import call from "@/public/icons/call.svg";
 import dots from "@/public/icons/3dots.svg";
+import arrowBack from "@/public/icons/arrow-left.svg";
 import { useAuthStore } from "@/store/useAuthStore";
-import Image from "next/image";
 import MessageInput from "./messageInput";
 import { Message } from "@/types/message";
 import { pusherClient } from "@/utils/pusherClient";
@@ -35,12 +35,14 @@ interface ApiResponse {
     };
   };
 }
+
 interface Props {
   token: string;
   conversationId?: number;
   recipientId: number;
   recipientName: string;
   recipientAvatar?: string | null;
+  onBack?: () => void; // 🔑 back handler for mobile
 }
 
 function ChatArea({
@@ -49,6 +51,7 @@ function ChatArea({
   recipientId,
   recipientName,
   recipientAvatar,
+  onBack,
 }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -57,21 +60,19 @@ function ChatArea({
   const { user } = useAuthStore();
   const userId = user?.id;
 
-  // Auto-scroll when messages change
+  // Auto-scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Pusher subscription
   useEffect(() => {
     if (!conversationId) return;
 
     const channel = pusherClient.subscribe("chat-channel");
 
     channel.bind("new-message", (msg: Message & { recipientId: number }) => {
-      // Ignore if it's my own message (already optimistically added)
       if (msg.sender_id === Number(userId)) return;
-
-      // Only add if it belongs to this conversation
       if (msg.recipientId === recipientId || msg.sender_id === Number(userId)) {
         setMessages((prev) =>
           [...prev, msg].sort(
@@ -89,12 +90,10 @@ function ChatArea({
     };
   }, [conversationId, recipientId, userId]);
 
-  // Fetch messages on mount and when conversationId changes
+  // Fetch messages
   useEffect(() => {
     const fetchMessages = async () => {
-      // if (!conversationId || !token) return;
-
-      console.log("God flow");
+      if (!conversationId) return;
 
       try {
         setLoading(true);
@@ -110,11 +109,7 @@ function ChatArea({
           }
         );
 
-        console.log("response", response);
-
         const apiMessages = response.data?.data?.data.messages ?? [];
-
-        console.log("api messages", apiMessages);
 
         const mappedMessages: Message[] = apiMessages
           .map((m: ApiMessage) => ({
@@ -141,7 +136,7 @@ function ChatArea({
     fetchMessages();
   }, [conversationId, token]);
 
-  // Optimistic update when a message is sent
+  // Optimistic update
   const handleMessageSent = (newMsg: Message) => {
     setMessages((prev) =>
       [...prev, newMsg].sort(
@@ -167,39 +162,44 @@ function ChatArea({
 
   return (
     <div
-      className={`flex flex-col ${
-        conversationId ? "h-screen" : "h-full"
-      } bg-gray-50`}>
-      {/* Header */}
-      <div className=" hidden  md:flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Image
-              src={recipientAvatar || "/images/profile.svg"}
-              alt={recipientName}
-              width={40}
-              height={40}
-              className="w-10 h-10 rounded-full object-cover border-2 border-gray-100"
-            />
-            <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+      className={`fixed inset-0 z-[9999] flex flex-col bg-gray-50 pointer-events-auto`}>
+      {/* Header (mobile + desktop) */}
+      <div className="flex items-center p-3 border-b bg-white">
+        {/* Mobile back */}
+        {onBack && (
+          <button
+            onClick={onBack}
+            className="p-2 mr-2 rounded-full hover:bg-gray-100 md:hidden">
+            <Image src={arrowBack} alt="back" />
+          </button>
+        )}
+
+        <div className="flex items-center justify-between w-full">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Image
+                src={recipientAvatar || "/images/profile.svg"}
+                alt={recipientName}
+                width={40}
+                height={40}
+                className="w-10 h-10 rounded-full object-cover border-2 border-gray-100"
+              />
+              <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+            </div>
+            <div>
+              <h3 className="font-semibold text-gray-900">{recipientName}</h3>
+              <p className="text-xs text-gray-500">Online</p>
+            </div>
           </div>
-          <div>
-            <h3 className="font-semibold text-gray-900">{recipientName}</h3>
-            <p className="text-xs text-gray-500">Online</p>
+          <div className="flex items-center gap-4">
+            <Image src={call} alt="call" className="w-6 h-6 cursor-pointer" />
+            <Image src={dots} alt="more" className="w-6 h-6 cursor-pointer" />
           </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <Image src={call} alt="call" className="w-6 h-6 cursor-pointer" />
-          <Image
-            src={dots}
-            alt="more options"
-            className="w-6 h-6 cursor-pointer"
-          />
         </div>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 bg-red-600 overflow-y-auto relative">
+      <div className="flex-1 overflow-y-auto bg-red-600 relative">
         <Image
           src={chatAreaBg}
           alt="chat background"
@@ -250,7 +250,7 @@ function ChatArea({
       </div>
 
       {/* Input */}
-      <div className="border-t border-gray-200 bg-white">
+      <div className=" bg-red-700 z-10">
         <MessageInput
           recipientId={recipientId}
           token={token}
