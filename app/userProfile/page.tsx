@@ -7,6 +7,8 @@ import { LucideArrowLeft, X } from "lucide-react";
 import addImage from "@/public/icons/add-image.svg";
 import editIcon from "@/public/icons/edit-pencil.svg";
 import { useImageUpload } from "@/hooks/useImageUpload";
+import { useRouter } from "next/navigation";
+
 
 // ---- Component ----
 export default function UserProfilePage() {
@@ -16,7 +18,7 @@ export default function UserProfilePage() {
   >("general");
   const [deleting, setDeleting] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
-
+const router = useRouter();
   const { uploadImage, deleteImage } = useImageUpload();
 
   if (loading) {
@@ -151,7 +153,9 @@ export default function UserProfilePage() {
             <p className="text-gray-800 text-sm">{attribute.email}</p>
           </div>
 
-          <button className="bg-gradient-to-r from-[#FF6600] via-red-500 to-[#FF0000] text-white px-3 py-1 rounded-xl text-sm font-medium">
+          <button
+            className="bg-gradient-to-r from-[#FF6600] via-red-500 to-[#FF0000] text-white px-3 py-1 rounded-xl text-sm font-medium"
+            onClick={() => router.push("/update-profile")}>
             Edit{" "}
             <Image
               src={editIcon}
