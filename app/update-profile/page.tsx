@@ -26,7 +26,7 @@ interface ProfileData {
 
 export default function UpdateProfilePage() {
   const router = useRouter();
-  const { user } = useAuthStore(); // get logged-in user (adjust depending on your store)
+  // const { user } = useAuthStore(); // get logged-in user (adjust depending on your store)
 
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
 
