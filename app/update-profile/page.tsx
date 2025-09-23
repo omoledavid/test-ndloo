@@ -121,7 +121,7 @@ function UpdateProfile({ user }: Props) {
     "Bad caller",
   ];
   const socialOptions = ["Sociable", "Introvert", "Extrovert", "Stay at home"];
-  const additionalOptions = ["Ambitious"];
+  //   const additionalOptions = ["Ambitious"];
 
   return (
     <div className="max-w-md mx-auto bg-white min-h-screen">
@@ -153,6 +153,9 @@ function UpdateProfile({ user }: Props) {
 
         {/* Love Language */}
         <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">
+            Love Language
+          </h3>
           <div className="flex flex-wrap gap-2 mb-4">
             {loveLanguageOptions.map((option) => (
               <TagButton
@@ -208,6 +211,9 @@ function UpdateProfile({ user }: Props) {
 
         {/* Communication Style */}
         <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">
+            Communication style
+          </h3>
           <div className="flex flex-wrap gap-2 mb-4">
             {personalityOptions.map((option) => (
               <TagButton
@@ -241,7 +247,7 @@ function UpdateProfile({ user }: Props) {
           </div>
 
           {/* Ambitious tag */}
-          <div className="flex gap-2">
+          {/* <div className="flex gap-2">
             {additionalOptions.map((option) => (
               <TagButton
                 key={option}
@@ -251,7 +257,7 @@ function UpdateProfile({ user }: Props) {
                 variant="red"
               />
             ))}
-          </div>
+          </div> */}
         </div>
 
         {/* Status Messages */}

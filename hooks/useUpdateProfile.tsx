@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { useAuthStore } from "@/store/useAuthStore"; // adjust import path
+import toast from "react-hot-toast";
 
 interface ProfileData {
   general?: {
@@ -40,7 +41,7 @@ interface ApiResponse {
 }
 
 export function useUpdateProfile() {
-  const token = useAuthStore((state) => state.token); // ✅ get token directly
+  const token = useAuthStore((state) => state.token);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<ApiResponse | null>(null);
@@ -67,10 +68,12 @@ export function useUpdateProfile() {
         }
       );
 
+      toast.success(res.data.message || "Profile updated successfully!");
       setData(res.data);
       return res.data;
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
+        toast.error(err.response?.data?.message || "Failed to update profile");
         setError(err.response?.data?.message || "Failed to update profile");
       } else {
         setError("Unexpected error");
