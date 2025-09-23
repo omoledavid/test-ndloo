@@ -1,7 +1,7 @@
 export interface Message {
   id: number;
   sender_id: number;
-  content: string | null;
+  content?: string | null; 
   created_at: string;
-  has_gift: boolean;
+  has_gift?: boolean;
 }

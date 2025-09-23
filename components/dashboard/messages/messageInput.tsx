@@ -8,11 +8,11 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { Message } from "@/types/message";
 import GiftModal from "../matches/giftModal";
 import { useSendMessage } from "@/hooks/useSendMessage";
-
+import { Messagelocal } from "./chat";
 interface Props {
   recipientId: number;
   token: string;
-  onMessageSent: (msg: Message) => void;
+  onMessageSent: (msg: Messagelocal) => void;
 }
 
 export default function MessageInput({
@@ -30,16 +30,17 @@ export default function MessageInput({
    if (!newMessage.trim()) return;
 
    // optimistic UI
-   const tempMsg: Message = {
+   const tempMsg: Messagelocal = {
      id: Date.now(),
      sender_id: Number(user?.id),
      content: newMessage,
+     has_gift: false,
      created_at: new Date().toISOString(),
    };
    onMessageSent(tempMsg);
    setNewMessage("");
 
-   const msg = await sendMessage(recipientId, tempMsg.content, token);
+   const msg = await sendMessage(recipientId, tempMsg.content ?? "", token!);
    if (msg) {
      console.log("Message sent:", msg);
    } else {
