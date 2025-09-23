@@ -7,6 +7,7 @@ import giftIcon from "@/public/icons/gift.svg";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Message } from "@/types/message";
 import GiftModal from "../matches/giftModal";
+import { useSendMessage } from "@/hooks/useSendMessage";
 
 interface Props {
   recipientId: number;
@@ -20,54 +21,37 @@ export default function MessageInput({
   onMessageSent,
 }: Props) {
   const [newMessage, setNewMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+  // const [loading, setLoading] = useState(false);
   const [showGiftModal, setShowGiftModal] = useState(false);
   const { user } = useAuthStore();
   const userId = Number(user?.id);
+   const { sendMessage, loading, error } = useSendMessage();
+ const handleSend = async () => {
+   if (!newMessage.trim()) return;
 
-  const sendMessage = async () => {
-    if (!newMessage.trim() || loading) return;
+   // optimistic UI
+   const tempMsg: Message = {
+     id: Date.now(),
+     sender_id: Number(user?.id),
+     content: newMessage,
+     created_at: new Date().toISOString(),
+   };
+   onMessageSent(tempMsg);
+   setNewMessage("");
 
-    setLoading(true);
+   const msg = await sendMessage(recipientId, tempMsg.content, token);
+   if (msg) {
+     console.log("Message sent:", msg);
+   } else {
+     console.error("Message failed:", error);
+   }
+ };
 
-    const msg: Message = {
-      id: Date.now(), // temporary id for optimistic UI
-      sender_id: userId,
-      content: newMessage,
-      created_at: new Date().toISOString(),
-    };
-
-    // Optimistic update
-    onMessageSent(msg);
-    setNewMessage("");
-
-    try {
-      const response = await axios.post("/api/messages/send", {
-        recipientId,
-        content: msg.content,
-        token,
-      });
-
-      console.log("Message saved + broadcasted:", response.data);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        const axiosError = error as AxiosError<{ message?: string }>;
-        console.error(
-          "Send failed:",
-          axiosError.response?.data?.message || axiosError.message
-        );
-      } else {
-        console.error("Unexpected error:", error);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      sendMessage();
+      handleSend();
     }
   };
 
@@ -81,7 +65,7 @@ export default function MessageInput({
           onKeyDown={handleKeyDown}
           disabled={loading}
           placeholder="Type a message..."
-          className="border border-gray-300 rounded-2xl flex-1 px-4 py-2 text-sm text-white focus:ring-2 focus:ring-red-600 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+          className="border border-gray-300 bg-white rounded-2xl flex-1 px-4 py-2 text-sm text-black focus:ring-2 focus:ring-red-600 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
         />
 
         {/* Gift button */}
@@ -93,7 +77,7 @@ export default function MessageInput({
 
         {/* Send button */}
         <button
-          onClick={sendMessage}
+          onClick={handleSend}
           disabled={loading}
           className="bg-red-500 hover:bg-red-600 cursor-pointer rounded-full text-white flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed w-10 h-10">
           {loading ? (
