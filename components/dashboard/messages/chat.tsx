@@ -11,16 +11,51 @@ import MessageInput from "./messageInput";
 import { Message } from "@/types/message";
 import { pusherClient } from "@/utils/pusherClient";
 
-interface ApiMessage {
+export interface Gift {
+  id: number;
+  name: string;
+  image_url: string;
+  animation_url: string;
+  description: string;
+  price: string;
+  formatted_price: string;
+  category: string;
+  is_active: boolean;
+  popularity_score: number;
+  slug: string;
+}
+
+export interface Sender {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  profile_image: string;
+  age?: number;
+  sex?: string;
+}
+
+export interface ApiMessage {
   id: number;
   attribute: {
     sender_id: number;
-    content: string;
+    content: string | null;
     created_at: string;
+    has_gift: boolean;
+    gift_cost?: string | null;
+    gift_id?: number | null;
+  };
+  relationships: {
+    gift?: {
+      attribute: Gift;
+    } | null;
+    sender: {
+      attribute: Sender;
+    };
   };
 }
 
-interface ApiResponse {
+export interface ApiResponse {
   status: string;
   message: string;
   data: {
@@ -34,6 +69,16 @@ interface ApiResponse {
       };
     };
   };
+}
+
+// Message type used in state
+export interface Messagelocal {
+  id: number;
+  sender_id: number;
+  content: string | null;
+  created_at: string;
+  has_gift: boolean;
+  gift?: Gift;
 }
 
 interface Props {
@@ -53,7 +98,7 @@ function ChatArea({
   recipientAvatar,
   onBack,
 }: Props) {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Messagelocal[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -71,7 +116,7 @@ function ChatArea({
 
     const channel = pusherClient.subscribe("chat-channel");
 
-    channel.bind("new-message", (msg: Message & { recipientId: number }) => {
+    channel.bind("new-message", (msg: Messagelocal & { recipientId: number }) => {
       if (msg.sender_id === Number(userId)) return;
       if (msg.recipientId === recipientId || msg.sender_id === Number(userId)) {
         setMessages((prev) =>
@@ -109,15 +154,25 @@ function ChatArea({
           }
         );
 
+        console.log("✅ Fetch messages response:", response.data);
+
         const apiMessages = response.data?.data?.data.messages ?? [];
 
-        const mappedMessages: Message[] = apiMessages
+        const mappedMessages: Messagelocal[] = apiMessages
           .map((m: ApiMessage) => ({
             id: m.id,
             sender_id: m.attribute.sender_id,
             content: m.attribute.content,
             created_at: m.attribute.created_at,
+            has_gift: m.attribute.has_gift,
+            gift:
+              m.attribute.has_gift && m.relationships.gift
+                ? {
+                    ...m.relationships.gift.attribute,
+                  }
+                : undefined,
           }))
+
           .sort(
             (a, b) =>
               new Date(a.created_at).getTime() -
@@ -137,7 +192,7 @@ function ChatArea({
   }, [conversationId, token]);
 
   // Optimistic update
-  const handleMessageSent = (newMsg: Message) => {
+  const handleMessageSent = (newMsg: Messagelocal) => {
     setMessages((prev) =>
       [...prev, newMsg].sort(
         (a, b) =>
@@ -231,7 +286,23 @@ function ChatArea({
                       ? "bg-[#CC5200] text-white"
                       : "bg-white text-gray-800 border border-gray-100"
                   }`}>
-                  <div className="text-sm break-words">{message.content}</div>
+                  {message.has_gift && message.gift ? (
+                    <div className="flex  items-center">
+                      <Image
+                        src={message.gift.image_url}
+                        alt={message.gift.name}
+                        width={30}
+                        height={30}
+                        className="rounded-lg"
+                      />
+                      <p className="mt-2 text-center font-medium">
+                        {message.gift.name}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="text-sm break-words">{message.content}</div>
+                  )}
+
                   {showTime && (
                     <div
                       className={`text-xs mt-1 ${
