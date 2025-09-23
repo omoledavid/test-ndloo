@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUpdateProfile } from "@/hooks/useUpdateProfile";
+import { useAuthStore } from "@/store/useAuthStore"; // assuming you store token/user here
 
 interface ProfileData {
   general: {
@@ -23,43 +24,46 @@ interface ProfileData {
   };
 }
 
-interface User {
-  id: number;
-  firstname: string;
-  lastname: string;
-  email: string;
-  profile_data: ProfileData;
-}
-
-interface Props {
-  user: User;
-}
-
-function UpdateProfile({ user }: Props) {
+export default function UpdateProfilePage() {
   const router = useRouter();
+  const { user } = useAuthStore(); // get logged-in user (adjust depending on your store)
 
-  const [profileData, setProfileData] = useState<ProfileData>({
-    ...user?.profile_data,
-  });
+  const [profileData, setProfileData] = useState<ProfileData | null>(null);
 
-  // use our hook
   const { updateProfile, loading, error, success } = useUpdateProfile();
+
+  //   useEffect(() => {
+  //     if (user?.profile_data) {
+  //       setProfileData(user.profile_data as ProfileData);
+  //     }
+  //   }, [user]);
 
   const handleTagSelect = (
     section: keyof ProfileData,
     field: string,
     value: string
   ) => {
-    setProfileData((prev) => ({
-      ...prev,
-      [section]: { ...prev[section], [field]: value },
-    }));
+    setProfileData((prev) =>
+      prev
+        ? {
+            ...prev,
+            [section]: { ...prev[section], [field]: value },
+          }
+        : null
+    );
   };
 
   const handleSubmit = async () => {
-    await updateProfile(profileData);
+    if (profileData) {
+      await updateProfile(profileData);
+    }
   };
 
+  if (!profileData) {
+    return <div className="p-4">Loading profile...</div>;
+  }
+
+  // ---- Tag Button component ----
   const TagButton = ({
     label,
     isSelected,
@@ -95,7 +99,7 @@ function UpdateProfile({ user }: Props) {
     );
   };
 
-  // Options
+  // ---- Options ----
   const religionOptions = [
     "Christianity",
     "Islam",
@@ -120,7 +124,6 @@ function UpdateProfile({ user }: Props) {
     "Bad caller",
   ];
   const socialOptions = ["Sociable", "Introvert", "Extrovert", "Stay at home"];
-  //   const additionalOptions = ["Ambitious"];
 
   return (
     <div className="max-w-md mx-auto bg-white min-h-screen">
@@ -143,7 +146,7 @@ function UpdateProfile({ user }: Props) {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData?.lifestyle?.religion === option}
+                isSelected={profileData.lifestyle.religion === option}
                 onClick={() => handleTagSelect("lifestyle", "religion", option)}
               />
             ))}
@@ -160,7 +163,7 @@ function UpdateProfile({ user }: Props) {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData?.personality?.love_language === option}
+                isSelected={profileData.personality.love_language === option}
                 onClick={() =>
                   handleTagSelect("personality", "love_language", option)
                 }
@@ -168,11 +171,12 @@ function UpdateProfile({ user }: Props) {
             ))}
           </div>
 
-          {/* Money, Sex, Romance row */}
+          {/* Money, Sex, Romance */}
           <div className="flex gap-2 mb-4">
+            <h3 className="sr-only">Interests</h3>
             <TagButton
               label="Money"
-              isSelected={profileData?.personality?.interests === "Money"}
+              isSelected={profileData.personality.interests === "Money"}
               onClick={() =>
                 handleTagSelect("personality", "interests", "Money")
               }
@@ -180,12 +184,12 @@ function UpdateProfile({ user }: Props) {
             />
             <TagButton
               label="Sex"
-              isSelected={profileData?.personality?.interests === "Sex"}
+              isSelected={profileData.personality.interests === "Sex"}
               onClick={() => handleTagSelect("personality", "interests", "Sex")}
             />
             <TagButton
               label="Romance"
-              isSelected={profileData?.personality?.interests === "Romance"}
+              isSelected={profileData.personality.interests === "Romance"}
               onClick={() =>
                 handleTagSelect("personality", "interests", "Romance")
               }
@@ -201,7 +205,7 @@ function UpdateProfile({ user }: Props) {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData?.lifestyle?.smoking === option}
+                isSelected={profileData.lifestyle.smoking === option}
                 onClick={() => handleTagSelect("lifestyle", "smoking", option)}
               />
             ))}
@@ -218,7 +222,7 @@ function UpdateProfile({ user }: Props) {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData?.personality?.zodiac_sign === option}
+                isSelected={profileData.personality.zodiac_sign === option}
                 onClick={() =>
                   handleTagSelect("personality", "zodiac_sign", option)
                 }
@@ -237,26 +241,13 @@ function UpdateProfile({ user }: Props) {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData?.general?.working_status === option}
+                isSelected={profileData.general.working_status === option}
                 onClick={() =>
                   handleTagSelect("general", "working_status", option)
                 }
               />
             ))}
           </div>
-
-          {/* Ambitious tag */}
-          {/* <div className="flex gap-2">
-            {additionalOptions.map((option) => (
-              <TagButton
-                key={option}
-                label={option}
-                isSelected={profileData?.general?.height === option}
-                onClick={() => handleTagSelect("general", "height", option)}
-                variant="red"
-              />
-            ))}
-          </div> */}
         </div>
 
         {/* Status Messages */}
@@ -284,5 +275,3 @@ function UpdateProfile({ user }: Props) {
     </div>
   );
 }
-
-export default UpdateProfile;
