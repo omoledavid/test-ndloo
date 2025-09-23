@@ -1,6 +1,9 @@
 "use client";
+
 import React, { useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 
 interface ProfileData {
   general: {
@@ -31,16 +34,17 @@ interface User {
 interface Props {
   user: User;
   token: string;
-  onBack: () => void;
 }
 
-const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
+const UpdateProfile: React.FC<Props> = ({ user, token }) => {
+  const router = useRouter();
+
   const [profileData, setProfileData] = useState<ProfileData>({
     ...user?.profile_data,
   });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+
+  // use our hook
+  const { updateProfile, loading, error, success } = useUpdateProfile();
 
   const handleTagSelect = (
     section: keyof ProfileData,
@@ -54,19 +58,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
   };
 
   const handleSubmit = async () => {
-    setLoading(true);
-    setError(null);
-    setSuccess(null);
-
-    // Simulate API call
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      setSuccess("Profile updated successfully!");
-    } catch (err) {
-      setError("Failed to update profile.");
-    } finally {
-      setLoading(false);
-    }
+    await updateProfile(profileData);
   };
 
   const TagButton = ({
@@ -104,6 +96,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
     );
   };
 
+  // Options
   const religionOptions = [
     "Christianity",
     "Islam",
@@ -122,17 +115,12 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
   const smokingOptions = ["Never", "Socially", "Regularly"];
   const drinkingOptions = ["Never", "Socially", "Regularly"];
   const personalityOptions = [
-    "Big texted",
+    "Big texter",
     "Phone caller",
     "Bad texter",
     "Bad caller",
   ];
-  const socialOptions = [
-    "Sociatable",
-    "Introvert",
-    "Extrovert",
-    "Stay at home",
-  ];
+  const socialOptions = ["Sociable", "Introvert", "Extrovert", "Stay at home"];
   const additionalOptions = ["Ambitious"];
 
   return (
@@ -140,7 +128,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
       {/* Header */}
       <div className="flex items-center p-4 border-b">
         <button
-          onClick={onBack}
+          onClick={() => router.push("/userProfile")}
           className="p-2 mr-2 rounded-full hover:bg-gray-100">
           <ArrowLeft size={24} className="text-gray-600" />
         </button>
@@ -156,7 +144,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.lifestyle.religion === option}
+                isSelected={profileData?.lifestyle?.religion === option}
                 onClick={() => handleTagSelect("lifestyle", "religion", option)}
               />
             ))}
@@ -170,7 +158,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.personality.love_language === option}
+                isSelected={profileData?.personality?.love_language === option}
                 onClick={() =>
                   handleTagSelect("personality", "love_language", option)
                 }
@@ -182,7 +170,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
           <div className="flex gap-2 mb-4">
             <TagButton
               label="Money"
-              isSelected={profileData.personality.interests === "Money"}
+              isSelected={profileData?.personality?.interests === "Money"}
               onClick={() =>
                 handleTagSelect("personality", "interests", "Money")
               }
@@ -190,12 +178,12 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
             />
             <TagButton
               label="Sex"
-              isSelected={profileData.personality.interests === "Sex"}
+              isSelected={profileData?.personality?.interests === "Sex"}
               onClick={() => handleTagSelect("personality", "interests", "Sex")}
             />
             <TagButton
               label="Romance"
-              isSelected={profileData.personality.interests === "Romance"}
+              isSelected={profileData?.personality?.interests === "Romance"}
               onClick={() =>
                 handleTagSelect("personality", "interests", "Romance")
               }
@@ -211,7 +199,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.lifestyle.smoking === option}
+                isSelected={profileData?.lifestyle?.smoking === option}
                 onClick={() => handleTagSelect("lifestyle", "smoking", option)}
               />
             ))}
@@ -225,7 +213,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.personality.zodiac_sign === option}
+                isSelected={profileData?.personality?.zodiac_sign === option}
                 onClick={() =>
                   handleTagSelect("personality", "zodiac_sign", option)
                 }
@@ -244,7 +232,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.general.working_status === option}
+                isSelected={profileData?.general?.working_status === option}
                 onClick={() =>
                   handleTagSelect("general", "working_status", option)
                 }
@@ -258,7 +246,7 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.general.height === option}
+                isSelected={profileData?.general?.height === option}
                 onClick={() => handleTagSelect("general", "height", option)}
                 variant="red"
               />
@@ -286,8 +274,6 @@ const UpdateProfile: React.FC<Props> = ({ user, token, onBack }) => {
             className="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white py-3 rounded-lg text-lg font-medium hover:from-red-600 hover:to-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
             {loading ? "Updating..." : "Continue"}
           </button>
-
-
         </div>
       </div>
     </div>
