@@ -33,7 +33,6 @@ interface User {
 
 interface Props {
   user: User;
-  token: string;
 }
 
 function UpdateProfile({ user }: Props) {
