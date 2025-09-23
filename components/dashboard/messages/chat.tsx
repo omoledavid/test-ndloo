@@ -250,7 +250,7 @@ function ChatArea({
       </div>
 
       {/* Input */}
-      <div className=" bg-red-700 z-10">
+      <div className=" bg-red-600 z-10">
         <MessageInput
           recipientId={recipientId}
           token={token}

@@ -76,7 +76,7 @@ export default function MessageInput({
         onKeyDown={handleKeyDown}
         disabled={loading}
         placeholder="Type a message..."
-        className="border border-gray-300 rounded-2xl flex-1 px-4 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-red-600 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+        className="border border-gray-300 rounded-2xl flex-1 px-4 py-2 text-sm text-white focus:ring-2 focus:ring-red-600 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
       />
 
       <button

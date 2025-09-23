@@ -8,6 +8,7 @@ import { ConversationSelection } from "@/types/Conversation";
 import Image from "next/image";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
 import Pusher from "pusher-js";
+import { createPortal } from "react-dom";
 
 function MessagesPage() {
   const { token } = useAuthStore();
@@ -75,18 +76,20 @@ function MessagesPage() {
       )}
 
       {/* Fullscreen chat overlay (blocks clicks to layout & bottom nav) */}
-      {selectedConversation && (
-        <div className="fixed inset-0 z-50 bg-white pointer-events-auto">
-          <ChatArea
-            token={token!}
-            conversationId={selectedConversation.id}
-            recipientId={selectedConversation.recipientId}
-            recipientName={selectedConversation.recipientName}
-            recipientAvatar={selectedConversation.recipientAvatar}
-            onBack={handleBack}
-          />
-        </div>
-      )}
+      {selectedConversation &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] bg-white pointer-events-auto">
+            <ChatArea
+              token={token!}
+              conversationId={selectedConversation.id}
+              recipientId={selectedConversation.recipientId}
+              recipientName={selectedConversation.recipientName}
+              recipientAvatar={selectedConversation.recipientAvatar}
+              onBack={handleBack}
+            />
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
