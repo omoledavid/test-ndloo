@@ -36,7 +36,7 @@ interface Props {
   token: string;
 }
 
-const UpdateProfile: React.FC<Props> = ({ user, token }) => {
+function UpdateProfile({ user }: Props) {
   const router = useRouter();
 
   const [profileData, setProfileData] = useState<ProfileData>({
@@ -278,6 +278,6 @@ const UpdateProfile: React.FC<Props> = ({ user, token }) => {
       </div>
     </div>
   );
-};
+}
 
 export default UpdateProfile;
