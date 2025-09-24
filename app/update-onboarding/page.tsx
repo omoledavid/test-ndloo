@@ -1,0 +1,276 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useUpdateProfile } from "@/hooks/useUpdateProfile";
+import { useAuthStore } from "@/store/useAuthStore";
+
+interface ProfileData {
+  general: {
+    height: string;
+    preferred_language: string;
+    working_status: string;
+  };
+  personality: {
+    interests: string;
+    love_language: string;
+    zodiac_sign: string;
+  };
+  lifestyle: {
+    smoking: string;
+    drinking: string;
+    religion: string;
+  };
+}
+
+export default function UpdateOnboardingPage() {
+  const router = useRouter();
+  const { user } = useAuthStore();
+
+  const [profileData, setProfileData] = useState<ProfileData | null>(null);
+
+  const { updateProfile, loading, error, success } = useUpdateProfile();
+
+  useEffect(() => {
+    if (user?.attribute?.profile_data) {
+      setProfileData(user?.attribute.profile_data as ProfileData);
+    }
+  }, [user]);
+
+  const handleTagSelect = (
+    section: keyof ProfileData,
+    field: string,
+    value: string
+  ) => {
+    setProfileData((prev) =>
+      prev
+        ? {
+            ...prev,
+            [section]: { ...prev[section], [field]: value },
+          }
+        : null
+    );
+  };
+
+  const handleSubmit = async () => {
+    if (profileData) {
+      await updateProfile(profileData);
+    }
+  };
+
+  if (!profileData) {
+    return <div className="p-4">Loading profile...</div>;
+  }
+
+  // ---- Tag Button component ----
+  const TagButton = ({
+    label,
+    isSelected,
+    onClick,
+    variant = "default",
+  }: {
+    label: string;
+    isSelected: boolean;
+    onClick: () => void;
+    variant?: "default" | "red" | "blue";
+  }) => {
+    let baseClasses =
+      "px-4 py-2 rounded-full text-sm font-medium transition-colors border ";
+
+    if (variant === "red") {
+      baseClasses += isSelected
+        ? "bg-red-500 text-white border-red-500"
+        : "bg-white text-gray-700 border-gray-200 hover:border-red-300";
+    } else if (variant === "blue") {
+      baseClasses += isSelected
+        ? "bg-blue-500 text-white border-blue-500"
+        : "bg-white text-gray-700 border-gray-200 hover:border-blue-300";
+    } else {
+      baseClasses += isSelected
+        ? "bg-orange-100 text-orange-700 border-orange-300"
+        : "bg-white text-gray-700 border-gray-200 hover:border-orange-300";
+    }
+
+    return (
+      <button type="button" onClick={onClick} className={baseClasses}>
+        {label}
+      </button>
+    );
+  };
+
+  // ---- Options ----
+  const religionOptions = [
+    "Christianity",
+    "Islam",
+    "Judaism",
+    "Hinduism",
+    "Buddhism",
+    "Other",
+    "None",
+  ];
+  const loveLanguageOptions = [
+    "Gestures",
+    "Gifts",
+    "Compliments",
+    "Time together",
+  ];
+  const smokingOptions = ["Never", "Socially", "Regularly"];
+  const drinkingOptions = ["Never", "Socially", "Regularly"];
+  const personalityOptions = [
+    "Big texter",
+    "Phone caller",
+    "Bad texter",
+    "Bad caller",
+  ];
+  const socialOptions = ["Sociable", "Introvert", "Extrovert", "Stay at home"];
+
+  return (
+    <div className="max-w-md mx-auto bg-white min-h-screen">
+      {/* Header */}
+      <div className="flex items-center p-4 border-b cursor-pointer">
+        <button
+          onClick={() => router.push("/userProfile")}
+          className="p-2 mr-2 rounded-full hover:bg-gray-100">
+          <ArrowLeft size={24} className="text-black cursor-pointer" />
+        </button>
+        <h2 className="text-xl font-semibold text-gray-900">Update Profile</h2>
+      </div>
+
+      <div className="p-4 space-y-6">
+        {/* Religion */}
+        <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">Religion</h3>
+          <div className="flex flex-wrap gap-2">
+            {religionOptions.map((option) => (
+              <TagButton
+                key={option}
+                label={option}
+                isSelected={profileData.lifestyle.religion === option}
+                onClick={() => handleTagSelect("lifestyle", "religion", option)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Love Language */}
+        <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">
+            Love Language
+          </h3>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {loveLanguageOptions.map((option) => (
+              <TagButton
+                key={option}
+                label={option}
+                isSelected={profileData.personality.love_language === option}
+                onClick={() =>
+                  handleTagSelect("personality", "love_language", option)
+                }
+              />
+            ))}
+          </div>
+
+          {/* Money, Sex, Romance */}
+          <div className="flex gap-2 mb-4">
+            <TagButton
+              label="Money"
+              isSelected={profileData.personality.interests === "Money"}
+              onClick={() =>
+                handleTagSelect("personality", "interests", "Money")
+              }
+              variant="red"
+            />
+            <TagButton
+              label="Sex"
+              isSelected={profileData.personality.interests === "Sex"}
+              onClick={() => handleTagSelect("personality", "interests", "Sex")}
+            />
+            <TagButton
+              label="Romance"
+              isSelected={profileData.personality.interests === "Romance"}
+              onClick={() =>
+                handleTagSelect("personality", "interests", "Romance")
+              }
+            />
+          </div>
+        </div>
+
+        {/* Smoking */}
+        <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">Smoking</h3>
+          <div className="flex flex-wrap gap-2">
+            {smokingOptions.map((option) => (
+              <TagButton
+                key={option}
+                label={option}
+                isSelected={profileData.lifestyle.smoking === option}
+                onClick={() => handleTagSelect("lifestyle", "smoking", option)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Communication Style */}
+        <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">
+            Communication style
+          </h3>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {personalityOptions.map((option) => (
+              <TagButton
+                key={option}
+                label={option}
+                isSelected={profileData.personality.zodiac_sign === option}
+                onClick={() =>
+                  handleTagSelect("personality", "zodiac_sign", option)
+                }
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Social Life Style */}
+        <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">
+            Social life style
+          </h3>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {socialOptions.map((option) => (
+              <TagButton
+                key={option}
+                label={option}
+                isSelected={profileData.general.working_status === option}
+                onClick={() =>
+                  handleTagSelect("general", "working_status", option)
+                }
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Status Messages */}
+        {error && (
+          <div className="p-3 bg-red-100 border border-red-300 text-red-700 rounded-lg">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="p-3 bg-green-100 border border-green-300 text-green-700 rounded-lg">
+            {success}
+          </div>
+        )}
+
+        {/* Continue Button */}
+        <div className="pt-4">
+          <button
+            onClick={handleSubmit}
+            disabled={loading}
+            className="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white py-3 rounded-lg text-lg font-medium hover:from-red-600 hover:to-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            {loading ? "Updating..." : "Continue"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

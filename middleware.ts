@@ -7,27 +7,37 @@ export function middleware(req: NextRequest) {
   const progress = Number(req.cookies.get("onboarding_progress")?.value || 0);
   const { pathname } = req.nextUrl;
 
-  // guest protection
-  if (!token && pathname.startsWith("/dashboard")) {
-    return NextResponse.redirect(new URL("/login", req.url));
+  // define routes
+  const authPages = [
+    "/login",
+    "/createaccount",
+    "/verifyEmail",
+    "/forgot-password",
+    "/reset-password",
+  ];
+  const dashboardRoot = "/dashboard";
+  const onboardingPath = "/dashboard/onboarding";
+
+  // guest protection: block dashboard for unauthenticated users
+  if (!token && pathname.startsWith(dashboardRoot)) {
+    if (pathname !== "/login") {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
   }
 
-  // block auth pages if logged in
-  if (
-    token &&
-    ["/login", "/createaccount", "/verifyEmail"].includes(pathname)
-  ) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+  // block auth pages for logged-in users
+  if (token && authPages.includes(pathname)) {
+    return NextResponse.redirect(new URL(dashboardRoot, req.url));
   }
 
-  // root redirect
+  // redirect logged-in users from root → dashboard
   if (token && pathname === "/") {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+    return NextResponse.redirect(new URL(dashboardRoot, req.url));
   }
 
-  // onboarding enforcement
-  if (token && progress < 50 && pathname !== "/dashboard/onboarding") {
-    return NextResponse.redirect(new URL("/dashboard/onboarding", req.url));
+  // onboarding enforcement (only for logged-in users not yet finished)
+  if (token && progress < 50 && pathname !== onboardingPath) {
+    return NextResponse.redirect(new URL(onboardingPath, req.url));
   }
 
   return NextResponse.next();
@@ -35,10 +45,12 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/",
-    "/dashboard/:path*",
+    "/", // root
+    "/dashboard/:path*", // all dashboard routes
     "/login",
     "/createaccount",
     "/verifyEmail",
+    "/forgot-password",
+    "/reset-password",
   ],
 };

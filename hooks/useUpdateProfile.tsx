@@ -68,6 +68,8 @@ export function useUpdateProfile() {
         }
       );
 
+      console.log("Update profile response:", res.data);
+
       toast.success(res.data.message || "Profile updated successfully!");
       setData(res.data);
       return res.data;
