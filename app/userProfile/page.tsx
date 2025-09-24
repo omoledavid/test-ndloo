@@ -88,7 +88,7 @@ const router = useRouter();
       <div className="relative">
         <div
           className="text-black flex items-center gap-3 py-4 px-2 "
-          onClick={() => window.history.back()}>
+          onClick={() =>router.push("/dashboard/more")}>
           <LucideArrowLeft size={24} className=" cursor-pointer" />
           <p>Profile</p>
         </div>
