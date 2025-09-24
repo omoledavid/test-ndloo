@@ -2,7 +2,6 @@
 
 import useOnboardingStore from "@/store/useOnboardingStore";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { AxiosError } from "axios";
@@ -10,7 +9,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 
 const useOnboarding = () => {
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+
   const {
     intention,
     setIntention,
@@ -59,7 +58,7 @@ const useOnboarding = () => {
         console.log(`${key}:`, val);
       }
 
-      const res = await axios.post(
+      await axios.post(
         "https://dev-api.ndloo.com/api/v1/user/profile",
         formData,
         {

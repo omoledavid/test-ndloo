@@ -13,7 +13,7 @@ export default function Congratulations() {
       setSubmitting(true);
       const success = await submitForm();
       if (success) {
-        router.push("/dashboard");
+        router.push("/update-onboarding");
       }
     } finally {
       setSubmitting(false);
@@ -34,7 +34,7 @@ export default function Congratulations() {
         onClick={handleFinish}
         disabled={submitting || loading}
         className="w-full">
-        {submitting || loading ? "Saving..." : "Continue to Dashboard"}
+        {submitting || loading ? "Saving..." : "Complete Profile"}
       </Button>
     </div>
   );

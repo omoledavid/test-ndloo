@@ -104,7 +104,7 @@ export default function ProfileProgressCard() {
 
           {profileCompletion < 100 && (
             <button
-              onClick={() => router.push("/dashboard/profile")}
+              onClick={() => router.push("/update-profile")}
               className="mt-2 px-3 py-1 text-xs bg-neutral-800 text-gray-200 rounded-md hover:bg-neutral-700 transition">
               Complete your profile
             </button>

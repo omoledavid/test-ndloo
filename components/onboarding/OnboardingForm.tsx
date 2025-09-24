@@ -40,24 +40,6 @@ export default function OnboardingForm() {
     localStorage.setItem("onboarding", JSON.stringify(onboarding));
   }, [onboarding]);
 
-  // const handleSubmit = async () => {
-  //   try {
-  //     const formData = new FormData();
-  //     formData.append("intentions", onboarding.intentions || "");
-  //     formData.append("dateOfBirth", onboarding.dateOfBirth || "");
-  //     if (onboarding.image) {
-  //       formData.append("image", onboarding.image);
-  //     }
-
-  //     await axios.post("/api/onboarding", formData, {
-  //       headers: { "Content-Type": "multipart/form-data" },
-  //     });
-
-  //     console.log(" Onboarding data submitted:", onboarding);
-  //   } catch (error) {
-  //     console.error(" Error submitting onboarding data", error);
-  //   }
-  // };
 
   return (
     <div className="w-full py-8 lg:px-9 px-6">
