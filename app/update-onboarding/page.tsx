@@ -17,7 +17,7 @@ interface ProfileData {
   personality: {
     interests: string;
     love_language: string;
-    zodiac_sign: string;
+    social_life_style: string;
     communication_style?: string;
   };
   lifestyle: {
@@ -316,7 +316,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Social Life Style"
           options={socialOptions}
-          value={profileData?.personality?.zodiac_sign}
+          value={profileData?.personality?.social_life_style || "" }
           onSelect={(val) =>
             handleTagSelect("personality", "social_life_style", val)
           }
