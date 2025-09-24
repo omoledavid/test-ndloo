@@ -222,7 +222,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Religion"
           options={religionOptions}
-          value={profileData.lifestyle.religion}
+          value={profileData?.lifestyle?.religion}
           onSelect={(val) => handleTagSelect("lifestyle", "religion", val)}
         />
 
@@ -230,7 +230,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Love Language"
           options={loveLanguageOptions}
-          value={profileData.personality.love_language}
+          value={profileData?.personality?.love_language}
           onSelect={(val) =>
             handleTagSelect("personality", "love_language", val)
           }
@@ -240,7 +240,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Interests"
           options={["Money", "Sex", "Romance"]}
-          value={profileData.personality.interests}
+          value={profileData?.personality?.interests}
           onSelect={(val) => handleTagSelect("personality", "interests", val)}
         />
 
@@ -248,7 +248,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Smoking"
           options={smokingOptions}
-          value={profileData.lifestyle.smoking}
+          value={profileData?.lifestyle?.smoking}
           onSelect={(val) => handleTagSelect("lifestyle", "smoking", val)}
         />
 
@@ -256,7 +256,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Drinking"
           options={drinkingOptions}
-          value={profileData.lifestyle.drinking}
+          value={profileData?.lifestyle?.drinking}
           onSelect={(val) => handleTagSelect("lifestyle", "drinking", val)}
         />
 
@@ -264,7 +264,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Height"
           options={heightOptions}
-          value={profileData.general.height}
+          value={profileData?.general?.height}
           onSelect={(val) => handleTagSelect("general", "height", val)}
         />
 
@@ -272,7 +272,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Preferred Language"
           options={languageOptions}
-          value={profileData.general.preferred_language}
+          value={profileData?.general?.preferred_language}
           onSelect={(val) =>
             handleTagSelect("general", "preferred_language", val)
           }
@@ -282,7 +282,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Work Status"
           options={workOptions}
-          value={profileData.general.working_status}
+          value={profileData?.general?.working_status}
           onSelect={(val) => handleTagSelect("general", "working_status", val)}
         />
 
@@ -290,7 +290,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Education"
           options={educationOptions}
-          value={profileData.general.education || ""}
+          value={profileData?.general?.education || ""}
           onSelect={(val) => handleTagSelect("general", "education", val)}
         />
 
@@ -316,7 +316,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Social Life Style"
           options={socialOptions}
-          value={profileData.personality.zodiac_sign}
+          value={profileData?.personality?.zodiac_sign}
           onSelect={(val) =>
             handleTagSelect("personality", "social_life_style", val)
           }
