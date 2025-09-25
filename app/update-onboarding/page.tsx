@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-// import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 import { useAuthStore } from "@/store/useAuthStore";
 import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
+
 interface ProfileData {
   general: {
     height: string;
@@ -28,90 +28,110 @@ interface ProfileData {
   };
 }
 
+// ✅ Provide sensible defaults instead of null
+const initialProfileData: ProfileData = {
+  general: {
+    height: "",
+    preferred_language: "",
+    working_status: "",
+    education: "",
+  },
+  personality: {
+    interests: "",
+    love_language: "",
+    social_life_style: "",
+    communication_style: "",
+  },
+  lifestyle: {
+    smoking: "",
+    drinking: "",
+    religion: "",
+    pets: "",
+  },
+};
+
 export default function UpdateOnboardingPage() {
   const router = useRouter();
   const { user, token } = useAuthStore();
-  const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const [profileData, setProfileData] =
+    useState<ProfileData>(initialProfileData);
   const [loading, setLoading] = useState(false);
-  useEffect(() => {
-    if (user?.attribute?.profile_data) {
-      setProfileData(user.attribute.profile_data as ProfileData);
-    }
-  }, [user]);
 
   const handleTagSelect = (
     section: keyof ProfileData,
     field: string,
     value: string
   ) => {
-    setProfileData((prev) =>
-      prev ? { ...prev, [section]: { ...prev[section], [field]: value } } : null
-    );
+    setProfileData((prev) => ({
+      ...prev,
+      [section]: { ...prev[section], [field]: value },
+    }));
   };
 
-  const handleSubmit = async () => {
-    setLoading(true);
-    if (!profileData) return;
+const handleSubmit = async () => {
+  setLoading(true);
+  if (!profileData) return;
 
-    try {
-      const formData = new FormData();
+  try {
+    const formData = new FormData();
 
-      // ---- Top-level profile info (example, adjust if you collect them elsewhere) ----
-      formData.append("firstname", user?.attribute?.firstname || "");
-      formData.append("lastname", user?.attribute?.lastname || "");
-      formData.append("dob", user?.attribute?.dob || "");
-      formData.append("sex", user?.attribute?.sex || "");
-      formData.append("intention", user?.attribute?.intention || "");
+    // ---- Top-level profile info (always required) ----
+    // formData.append("firstname", user?.attribute?.firstname || "");
+    // formData.append("lastname", user?.attribute?.lastname || "");
+    // formData.append("dob", user?.attribute?.dob || "");
+    // formData.append("sex", user?.attribute?.sex || "");
+    // formData.append("intention", user?.attribute?.intention || "");
 
-      // ---- Flatten profileData ----
-      Object.entries(profileData).forEach(([section, fields]) => {
-        Object.entries(fields).forEach(([key, value]) => {
-          if (value) {
-            // send as flat keys
-            formData.append(key, String(value));
-          }
-        });
+    // ---- Flatten profileData: send both flat + nested ----
+    Object.entries(profileData).forEach(([section, fields]) => {
+      Object.entries(fields).forEach(([key, value]) => {
+        if (!value) return;
+
+        // 1. flat key (top-level, e.g. "smoking", "education")
+        formData.append(key, String(value));
+
+        // 2. nested key (profile_data[section][key])
+        formData.append(`profile_data[${section}][${key}]`, String(value));
       });
+    });
 
-      // Debug log
-      for (const [key, val] of formData.entries()) {
-        console.log(`${key}: ${val}`);
-      }
-
-      const response = await axios.post(
-        "https://dev-api.ndloo.com/api/v1/user/profile",
-        formData,
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      console.log("✅ Profile updated:", response.data);
-      toast.success(response.data?.message || "Profile updated successfully!");
-
-      // update global store
-      useAuthStore.getState().updateUser(response.data.data.user);
-
-      router.push("/dashboard");
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        toast.error(
-          error.response?.data?.message || "Failed to update profile"
-        );
-        console.error("❌ Axios error:", error.response?.data || error.message);
-      } else {
-        toast.error("Unexpected error");
-        console.error("❌ Unknown error:", error);
-      }
-    } finally {
-      setLoading(false);
+    // Debug log
+    console.group("🔍 Payload being sent:");
+    for (const [key, val] of formData.entries()) {
+      console.log(`${key}: ${val}`);
     }
-  };
+    console.groupEnd();
 
-  if (!profileData) return <div className="p-4">Loading profile...</div>;
+    const response = await axios.post(
+      "https://dev-api.ndloo.com/api/v1/user/profile",
+      formData,
+      {
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    console.log("✅ Profile updated:", response.data);
+    toast.success(response.data?.message || "Profile updated successfully!");
+
+    // update global store
+    useAuthStore.getState().updateUser(response.data.data.user);
+
+    router.push("/dashboard");
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      toast.error(error.response?.data?.message || "Failed to update profile");
+      console.error("❌ Axios error:", error.response?.data || error.message);
+    } else {
+      toast.error("Unexpected error");
+      console.error("❌ Unknown error:", error);
+    }
+  } finally {
+    setLoading(false);
+  }
+};
 
   // ---- Tag Button ----
   const TagButton = ({
@@ -150,7 +170,28 @@ export default function UpdateOnboardingPage() {
   };
 
   // ---- Options ----
-  const heightOptions = Array.from({ length: 81 }, (_, i) => `${140 + i} cm`);
+  const heightOptions = [
+    "4'11",
+    "5'0",
+    "5'1",
+    "5'2",
+    "5'3",
+    "5'4",
+    "5'5",
+    "5'6",
+    "5'7",
+    "5'8",
+    "5'9",
+    "5'10",
+    "5'11",
+    "6'0",
+    "6'1",
+    "6'2",
+    "6'3",
+    "6'4",
+    "6'5",
+    "6'6",
+  ];
   const languageOptions = [
     "English",
     "Spanish",
@@ -186,13 +227,6 @@ export default function UpdateOnboardingPage() {
     "Doctorate",
     "Other",
   ];
-  //   const petOptions = ["Dog", "Cat", "Bird", "Fish", "Reptile", "None"];
-  //   const personalityOptions = [
-  //     "Big texter",
-  //     "Phone caller",
-  //     "Bad texter",
-  //     "Bad caller",
-  //   ];
   const socialOptions = [
     "Sociable",
     "Introvert",
@@ -222,7 +256,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Religion"
           options={religionOptions}
-          value={profileData?.lifestyle?.religion}
+          value={profileData.lifestyle.religion}
           onSelect={(val) => handleTagSelect("lifestyle", "religion", val)}
         />
 
@@ -230,7 +264,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Love Language"
           options={loveLanguageOptions}
-          value={profileData?.personality?.love_language}
+          value={profileData.personality.love_language}
           onSelect={(val) =>
             handleTagSelect("personality", "love_language", val)
           }
@@ -240,7 +274,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Interests"
           options={["Money", "Sex", "Romance"]}
-          value={profileData?.personality?.interests}
+          value={profileData.personality.interests}
           onSelect={(val) => handleTagSelect("personality", "interests", val)}
         />
 
@@ -248,7 +282,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Smoking"
           options={smokingOptions}
-          value={profileData?.lifestyle?.smoking}
+          value={profileData.lifestyle.smoking}
           onSelect={(val) => handleTagSelect("lifestyle", "smoking", val)}
         />
 
@@ -256,7 +290,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Drinking"
           options={drinkingOptions}
-          value={profileData?.lifestyle?.drinking}
+          value={profileData.lifestyle.drinking}
           onSelect={(val) => handleTagSelect("lifestyle", "drinking", val)}
         />
 
@@ -264,7 +298,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Height"
           options={heightOptions}
-          value={profileData?.general?.height}
+          value={profileData.general.height}
           onSelect={(val) => handleTagSelect("general", "height", val)}
         />
 
@@ -272,7 +306,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Preferred Language"
           options={languageOptions}
-          value={profileData?.general?.preferred_language}
+          value={profileData.general.preferred_language}
           onSelect={(val) =>
             handleTagSelect("general", "preferred_language", val)
           }
@@ -282,7 +316,7 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Work Status"
           options={workOptions}
-          value={profileData?.general?.working_status}
+          value={profileData.general.working_status}
           onSelect={(val) => handleTagSelect("general", "working_status", val)}
         />
 
@@ -290,33 +324,15 @@ export default function UpdateOnboardingPage() {
         <OptionGroup
           title="Education"
           options={educationOptions}
-          value={profileData?.general?.education || ""}
+          value={profileData.general.education || ""}
           onSelect={(val) => handleTagSelect("general", "education", val)}
         />
-
-        {/* Pets */}
-        {/* <OptionGroup
-          title="Pets"
-          options={petOptions}
-          value={profileData.lifestyle.pets || ""}
-          onSelect={(val) => handleTagSelect("lifestyle", "pets", val)}
-        /> */}
-
-        {/* Communication Style */}
-        {/* <OptionGroup
-          title="Communication Style"
-          options={personalityOptions}
-          value={profileData.personality.communication_style || ""}
-          onSelect={(val) =>
-            handleTagSelect("personality", "communication_style", val)
-          }
-        /> */}
 
         {/* Social Life Style */}
         <OptionGroup
           title="Social Life Style"
           options={socialOptions}
-          value={profileData?.personality?.social_life_style || "" }
+          value={profileData.personality.social_life_style || ""}
           onSelect={(val) =>
             handleTagSelect("personality", "social_life_style", val)
           }

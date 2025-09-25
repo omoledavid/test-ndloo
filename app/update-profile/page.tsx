@@ -25,7 +25,13 @@ interface ProfileData {
 export default function UpdateProfilePage() {
   const router = useRouter();
   const { user } = useAuthStore();
-  const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const defaultProfileData: ProfileData = {
+    general: { height: "", preferred_language: "" },
+    personality: { love_language: "", interest: "" },
+    lifestyle: { smoking: "", drinking: "", religion: "" },
+  };
+  const [profileData, setProfileData] =
+    useState<ProfileData>(defaultProfileData);
 
   const { updateProfile, loading, error, success } = useUpdateProfile();
 
@@ -40,22 +46,18 @@ export default function UpdateProfilePage() {
     field: keyof ProfileData[Section],
     value: string
   ) => {
-    setProfileData((prev) =>
-      prev
-        ? {
-            ...prev,
-            [section]: {
-              ...prev[section],
-              [field]: value,
-            },
-          }
-        : null
-    );
+    setProfileData((prev) => ({
+      ...prev,
+      [section]: {
+        ...prev[section],
+        [field]: value,
+      },
+    }));
   };
 
   const handleSubmit = async () => {
     console.log("Submitting profile data:", profileData);
-    
+
     if (profileData) {
       await updateProfile(profileData);
     }
@@ -90,8 +92,29 @@ export default function UpdateProfilePage() {
   );
 
   // ---- Options ----
-  const heightOptions = ["150cm", "160cm", "170cm", "180cm", "190cm+"];
-  const languageOptions = ["English", "French", "Spanish", "German", "Chinese"];
+  const heightOptions = [
+    "4'11",
+    "5'0",
+    "5'1",
+    "5'2",
+    "5'3",
+    "5'4",
+    "5'5",
+    "5'6",
+    "5'7",
+    "5'8",
+    "5'9",
+    "5'10",
+    "5'11",
+    "6'0",
+    "6'1",
+    "6'2",
+    "6'3",
+    "6'4",
+    "6'5",
+    "6'6",
+  ];
+  const languageOptions = ["English", "French", "Spanish", "German", "Chinese", "Japanese"];
   const religionOptions = ["Christian", "Islam", "Judaism", "Other", "None"];
   const loveLanguageOptions = [
     "Quality time",
@@ -125,7 +148,7 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.general.height === option}
+                isSelected={profileData.general?.height === option}
                 onClick={() => handleTagSelect("general", "height", option)}
               />
             ))}
@@ -141,7 +164,7 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.general.preferred_language === option}
+                isSelected={profileData.general?.preferred_language === option}
                 onClick={() =>
                   handleTagSelect("general", "preferred_language", option)
                 }
@@ -160,7 +183,7 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.personality.love_language === option}
+                isSelected={profileData.personality?.love_language === option}
                 onClick={() =>
                   handleTagSelect("personality", "love_language", option)
                 }
@@ -176,7 +199,7 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.personality.interest === option}
+                isSelected={profileData.personality?.interest === option}
                 onClick={() =>
                   handleTagSelect("personality", "interest", option)
                 }
@@ -193,7 +216,7 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.lifestyle.smoking === option}
+                isSelected={profileData.lifestyle?.smoking === option}
                 onClick={() => handleTagSelect("lifestyle", "smoking", option)}
               />
             ))}
@@ -207,7 +230,7 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.lifestyle.drinking === option}
+                isSelected={profileData.lifestyle?.drinking === option}
                 onClick={() => handleTagSelect("lifestyle", "drinking", option)}
               />
             ))}
@@ -221,13 +244,12 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.lifestyle.religion === option}
+                isSelected={profileData.lifestyle?.religion === option}
                 onClick={() => handleTagSelect("lifestyle", "religion", option)}
               />
             ))}
           </div>
         </div>
-
 
         {/* Submit */}
         <div className="pt-4">

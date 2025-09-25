@@ -12,7 +12,7 @@ const sora = Sora({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+ const metadata: Metadata = {
   title: "Ndloo Dating",
   description: "More than just a match",
   icons: {

@@ -309,7 +309,7 @@ export const useAuthStore = create<AuthState>()(
           const { token, user } = res.data.data;
           set({ token, user, loading: false });
           console.log("success");
-             await useAuthStore.getState().fetchUserProfile();
+          await useAuthStore.getState().fetchUserProfile();
           return true;
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {
