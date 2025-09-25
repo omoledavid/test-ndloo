@@ -1,4 +1,3 @@
-// middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
@@ -7,7 +6,11 @@ export function middleware(req: NextRequest) {
   const progress = Number(req.cookies.get("onboarding_progress")?.value || 0);
   const { pathname } = req.nextUrl;
 
-  // define routes
+  console.log("=== Middleware Debug ===");
+  console.log("Path:", pathname);
+  console.log("Token:", token ? "[present]" : "[absent]");
+  console.log("Onboarding Progress:", progress);
+
   const authPages = [
     "/login",
     "/createaccount",
@@ -18,35 +21,42 @@ export function middleware(req: NextRequest) {
   const dashboardRoot = "/dashboard";
   const onboardingPath = "/dashboard/onboarding";
 
-  // guest protection: block dashboard for unauthenticated users
-  if (!token && pathname.startsWith(dashboardRoot)) {
-    if (pathname !== "/login") {
+  // 1. guest protection
+  if (!token) {
+    if (pathname.startsWith(dashboardRoot)) {
+      console.log("Redirect → /login (guest trying to access dashboard)");
       return NextResponse.redirect(new URL("/login", req.url));
     }
+    console.log("Allow guest request:", pathname);
+    return NextResponse.next(); // exit early
   }
 
-  // block auth pages for logged-in users
-  if (token && authPages.includes(pathname)) {
+  // 2. block auth pages for logged-in users
+  if (authPages.includes(pathname)) {
+    console.log("Redirect → /dashboard (logged-in user on auth page)");
     return NextResponse.redirect(new URL(dashboardRoot, req.url));
   }
 
-  // redirect logged-in users from root → dashboard
-  if (token && pathname === "/") {
+  // 3. redirect logged-in users from root → dashboard
+  if (pathname === "/") {
+    console.log("Redirect → /dashboard (logged-in user on root)");
     return NextResponse.redirect(new URL(dashboardRoot, req.url));
   }
 
-  // onboarding enforcement (only for logged-in users not yet finished)
-  if (token && progress < 50 && pathname !== onboardingPath) {
+  // 4. onboarding enforcement
+  if (progress < 50 && pathname !== onboardingPath) {
+    console.log("Redirect → onboarding (progress < 50)");
     return NextResponse.redirect(new URL(onboardingPath, req.url));
   }
 
+  console.log("Allow request:", pathname);
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    "/", // root
-    "/dashboard/:path*", // all dashboard routes
+    "/",
+    "/dashboard/:path*",
     "/login",
     "/createaccount",
     "/verifyEmail",
