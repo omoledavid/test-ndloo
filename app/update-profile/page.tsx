@@ -10,34 +10,47 @@ interface ProfileData {
   general: {
     height: string;
     preferred_language: string;
+    working_status: string;
   };
   personality: {
     love_language: string;
     interest: string;
+    zodiac_sign: string;
   };
-  lifestyle: {
+  live_style: {
     smoking: string;
     drinking: string;
     religion: string;
+    social_life_style: string;
   };
 }
 
 export default function UpdateProfilePage() {
   const router = useRouter();
   const { user } = useAuthStore();
+
   const defaultProfileData: ProfileData = {
-    general: { height: "", preferred_language: "" },
-    personality: { love_language: "", interest: "" },
-    lifestyle: { smoking: "", drinking: "", religion: "" },
+    general: { height: "", preferred_language: "", working_status: "" },
+    personality: { love_language: "", interest: "", zodiac_sign: "" },
+    live_style: {
+      smoking: "",
+      drinking: "",
+      religion: "",
+      social_life_style: "",
+    },
   };
+
   const [profileData, setProfileData] =
     useState<ProfileData>(defaultProfileData);
 
-  const { updateProfile, loading, error, success } = useUpdateProfile();
+  const { updateProfile, loading } = useUpdateProfile();
 
   useEffect(() => {
     if (user?.attribute?.profile_data) {
-      setProfileData(user?.attribute.profile_data as ProfileData);
+      setProfileData({
+        ...defaultProfileData,
+        ...user.attribute.profile_data,
+      } as ProfileData);
     }
   }, [user]);
 
@@ -57,10 +70,7 @@ export default function UpdateProfilePage() {
 
   const handleSubmit = async () => {
     console.log("Submitting profile data:", profileData);
-
-    if (profileData) {
-      await updateProfile(profileData);
-    }
+    await updateProfile(profileData);
   };
 
   if (!profileData) {
@@ -114,7 +124,20 @@ export default function UpdateProfilePage() {
     "6'5",
     "6'6",
   ];
-  const languageOptions = ["English", "French", "Spanish", "German", "Chinese", "Japanese"];
+  const languageOptions = [
+    "English",
+    "French",
+    "Spanish",
+    "German",
+    "Chinese",
+    "Japanese",
+  ];
+  const workingStatusOptions = [
+    "Employed",
+    "Unemployed",
+    "Student",
+    "Self-employed",
+  ];
   const religionOptions = ["Christian", "Islam", "Judaism", "Other", "None"];
   const loveLanguageOptions = [
     "Quality time",
@@ -126,6 +149,26 @@ export default function UpdateProfilePage() {
   const smokingOptions = ["No", "Occasionally", "Yes"];
   const drinkingOptions = ["No", "Occasionally", "Yes"];
   const interestOptions = ["Sports", "Music", "Movies", "Travel", "Reading"];
+  const zodiacOptions = [
+    "Aries",
+    "Taurus",
+    "Gemini",
+    "Cancer",
+    "Leo",
+    "Virgo",
+    "Libra",
+    "Scorpio",
+    "Sagittarius",
+    "Capricorn",
+    "Aquarius",
+    "Pisces",
+  ];
+  const socialLifestyleOptions = [
+    "Introvert",
+    "Stay at home",
+    "Extrovert",
+    "Ambivert",
+  ];
 
   return (
     <div className="max-w-md mx-auto bg-white min-h-screen">
@@ -148,7 +191,7 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.general?.height === option}
+                isSelected={profileData.general.height === option}
                 onClick={() => handleTagSelect("general", "height", option)}
               />
             ))}
@@ -164,9 +207,27 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.general?.preferred_language === option}
+                isSelected={profileData.general.preferred_language === option}
                 onClick={() =>
                   handleTagSelect("general", "preferred_language", option)
+                }
+              />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">
+            Working Status
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {workingStatusOptions.map((option) => (
+              <TagButton
+                key={option}
+                label={option}
+                isSelected={profileData.general.working_status === option}
+                onClick={() =>
+                  handleTagSelect("general", "working_status", option)
                 }
               />
             ))}
@@ -183,7 +244,7 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.personality?.love_language === option}
+                isSelected={profileData.personality.love_language === option}
                 onClick={() =>
                   handleTagSelect("personality", "love_language", option)
                 }
@@ -199,9 +260,27 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.personality?.interest === option}
+                isSelected={profileData.personality.interest === option}
                 onClick={() =>
                   handleTagSelect("personality", "interest", option)
+                }
+              />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">
+            Zodiac Sign
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {zodiacOptions.map((option) => (
+              <TagButton
+                key={option}
+                label={option}
+                isSelected={profileData.personality.zodiac_sign === option}
+                onClick={() =>
+                  handleTagSelect("personality", "zodiac_sign", option)
                 }
               />
             ))}
@@ -216,8 +295,8 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.lifestyle?.smoking === option}
-                onClick={() => handleTagSelect("lifestyle", "smoking", option)}
+                isSelected={profileData.live_style.smoking === option}
+                onClick={() => handleTagSelect("live_style", "smoking", option)}
               />
             ))}
           </div>
@@ -230,8 +309,8 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.lifestyle?.drinking === option}
-                onClick={() => handleTagSelect("lifestyle", "drinking", option)}
+                isSelected={profileData.live_style.drinking === option}
+                onClick={() => handleTagSelect("live_style", "drinking", option)}
               />
             ))}
           </div>
@@ -244,8 +323,26 @@ export default function UpdateProfilePage() {
               <TagButton
                 key={option}
                 label={option}
-                isSelected={profileData.lifestyle?.religion === option}
-                onClick={() => handleTagSelect("lifestyle", "religion", option)}
+                isSelected={profileData.live_style.religion === option}
+                onClick={() => handleTagSelect("live_style", "religion", option)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-medium text-gray-900 mb-3">
+            Social Lifestyle
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {socialLifestyleOptions.map((option) => (
+              <TagButton
+                key={option}
+                label={option}
+                isSelected={profileData.live_style.social_life_style === option}
+                onClick={() =>
+                  handleTagSelect("live_style", "social_life_style", option)
+                }
               />
             ))}
           </div>
