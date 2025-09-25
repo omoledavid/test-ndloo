@@ -95,6 +95,8 @@ interface AuthState {
   setHasHydrated: (val: boolean) => void;
   updateUser: (user: User) => void;
   updateOnboarding: (progress: number) => void;
+  fetchUserProfile: () => Promise<void>;
+
   login: (
     email: string,
     password: string
@@ -122,6 +124,41 @@ export const useAuthStore = create<AuthState>()(
       _hasHydrated: false,
       error: null,
       setHasHydrated: (val: boolean) => set({ _hasHydrated: val }),
+
+      fetchUserProfile: async () => {
+        const state = useAuthStore.getState();
+        if (!state.token) {
+          console.warn("No token available to fetch profile");
+          return;
+        }
+
+        try {
+          const res = await axios.get<{ data: User }>(
+            `${BASE_URL}/v1/user/profile`,
+            {
+              headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${state.token}`,
+              },
+            }
+          );
+
+          toast.success("User profile refreshed");
+          const user = res.data.data;
+          const progress = Number(user.attribute?.on_boarding_progress || 0);
+
+          set({ user });
+          Cookies.set("onboarding_progress", String(progress));
+
+          console.log(" User profile refreshed:", user);
+        } catch (err) {
+          toast.error("Failed to fetch user profile");
+          console.error(" Failed to fetch user profile:", err);
+          if (axios.isAxiosError(err) && err.response?.status === 401) {
+            state.logout();
+          }
+        }
+      },
 
       updateUser: (user) => {
         set({ user });
@@ -175,6 +212,8 @@ export const useAuthStore = create<AuthState>()(
           set({ token, tokenExpiry: token_expiry_time, user, loading: false });
           Cookies.set("auth_token", token);
           Cookies.set("onboarding_progress", String(progress));
+          // Fetch latest profile immediately
+          await useAuthStore.getState().fetchUserProfile();
           return { success: true, progress };
         } catch (err: unknown) {
           toast.error("Login failed. Please try again.");
@@ -270,6 +309,7 @@ export const useAuthStore = create<AuthState>()(
           const { token, user } = res.data.data;
           set({ token, user, loading: false });
           console.log("success");
+             await useAuthStore.getState().fetchUserProfile();
           return true;
         } catch (err: unknown) {
           if (axios.isAxiosError(err)) {

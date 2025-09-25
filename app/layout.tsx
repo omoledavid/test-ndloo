@@ -1,7 +1,11 @@
+"use client";
+
 import type { Metadata } from "next";
 import { Sora } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
+import { useEffect } from "react";
+import { useAuthStore } from "@/store/useAuthStore";
 
 const sora = Sora({
   variable: "--font-sora",
@@ -23,6 +27,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { _hasHydrated, token, fetchUserProfile } = useAuthStore();
+
+  // auto-run profile sync on load (if token exists)
+  useEffect(() => {
+    if (_hasHydrated && token) {
+      fetchUserProfile();
+    }
+  }, [_hasHydrated, token, fetchUserProfile]);
+
   return (
     <html lang="en">
       <body className={`${sora.variable} antialiased`}>
