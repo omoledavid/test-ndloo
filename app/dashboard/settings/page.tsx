@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import axios, { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 function SettingsPage() {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
@@ -47,23 +48,30 @@ function SettingsPage() {
     setSuccess(false);
 
     try {
-      await axios.delete("https://dev-api.ndloo.com/api/v1/user/account", {
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        data: {
-          password: passwordInput,
-          confirmation: "DELETE",
-        },
-      });
+      const res = await axios.delete(
+        "https://dev-api.ndloo.com/api/v1/user/account",
+        {
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          data: {
+            password: passwordInput,
+            confirmation: "DELETE",
+          },
+        }
+      );
+
+      console.log("delete account response", res.data);
+      toast.success("Account deleted successfully");
 
       setSuccess(true);
       setIsModalOpen(false);
-      logout();
+      // logout();
       router.push("/login");
     } catch (err) {
+      toast.error("Failed to delete account");
       const error = err as AxiosError<{ message?: string }>;
       setError(error.response?.data?.message || "Failed to delete account");
     } finally {
