@@ -1,82 +1,28 @@
 "use client";
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { useAuthStore } from "@/store/useAuthStore";
-import axios, { AxiosError } from "axios";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import { useDeleteAccount } from "@/hooks/useDeleteAccount";
 
 function SettingsPage() {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [selectedLanguage, setSelectedLanguage] = useState<string>("English");
   const [pushEnabled, setPushEnabled] = useState<boolean>(false);
 
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [passwordInput, setPasswordInput] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<boolean>(false);
+  const {
+    passwordInput,
+    setPasswordInput,
+    isModalOpen,
+    setIsModalOpen,
+    loading,
+    error,
+    handleDeleteAccount,
+  } = useDeleteAccount();
 
-  const token = useAuthStore((state) => state.token);
-  const logout = useAuthStore((state) => state.logout);
-  const { user } = useAuthStore();
-
-  console.log("user  ", user);
-
-  const router = useRouter();
   const languages: string[] = ["Spanish", "English", "French", "Yoruba"];
 
   const handleLanguageSelect = (language: string) => {
     setSelectedLanguage(language);
     setIsDropdownOpen(false);
-  };
-
-  const handleDeleteAccount = async () => {
-    if (!token) {
-      setError("You must be logged in to delete your account.");
-      return;
-    }
-    if (!passwordInput) {
-      setError("Password is required.");
-      return;
-    }
-
-    console.log("user password", passwordInput);
-
-    setLoading(true);
-    setError(null);
-    setSuccess(false);
-
-    try {
-      const res = await axios.delete(
-        "https://dev-api.ndloo.com/api/v1/user/account",
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          data: {
-            password: passwordInput,
-            confirmation: "DELETE",
-          },
-        }
-      );
-
-      console.log("delete account response", res.data);
-      toast.success("Account deleted successfully");
-
-      setSuccess(true);
-      setIsModalOpen(false);
-      // logout();
-      router.push("/login");
-    } catch (err) {
-      toast.error("Failed to delete account");
-      const error = err as AxiosError<{ message?: string }>;
-      setError(error.response?.data?.message || "Failed to delete account");
-    } finally {
-      setLoading(false);
-    }
   };
 
   return (
@@ -195,13 +141,6 @@ function SettingsPage() {
           </div>
         </div>
       )}
-
-      {/* Success */}
-      {/* {success && (
-        <p className="text-sm text-green-600">
-          Account deleted successfully. Redirecting...
-        </p>
-      )} */}
     </div>
   );
 }
