@@ -44,9 +44,21 @@ export function middleware(req: NextRequest) {
   }
 
   // 4. onboarding enforcement
+  // pages allowed before onboarding is complete
+  const allowedDuringOnboarding = [
+    "/dashboard/more",
+    "/dashboard/messages", // optional if you want
+  ];
+
   if (progress < 50 && pathname !== onboardingPath) {
-    console.log("Redirect → onboarding (progress < 50)");
-    return NextResponse.redirect(new URL(onboardingPath, req.url));
+    const isAllowed = allowedDuringOnboarding.some((allowed) =>
+      pathname.startsWith(allowed)
+    );
+
+    if (!isAllowed) {
+      console.log("Redirect → onboarding (progress < 50)");
+      return NextResponse.redirect(new URL(onboardingPath, req.url));
+    }
   }
 
   console.log("Allow request:", pathname);
