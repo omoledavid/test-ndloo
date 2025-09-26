@@ -1,4 +1,5 @@
 "use client";
+
 import BackgroundImageGradient from "@/components/common/background";
 import eye from "@/public/icons/eye-slash.svg";
 import mail from "@/public/icons/sms-edit.svg";
@@ -7,13 +8,12 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthStore } from "@/store/useAuthStore";
 import NdlooLogo from "@/components/common/ndlooLogo";
+import { motion } from "framer-motion";
+import Link from "next/link";
 
 function Login() {
   const router = useRouter();
-
-  const { login, loading, error, token } = useAuthStore();
-
-  console.log("token", token);
+  const { login, loading, error } = useAuthStore();
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -21,10 +21,8 @@ function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     try {
       const { progress, success } = await login(email, password);
-
       if (!success) return;
 
       if (progress !== undefined && progress < 50) {
@@ -35,19 +33,24 @@ function Login() {
         router.push("/dashboard");
       }
     } catch {
-      // error state already managed in Zustand
+      // error handled by store
     }
   };
 
   return (
     <div className="h-screen w-full flex">
-      {/* background with gradient + image */}
+      {/* Left background */}
       <BackgroundImageGradient />
 
-      {/* right side */}
-      <div className=" w-full md:w-1/2 flex items-center justify-center bg-white">
-        <div className="w-full max-w-md p-6">
+      {/* Right section */}
+      <div className="w-full md:w-1/2 flex items-center justify-center bg-white">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="w-full max-w-md p-6">
           <NdlooLogo />
+
           {/* Title */}
           <h1 className="text-3xl text-[#000000] font-semibold text-center">
             Welcome Back
@@ -57,7 +60,7 @@ function Login() {
           </p>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             {/* Email */}
             <div className="relative">
               <input
@@ -66,12 +69,12 @@ function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 text-gray-700 border border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
+                className="w-full px-4 py-3 pr-10 text-gray-700 border border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
               />
               <Image
                 src={mail}
                 alt="mail"
-                className="absolute right-3 top-3 text-gray-400 w-5 h-5"
+                className="absolute right-3 top-3 w-5 h-5 opacity-70"
               />
             </div>
 
@@ -83,46 +86,60 @@ function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full px-4 py-3 text-gray-700 placeholder-gray-400 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full px-4 py-3 pr-10 text-gray-700 placeholder-gray-400 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-600"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute cursor-pointer right-3 top-3 text-gray-400">
-                <Image src={eye} alt="eye" className="w-5 h-5" />
+                className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 transition">
+                <Image src={eye} alt="toggle password" className="w-5 h-5" />
               </button>
             </div>
 
             {/* Error */}
             {error && (
-              <p className="text-red-600 text-sm text-center">{error}</p>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-red-600 text-sm text-center">
+                {error}
+              </motion.p>
             )}
 
-            {/* <a
-              className="text-right text-[#FF0000] block hover:underline cursor-pointer"
-              href="forgotpassword">
-              Forgot Password
-            </a> */}
+            {/* Forgot Password */}
+            <div className="flex justify-end">
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}>
+                <Link
+                  href="/forgot-password"
+                  className="text-sm text-[#FF0000] hover:underline">
+                  Forgot Password?
+                </Link>
+              </motion.div>
+            </div>
 
             {/* Submit */}
-            <button
+            <motion.button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer">
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white font-medium rounded-md shadow-lg hover:opacity-95 transition">
               {loading ? "Logging in..." : "Login"}
-            </button>
+            </motion.button>
           </form>
 
           {/* Signup Link */}
-          <p className="text-center text-[#101010] mt-4">
+          <p className="text-center text-[#101010] mt-6">
             Don&apos;t have an account?{" "}
-            <a
+            <Link
               href="/createaccount"
               className="text-[#FF0000] font-medium hover:underline">
               Sign up
-            </a>
+            </Link>
           </p>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
