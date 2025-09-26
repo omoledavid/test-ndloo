@@ -89,7 +89,6 @@ interface UserResponse {
 // ---- Hook ----
 export function useUserProfile() {
   const { token } = useAuthStore();
-  // const [user, setUser] = useState<User | null>(null);
   const { user, setUser } = useUserStore();
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [loading, setLoading] = useState(false);
@@ -115,6 +114,7 @@ export function useUserProfile() {
       const fetchedUser = res.data.data.user;
       setUser(fetchedUser);
       setWalletBalance(fetchedUser.attribute.coins);
+      return fetchedUser;
     } catch (err) {
       const axiosErr = err as AxiosError<{ message?: string }>;
       setError(

@@ -14,7 +14,7 @@ export const useImageUpload = () => {
     formData.append("_method", "put");
 
     try {
-      await axios.post(
+      const res = await axios.post(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image/${userId}`,
         formData,
         {
@@ -27,9 +27,11 @@ export const useImageUpload = () => {
       );
 
       // ✅ Always refresh profile from backend
-      await refetch();
+      const updatedUser = await refetch();
+      console.log("res", res);
 
       toast.success("Image uploaded successfully!");
+      return updatedUser;
     } catch (error) {
       const err = error as AxiosError<{ message?: string }>;
       toast.error(err.response?.data?.message || "Image upload failed");
@@ -50,9 +52,10 @@ export const useImageUpload = () => {
       );
 
       // ✅ Always refresh profile from backend
-      await refetch();
+      const updateUser = await refetch();
 
       toast.success("Image deleted successfully!");
+      return updateUser;
     } catch (error) {
       const err = error as AxiosError<{ message?: string }>;
       toast.error(err.response?.data?.message || "Image delete failed");

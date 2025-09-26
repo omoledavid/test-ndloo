@@ -48,7 +48,10 @@ export default function UserProfilePage() {
     if (!file) return;
 
     setUploading(true);
-    await uploadImage(userId, file);
+    const updateUser = await uploadImage(userId, file);
+
+    console.log("updatedUser", updateUser);
+
     setUploading(false);
 
     e.target.value = "";
@@ -57,7 +60,10 @@ export default function UserProfilePage() {
   // ---- Delete ----
   const handleDelete = async (imageId: number) => {
     setDeleting(imageId);
-    await deleteImage(imageId);
+    const updatedUser = await deleteImage(imageId);
+
+    console.log("updatedUser", updatedUser);
+
     setDeleting(null);
   };
 
