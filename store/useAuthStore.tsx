@@ -133,24 +133,14 @@ export const useAuthStore = create<AuthState>()(
         }
 
         try {
-          const res = await axios.get<{ data: User }>(
-            `${BASE_URL}/v1/user/profile`,
-            {
-              headers: {
-                Accept: "application/json",
-                Authorization: `Bearer ${state.token}`,
-              },
-            }
-          );
+          await axios.get<{ data: User }>(`${BASE_URL}/v1/user/profile`, {
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${state.token}`,
+            },
+          });
 
           toast.success("User profile refreshed");
-          const user = res.data.data;
-          const progress = Number(user.attribute?.on_boarding_progress || 0);
-
-          set({ user });
-          Cookies.set("onboarding_progress", String(progress));
-
-          console.log(" User profile refreshed:", user);
         } catch (err) {
           toast.error("Failed to fetch user profile");
           console.error(" Failed to fetch user profile:", err);
