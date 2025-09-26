@@ -143,6 +143,7 @@ export default function UserProfilePage() {
           <input
             type="file"
             accept="image/*"
+            multiple
             className="hidden"
             onChange={handleAddImage}
             disabled={uploading}

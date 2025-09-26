@@ -14,7 +14,7 @@ export const useImageUpload = () => {
     formData.append("_method", "put");
 
     try {
-      const res = await axios.post(
+      await axios.post(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image/${userId}`,
         formData,
         {
@@ -27,8 +27,7 @@ export const useImageUpload = () => {
       );
 
       // ✅ Always refresh profile from backend
-      const updatedUser = await refetch();
-      console.log("res", res);
+     const updatedUser =  await refetch();
 
       toast.success("Image uploaded successfully!");
       return updatedUser;
@@ -52,7 +51,7 @@ export const useImageUpload = () => {
       );
 
       // ✅ Always refresh profile from backend
-      const updateUser = await refetch();
+    const updateUser =  await refetch();
 
       toast.success("Image deleted successfully!");
       return updateUser;

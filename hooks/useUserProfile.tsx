@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import axios, { AxiosError } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useUserStore } from "@/store/useUserStore";
+import toast from "react-hot-toast";
 
 // ---- Types ----
 export interface ProfileData {
@@ -114,6 +115,7 @@ export function useUserProfile() {
       const fetchedUser = res.data.data.user;
       setUser(fetchedUser);
       setWalletBalance(fetchedUser.attribute.coins);
+      // toast.success("Profile loaded successfully!");
       return fetchedUser;
     } catch (err) {
       const axiosErr = err as AxiosError<{ message?: string }>;
