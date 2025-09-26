@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/useAuthStore";
-import { useUserStore } from "@/store/useUserStore";
+import { useUserStore, User } from "@/store/useUserStore";
 
 interface ProfileData {
   general?: {
@@ -28,17 +28,7 @@ interface ApiResponse {
   status: string;
   message: string;
   data: {
-    user: {
-      type: string;
-      id: number;
-      attribute: {
-        firstname: string;
-        lastname: string;
-        email: string;
-        profile_data: ProfileData;
-        [key: string]: unknown;
-      };
-    };
+    user: User;
   };
 }
 
