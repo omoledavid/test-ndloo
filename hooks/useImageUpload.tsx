@@ -7,29 +7,28 @@ export const useImageUpload = () => {
   const token = useAuthStore((state) => state.token);
   const { refetch } = useUserProfile();
 
-  // ---- Upload ----
-  const uploadImage = async (userId: number | string, file: File) => {
+  // ---- Upload (multiple) ----
+  const uploadImages = async (files: File[]) => {
     const formData = new FormData();
-    formData.append("image", file);
-    formData.append("_method", "put");
+
+    files.forEach((file) => {
+      formData.append("images[]", file); // 👈 match curl
+    });
 
     try {
       await axios.post(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image/${userId}`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image`,
         formData,
         {
           headers: {
             Accept: "application/json",
             Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
           },
         }
       );
 
-      // ✅ Always refresh profile from backend
-     const updatedUser =  await refetch();
-
-      toast.success("Image uploaded successfully!");
+      const updatedUser = await refetch();
+      toast.success("Images uploaded successfully!");
       return updatedUser;
     } catch (error) {
       const err = error as AxiosError<{ message?: string }>;
@@ -51,7 +50,7 @@ export const useImageUpload = () => {
       );
 
       // ✅ Always refresh profile from backend
-    const updateUser =  await refetch();
+      const updateUser = await refetch();
 
       toast.success("Image deleted successfully!");
       return updateUser;
@@ -61,5 +60,5 @@ export const useImageUpload = () => {
     }
   };
 
-  return { uploadImage, deleteImage };
+  return { uploadImages, deleteImage };
 };

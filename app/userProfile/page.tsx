@@ -18,7 +18,7 @@ export default function UserProfilePage() {
   const [deleting, setDeleting] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const router = useRouter();
-  const { uploadImage, deleteImage } = useImageUpload();
+  const { uploadImages, deleteImage } = useImageUpload();
 
   console.log(user);
 
@@ -44,19 +44,18 @@ export default function UserProfilePage() {
   // ---- Upload ----
   const handleAddImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !userId) return;
-    const file = e.target.files[0];
-    if (!file) return;
+
+    // Convert FileList → File[]
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
 
     setUploading(true);
-    const updateUser = await uploadImage(userId, file);
-
+    const updateUser = await uploadImages(files);
     console.log("updatedUser", updateUser);
-
     setUploading(false);
 
     e.target.value = "";
   };
-
   // ---- Delete ----
   const handleDelete = async (imageId: number) => {
     setDeleting(imageId);
