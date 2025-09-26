@@ -9,7 +9,6 @@ import editIcon from "@/public/icons/edit-pencil.svg";
 import { useImageUpload } from "@/hooks/useImageUpload";
 import { useRouter } from "next/navigation";
 
-
 // ---- Component ----
 export default function UserProfilePage() {
   const { user, loading, error } = useUserProfile();
@@ -18,8 +17,10 @@ export default function UserProfilePage() {
   >("general");
   const [deleting, setDeleting] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
-const router = useRouter();
+  const router = useRouter();
   const { uploadImage, deleteImage } = useImageUpload();
+
+  console.log(user);
 
   if (loading) {
     return (
@@ -88,7 +89,7 @@ const router = useRouter();
       <div className="relative">
         <div
           className="text-black flex items-center gap-3 py-4 px-2 "
-          onClick={() =>router.push("/dashboard/more")}>
+          onClick={() => router.push("/dashboard/more")}>
           <LucideArrowLeft size={24} className=" cursor-pointer" />
           <p>Profile</p>
         </div>

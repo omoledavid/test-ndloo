@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUpdateProfile } from "@/hooks/useUpdateProfile";
-import { useAuthStore } from "@/store/useAuthStore";
+import { useFetchProfile } from "@/hooks/useFetchProfile";
 
 interface ProfileData {
   general: {
@@ -27,7 +27,6 @@ interface ProfileData {
 
 export default function UpdateProfilePage() {
   const router = useRouter();
-  const { user } = useAuthStore();
 
   const defaultProfileData: ProfileData = {
     general: { height: "", preferred_language: "", working_status: "" },
@@ -43,16 +42,22 @@ export default function UpdateProfilePage() {
   const [profileData, setProfileData] =
     useState<ProfileData>(defaultProfileData);
 
-  const { updateProfile, loading } = useUpdateProfile();
+  const { updateProfile, loading: updating } = useUpdateProfile();
+  const {
+    data: fetchedData,
+    loading: fetching,
+    fetchProfile,
+  } = useFetchProfile(true);
 
+  // ✅ when fetchedData changes, prefill state
   useEffect(() => {
-    if (user?.attribute?.profile_data) {
+    if (fetchedData?.data?.user?.attribute?.profile_data) {
       setProfileData({
         ...defaultProfileData,
-        ...user.attribute.profile_data,
+        ...fetchedData.data.user.attribute.profile_data,
       } as ProfileData);
     }
-  }, [user]);
+  }, [fetchedData]);
 
   const handleTagSelect = <Section extends keyof ProfileData>(
     section: Section,
@@ -70,10 +75,14 @@ export default function UpdateProfilePage() {
 
   const handleSubmit = async () => {
     console.log("Submitting profile data:", profileData);
-    await updateProfile(profileData);
+    const res = await updateProfile(profileData);
+    if (res) {
+      // ✅ refresh latest profile from API after update
+      await fetchProfile();
+    }
   };
 
-  if (!profileData) {
+  if (fetching) {
     return <div className="p-4">Loading profile...</div>;
   }
 
@@ -310,7 +319,9 @@ export default function UpdateProfilePage() {
                 key={option}
                 label={option}
                 isSelected={profileData.live_style.drinking === option}
-                onClick={() => handleTagSelect("live_style", "drinking", option)}
+                onClick={() =>
+                  handleTagSelect("live_style", "drinking", option)
+                }
               />
             ))}
           </div>
@@ -324,7 +335,9 @@ export default function UpdateProfilePage() {
                 key={option}
                 label={option}
                 isSelected={profileData.live_style.religion === option}
-                onClick={() => handleTagSelect("live_style", "religion", option)}
+                onClick={() =>
+                  handleTagSelect("live_style", "religion", option)
+                }
               />
             ))}
           </div>
@@ -352,9 +365,9 @@ export default function UpdateProfilePage() {
         <div className="pt-4">
           <button
             onClick={handleSubmit}
-            disabled={loading}
+            disabled={updating}
             className="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white py-3 rounded-lg text-lg font-medium hover:from-red-600 hover:to-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-            {loading ? "Updating..." : "Continue"}
+            {updating ? "Updating..." : "Continue"}
           </button>
         </div>
       </div>

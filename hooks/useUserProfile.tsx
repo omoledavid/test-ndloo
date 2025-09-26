@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import axios, { AxiosError } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useUserStore } from "@/store/useUserStore";
 
 // ---- Types ----
 export interface ProfileData {
@@ -88,12 +89,13 @@ interface UserResponse {
 // ---- Hook ----
 export function useUserProfile() {
   const { token } = useAuthStore();
-  const [user, setUser] = useState<User | null>(null);
+  // const [user, setUser] = useState<User | null>(null);
+  const { user, setUser } = useUserStore();
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch profile
+  // Fetch profile from backend
   const fetchUserProfile = async () => {
     if (!token) return;
     setLoading(true);
@@ -101,7 +103,7 @@ export function useUserProfile() {
 
     try {
       const res = await axios.get<UserResponse>(
-        "https://dev-api.ndloo.com/api/v1/user/profile",
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/profile`,
         {
           headers: {
             Accept: "application/json",
@@ -125,42 +127,8 @@ export function useUserProfile() {
     }
   };
 
-  // ---- Helpers for images ----
-  const addImageToGallery = (newImage: UserImage) => {
-    setUser((prev) =>
-      prev
-        ? {
-            ...prev,
-            relationships: {
-              ...prev.relationships,
-              images: [...(prev.relationships?.images || []), newImage],
-            },
-          }
-        : prev
-    );
-  };
-
-  const removeImageFromGallery = (imageId: number) => {
-    setUser((prev) =>
-      prev
-        ? {
-            ...prev,
-            relationships: {
-              ...prev.relationships,
-              images:
-                prev.relationships?.images.filter(
-                  (img) => img.id !== imageId
-                ) || [],
-            },
-          }
-        : prev
-    );
-  };
-
   useEffect(() => {
-    if (token) {
-      fetchUserProfile();
-    }
+    if (token) fetchUserProfile();
   }, [token]);
 
   return {
@@ -168,8 +136,6 @@ export function useUserProfile() {
     walletBalance,
     loading,
     error,
-    refetch: fetchUserProfile,
-    addImageToGallery,
-    removeImageFromGallery,
+    refetch: fetchUserProfile, // <- always call this after upload/delete
   };
 }

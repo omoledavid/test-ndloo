@@ -1,11 +1,11 @@
 import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useUserProfile } from "./useUserProfile";
 
 export const useImageUpload = () => {
   const token = useAuthStore((state) => state.token);
-  const user = useAuthStore((state) => state.user);
-  const setUser = useAuthStore((state) => state.setUser);
+  const { refetch } = useUserProfile();
 
   // ---- Upload ----
   const uploadImage = async (userId: number | string, file: File) => {
@@ -14,7 +14,7 @@ export const useImageUpload = () => {
     formData.append("_method", "put");
 
     try {
-      const response = await axios.post(
+      await axios.post(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/image/${userId}`,
         formData,
         {
@@ -26,20 +26,10 @@ export const useImageUpload = () => {
         }
       );
 
-      const newImage = response.data?.data;
-
-      if (user && newImage) {
-        setUser({
-          ...user,
-          relationships: {
-            ...user.relationships,
-            images: [...(user.relationships?.images || []), newImage],
-          },
-        });
-      }
+      // ✅ Always refresh profile from backend
+      await refetch();
 
       toast.success("Image uploaded successfully!");
-      return newImage;
     } catch (error) {
       const err = error as AxiosError<{ message?: string }>;
       toast.error(err.response?.data?.message || "Image upload failed");
@@ -59,17 +49,8 @@ export const useImageUpload = () => {
         }
       );
 
-      if (user) {
-        setUser({
-          ...user,
-          relationships: {
-            ...user.relationships,
-            images: user?.relationships?.images?.filter(
-              (img) => img.id !== imageId
-            ),
-          },
-        });
-      }
+      // ✅ Always refresh profile from backend
+      await refetch();
 
       toast.success("Image deleted successfully!");
     } catch (error) {
