@@ -114,19 +114,37 @@ function ChatArea({
   useEffect(() => {
     if (!conversationId) return;
 
-    const channel = pusherClient.subscribe("chat-channel");
+    const channel = pusherClient.subscribe(`chat-channel.${conversationId}`);
 
-    channel.bind("new-message", (msg: Messagelocal & { recipientId: number }) => {
-      if (msg.sender_id === Number(userId)) return;
-      if (msg.recipientId === recipientId || msg.sender_id === Number(userId)) {
-        setMessages((prev) =>
-          [...prev, msg].sort(
-            (a, b) =>
-              new Date(a.created_at).getTime() -
-              new Date(b.created_at).getTime()
-          )
-        );
-      }
+    console.log("Subscribed to channel:", `chat-channel.${conversationId}`);
+
+    // channel.bind_global((eventName, data) => {
+    //   console.log("Incoming Pusher event:", eventName, data);
+    // });
+    channel.bind("new-message", (msg: ApiMessage) => {
+      // Ignore if it's my own message (optimistic update already handled)
+      if (msg.attribute.sender_id === Number(userId)) return;
+
+      const newMsg: Messagelocal = {
+        id: msg.id,
+        sender_id: msg.attribute.sender_id,
+        content: msg.attribute.content,
+        created_at: msg.attribute.created_at,
+        has_gift: msg.attribute.has_gift,
+        gift:
+          msg.attribute.has_gift && msg.relationships.gift
+            ? {
+                ...msg.relationships.gift.attribute,
+              }
+            : undefined,
+      };
+
+      setMessages((prev) =>
+        [...prev, newMsg].sort(
+          (a, b) =>
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        )
+      );
     });
 
     return () => {
