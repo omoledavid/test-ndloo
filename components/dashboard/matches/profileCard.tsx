@@ -4,17 +4,19 @@ import Image from "next/image";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 dayjs.extend(relativeTime);
-import { User } from "@/types/Matches";
+import { MatchUser } from "@/types/Matches";
 import gifty from "@/public/icons/gifty.svg";
 import like from "@/public/icons/like.svg";
 import next from "@/public/icons/next.svg";
 import instantMessage from "@/public/icons/instant-message.svg";
 import { useReaction } from "@/hooks/useReaction";
 import toast from "react-hot-toast";
+import { MapPin } from "lucide-react";
 import MessageDialog from "./messageDialog";
 import GiftModal from "./giftModal";
 interface ProfileCardProps {
-  user: User;
+  user: MatchUser;
+  hasLikedMe?: boolean;
   distance?: number; // kilometers
   onLike?: () => void;
   onMessage?: () => void;
@@ -71,6 +73,7 @@ export default function ProfileCard({
   onLike,
   onMessage,
   onGift,
+  hasLikedMe,
   onNext,
   onClick,
   onPrevious,
@@ -89,7 +92,7 @@ export default function ProfileCard({
     return !localStorage.getItem("seenSwipeHint");
   });
   // console.log("user images:", images);
-  // console.log("user:", user);
+  console.log("user has liked me",hasLikedMe);
 
   const age = dayjs().diff(dayjs(user.attribute.dob), "year");
   const interests = user?.attribute.interests?.split(",");
@@ -204,7 +207,7 @@ export default function ProfileCard({
     images.length > 0
       ? typeof images[currentIndex].attributes.path === "string"
         ? images[currentIndex].attributes.path
-        : images[currentIndex].attributes.path.attributes.path
+        : images[currentIndex].attributes.path
       : "/default.jpg";
 
   // console.log("current image", currentImage);
@@ -331,6 +334,15 @@ export default function ProfileCard({
 
       {/* Bottom info */}
       <div className="absolute bottom-4 left-4 right-4 text-white z-20 pointer-events-none">
+        {/* Likes you */}
+        {hasLikedMe && (
+          <div className="mb-1">
+            <span className="inline-block text-xs bg-gradient-to-r from-[#FF6600] to-[#FF0000] px-2 py-1 rounded-md">
+              Likes you
+            </span>
+          </div>
+        )}
+
         {/* Status + Name + Age */}
         <div className="flex items-center gap-2">
           {user.attribute.is_online && (
@@ -340,12 +352,15 @@ export default function ProfileCard({
             {user.attribute.firstname} {user.attribute.lastname} {age}
           </h2>
         </div>
-        {/* Distance */}
-        {distance && (
-          <p className="text-sm text-gray-200 mt-1">
-            {distance} kilometers away from you
-          </p>
+
+        {/* Distance with icon */}
+        {distance !== undefined && (
+          <div className="flex items-center gap-1 mt-1 text-sm text-gray-200">
+            <MapPin className="w-4 h-4" />
+            <span>{distance} kilometers away</span>
+          </div>
         )}
+
         {/* Interests */}
         <div className="flex flex-wrap gap-2 mt-2">
           {interests?.map((interest, index) => (

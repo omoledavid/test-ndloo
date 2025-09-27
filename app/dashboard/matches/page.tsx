@@ -2,73 +2,43 @@
 import React, { useEffect, useState } from "react";
 import ProfileCard from "@/components/dashboard/matches/profileCard";
 import { useAuthStore } from "@/store/useAuthStore";
-import { Match, User } from "@/types/Matches";
-import { useMatchesStore } from "@/store/useMatchesStore";
-import { matchToUser } from "@/components/dashboard/matches/matchToUser";
+import { useMatches } from "@/hooks/useMatches";
 import MatchProfileDetails from "@/components/dashboard/matches/details";
 import LiveStream from "@/components/dashboard/matches/live";
-import { UserDetails } from "@/components/dashboard/matches/details";
+import { MatchUser } from "@/types/Matches";
 
 function MatchesPage() {
-  const [users, setUsers] = useState<User[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const { user } = useAuthStore();
-
+  const { matches, loading, error, fetchMatches } = useMatches();
 
   useEffect(() => {
-    const loadMatches = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const matches: Match[] | null | undefined = await useMatchesStore
-          .getState()
-          .fetchMatches();
-
-        if (matches) {
-          const converted = matches.map(matchToUser);
-          setUsers(converted);
-
-          setCurrentIndex(0);
-        }
-      } catch (err) {
-        console.error(err);
-        setError("Failed to load matches.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadMatches();
-  }, [user]);
+    if (user) {
+      fetchMatches();
+    }
+  }, [user, fetchMatches]);
 
   const nextUser = () => {
-    setCurrentIndex((prev) => (prev + 1) % users.length);
+    setCurrentIndex((prev) =>
+      matches.length > 0 ? (prev + 1) % matches.length : 0
+    );
   };
 
   if (loading) return <p>Loading matches...</p>;
   if (error) return <p className="text-red-500">{error}</p>;
-  if (users.length === 0) return <p>No matches found.</p>;
-  const selectedUser = users[currentIndex];
-  const normalizedUser: UserDetails = {
-    ...selectedUser,
-    relationships: {
-      images:
-        selectedUser.relationships?.images?.map((img) => img.attributes) || [],
-    },
-  };
+  if (matches.length === 0) return <p>No matches found.</p>;
 
-  console.log("selected matches", selectedUser);
+  const selectedUser: MatchUser = matches[currentIndex];
+
+  console.log("selected match", selectedUser);
 
   return (
-    <div className="h-full flex gap-2 ">
-      {/* <MatchesCard user={normalizedUser} onNext={nextUser} /> */}
-
+    <div className="h-full flex gap-2">
       <ProfileCard
         key={selectedUser.id}
         user={selectedUser}
-        distance={5}
+        distance={selectedUser.distance ?? 0}
+        hasLikedMe={selectedUser.has_liked_me}
         onNext={nextUser}
         onLike={() => {
           console.log("liked", selectedUser.id);
@@ -76,8 +46,8 @@ function MatchesPage() {
       />
 
       <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
-        <LiveStream />
-        {selectedUser && <MatchProfileDetails user={normalizedUser} />}
+        {/* <LiveStream />
+        <MatchProfileDetails user={selectedUser} /> */}
       </div>
     </div>
   );
