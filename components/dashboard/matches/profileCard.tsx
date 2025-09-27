@@ -14,6 +14,7 @@ import toast from "react-hot-toast";
 import { MapPin } from "lucide-react";
 import MessageDialog from "./messageDialog";
 import GiftModal from "./giftModal";
+import { getImagePath } from "@/utils/image";
 interface ProfileCardProps {
   user: MatchUser;
   hasLikedMe?: boolean;
@@ -92,12 +93,14 @@ export default function ProfileCard({
     return !localStorage.getItem("seenSwipeHint");
   });
   // console.log("user images:", images);
-  console.log("user has liked me",hasLikedMe);
+  // console.log("user has liked me",hasLikedMe);
 
   const age = dayjs().diff(dayjs(user.attribute.dob), "year");
   const interests = user?.attribute.interests?.split(",");
 
   const handleNextImage = useCallback(() => {
+    console.log("next image", images.length);
+
     if (images.length > 0) {
       setCurrentIndex((prev) => (prev + 1) % images.length);
     }
@@ -121,6 +124,8 @@ export default function ProfileCard({
     }
   }, []);
 
+  const minSwipeDistance = 40; // a bit more lenient
+  const maxSwipeTime = 500; // allow slower swipes
   const handleTouchEnd = useCallback(
     (e: React.TouchEvent) => {
       const touchEndX = e.changedTouches[0].clientX;
@@ -131,29 +136,27 @@ export default function ProfileCard({
       const deltaY = touchEndY - touchStartY.current;
       const deltaTime = touchEndTime - touchStartTime.current;
 
-      const minSwipeDistance = 50;
-      const maxSwipeTime = 300;
-
-      // If it was a drag (swipe), handle swipe logic
+      // Horizontal swipe?
       if (isDragging.current && Math.abs(deltaX) > Math.abs(deltaY)) {
         if (Math.abs(deltaX) > minSwipeDistance && deltaTime < maxSwipeTime) {
           if (deltaX > 0) {
-            // Swipe right - go to previous match
-            onPrevious?.();
+            // swipe right -> previous image
+            setCurrentIndex((prev) =>
+              prev === 0 ? images.length - 1 : prev - 1
+            );
           } else {
-            // Swipe left - go to next match
-            onNext?.();
+            // swipe left -> next image
+            setCurrentIndex((prev) => (prev + 1) % images.length);
           }
         }
       } else if (!isDragging.current && deltaTime < 200) {
-        // If it was a quick tap (not a swipe), change image
+        // quick tap -> go next image
         handleNextImage();
       }
 
-      // Reset
       isDragging.current = false;
     },
-    [handleNextImage, onNext, onPrevious]
+    [images.length, handleNextImage]
   );
 
   // Mouse event handlers for desktop
@@ -205,10 +208,8 @@ export default function ProfileCard({
 
   const currentImage =
     images.length > 0
-        ? images[currentIndex].attributes.path
+      ? getImagePath(images[currentIndex].attributes.path)
       : "/default.jpg";
-
-  // console.log("current image", currentImage);
 
   return (
     <div
@@ -228,7 +229,7 @@ export default function ProfileCard({
 
       {/* Image indicators */}
       {images.length > 1 && (
-        <div className="absolute top-4 left-1/2 w-full bg-white/50 transform -translate-x-1/2 flex items-center justify-center  z-20">
+        <div className="absolute top-4 left-1/2 gap-2 w-full px-2 py-2 transform -translate-x-1/2 flex items-center justify-center  z-20">
           {images.map((_, index) => (
             <div
               key={index}

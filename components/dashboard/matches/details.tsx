@@ -222,7 +222,10 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
                     width={40}
                     height={40}
                     key={idx}
-                    src={getImagePath(imageSrc) || "/images/profileDetail.svg"}
+                    src={
+                      getImagePath(imageSrc.attributes.path) ||
+                      "/images/profileDetail.svg"
+                    }
                     alt={`thumbnail ${idx + 1}`}
                     className="w-10 h-10 object-cover cursor-pointer rounded-md border-2 border-white"
                   />

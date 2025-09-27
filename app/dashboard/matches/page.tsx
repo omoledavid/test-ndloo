@@ -46,8 +46,8 @@ function MatchesPage() {
       />
 
       <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
-        {/* <LiveStream />
-        <MatchProfileDetails user={selectedUser} /> */}
+         <LiveStream />
+        <MatchProfileDetails user={selectedUser} /> 
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ export interface MatchImage {
   id: number;
   attributes: {
     name: string;
-    path: string;
+    path: string | { attributes: { path: string } };
     is_main: boolean;
     order: number;
     created_at: string;
