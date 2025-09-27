@@ -205,9 +205,7 @@ export default function ProfileCard({
 
   const currentImage =
     images.length > 0
-      ? typeof images[currentIndex].attributes.path === "string"
         ? images[currentIndex].attributes.path
-        : images[currentIndex].attributes.path
       : "/default.jpg";
 
   // console.log("current image", currentImage);

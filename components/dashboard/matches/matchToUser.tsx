@@ -1,36 +1,24 @@
-import { Match } from "@/types/Matches";
-import { User, ImageRelationship } from "@/types/Matches";
-import { calculateAge } from "@/lib/utils"; // already defined in your utils
+import { MatchImage, MatchUser } from "@/types/Matches";
+import { calculateAge } from "@/lib/utils";
 
-export function matchToUser(match: Match): User {
+export function matchToUser(match: MatchUser): MatchUser {
   return {
-    type: "user",
-    id: match.id,
+    ...match, // spread existing structure (type, id, attribute, relationships, etc.)
     attribute: {
-      firstname: match.attribute.firstname,
-      lastname: match.attribute.lastname,
-      dob: match.attribute.dob,
-      is_online: match.attribute.is_online,
-      interests: match.attribute.interests,
-      last_seen: match.attribute.last_seen,
-      age:
-        match.attribute.age ??
-        (match.attribute.dob ? calculateAge(match.attribute.dob) : 0), // fallback if no age provided
-      profile_image:
-        match.attribute.profile_image ?? "/images/profileDetail.svg",
+      ...match.attribute,
+      // overwrite age if missing
+      age: match.attribute.age || calculateAge(match.attribute.dob),
     },
     relationships: {
-      images: (match.relationships.images ?? []).map(
-        (path, index): ImageRelationship => ({
-          id: index, // since backend doesn't provide id, use index
-          type: "image",
+      images: (match.relationships?.images ?? []).map(
+        (img, index): MatchImage => ({
+          ...img, // preserve id/type
+          id: img.id ?? index, // fallback if no id
           attributes: {
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            is_main: index === 0 ? 1 : 0,
-            name: `image-${index}`,
+            ...img.attributes,
+            path: img.attributes.path, //  always string
+            is_main: index === 0, // first one is main
             order: index,
-            path, // <-- backend's string goes here
           },
         })
       ),

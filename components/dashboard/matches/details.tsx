@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { ImageAttributes } from "@/types/Matches";
+import { MatchImage } from "@/types/Matches";
 import { getImagePath } from "@/utils/image";
 import GiftModal from "./giftModal";
 import { useReaction } from "@/hooks/useReaction";
@@ -35,7 +35,7 @@ export interface UserDetails {
   };
   intention?: string;
   relationships?: {
-    images?: ImageAttributes[];
+    images?: MatchImage[];
   };
 }
 
@@ -214,17 +214,21 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
         <div className="absolute bottom-3 left-[30%] flex gap-2">
           {(user?.relationships?.images || [])
             .slice(0, 3)
-            .map((imageSrc, idx) => (
-              // console.log("image src", imageSrc),
-              <Image
-                width={40}
-                height={40}
-                key={idx}
-                src={getImagePath(imageSrc.path) || "/images/profileDetail.svg"}
-                alt={`thumbnail ${idx + 1}`}
-                className="w-10 h-10 object-cover cursor-pointer rounded-md border-2 border-white"
-              />
-            ))}
+            .map(
+              (imageSrc, idx) => (
+                console.log("image src", imageSrc),
+                (
+                  <Image
+                    width={40}
+                    height={40}
+                    key={idx}
+                    src={getImagePath(imageSrc) || "/images/profileDetail.svg"}
+                    alt={`thumbnail ${idx + 1}`}
+                    className="w-10 h-10 object-cover cursor-pointer rounded-md border-2 border-white"
+                  />
+                )
+              )
+            )}
           {(user?.relationships?.images?.length || 0) > 3 && (
             <div className="flex items-center bg-white relative px-10 justify-center text-black cursor-pointer bg-[url('/images/profileDetail.svg')] bg-cover bg-no-repeat rounded-md shadow text-xs font-medium">
               <button className="text-[#520618] absolute bg-white px-2 py-2 rounded-md cursor-pointer">

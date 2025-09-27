@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useCircleStore } from "@/store/useCircleStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import MyCircleCard from "@/components/dashboard/circles/profileCard";
-import { User } from "@/types/Matches";
+import { MatchUser } from "@/types/Matches";
 import EmptyState from "@/components/common/emptyState";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -106,7 +106,7 @@ const router = useRouter();
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          {users.map((user: User) => (
+          {users.map((user: MatchUser) => (
             <Link key={user.id} href={`/profile/${user.id}`}>
               <MyCircleCard
                 key={user.id}
