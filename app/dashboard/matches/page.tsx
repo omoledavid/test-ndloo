@@ -16,6 +16,7 @@ function MatchesPage() {
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuthStore();
 
+
   useEffect(() => {
     const loadMatches = async () => {
       setLoading(true);
