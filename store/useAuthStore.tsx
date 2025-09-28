@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 import axios, { AxiosError } from "axios";
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
+import useOnboardingStore from "./useOnboardingStore";
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev-api.ndloo.com/api";
 
@@ -320,6 +321,8 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         Cookies.remove("auth_token");
         Cookies.remove("onboarding_progress");
+        useOnboardingStore.getState().clearStorage();
+        toast.success("Logged out successfully");
         set({ token: null, tokenExpiry: null, user: null, error: null });
       },
 

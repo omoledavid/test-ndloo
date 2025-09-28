@@ -1,3 +1,4 @@
+// store/useOnboardingStore.ts
 "use client";
 
 import { create } from "zustand";
@@ -15,6 +16,7 @@ interface OnboardingState {
   setDob: (dob: string) => void;
   setImages: (images: string[]) => void;
   reset: () => void;
+  clearStorage: () => void;
 }
 
 const useOnboardingStore = create<OnboardingState>()(
@@ -26,21 +28,9 @@ const useOnboardingStore = create<OnboardingState>()(
       dob: null,
       images: [],
       setProgress: (step) => set({ progress: step }),
-      setIntention: (intention) => {
-        console.log("selected intention", intention);
-
-        set({ intention });
-      },
-      setGender: (gender) => {
-        console.log("selected gender", gender);
-
-        set({ gender });
-      },
-      setDob: (dob) => {
-        console.log("selected dob", dob);
-
-        set({ dob });
-      },
+      setIntention: (intention) => set({ intention }),
+      setGender: (gender) => set({ gender }),
+      setDob: (dob) => set({ dob }),
       setImages: (images) => set({ images }),
       reset: () =>
         set({
@@ -50,6 +40,16 @@ const useOnboardingStore = create<OnboardingState>()(
           dob: null,
           images: [],
         }),
+      clearStorage: () => {
+        set({
+          progress: 1,
+          intention: null,
+          gender: null,
+          dob: null,
+          images: [],
+        });
+        localStorage.removeItem("onboarding"); // clear persisted data
+      },
     }),
     { name: "onboarding" }
   )
