@@ -11,6 +11,8 @@ class ReverbClient {
     const scheme = process.env.NEXT_PUBLIC_REVERB_SCHEME;
     const appKey = process.env.NEXT_PUBLIC_REVERB_APP_KEY;
 
+    console.log("ENV REVERB KEY:", process.env.NEXT_PUBLIC_REVERB_APP_KEY);
+
     if (process.env.NODE_ENV === "development") {
       console.log("[ReverbClient] Connecting with config:", {
         appKey,
@@ -18,7 +20,7 @@ class ReverbClient {
         port,
         scheme,
         forceTLS: scheme === "https",
-        apiUrl: process.env.NEXT_PUBLIC_API_URL,
+        apiUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
       });
     }
 
