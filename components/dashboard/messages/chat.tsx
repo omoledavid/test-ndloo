@@ -10,7 +10,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import MessageInput from "./messageInput";
 import { Message } from "@/types/message";
 import { pusherClient } from "@/utils/pusherClient";
-
+import { reverbClient } from "@/utils/reverbClient";
 export interface Gift {
   id: number;
   name: string;
@@ -114,14 +114,19 @@ function ChatArea({
   useEffect(() => {
     if (!conversationId) return;
 
-    const channel = pusherClient.subscribe(`chat-channel.${conversationId}`);
+    const pusher = reverbClient.connect(token);
 
-    console.log("Subscribed to channel:", `chat-channel.${conversationId}`);
+    const channel = pusher.subscribe(`provate-conversation.${conversationId}`);
+
+    console.log(
+      "Subscribed to channel:",
+      `private-conversation.${conversationId}`
+    );
 
     // channel.bind_global((eventName, data) => {
     //   console.log("Incoming Pusher event:", eventName, data);
     // });
-    channel.bind("new-message", (msg: ApiMessage) => {
+    channel.bind("message.sent", (msg: ApiMessage) => {
       // Ignore if it's my own message (optimistic update already handled)
       if (msg.attribute.sender_id === Number(userId)) return;
 
@@ -149,7 +154,7 @@ function ChatArea({
 
     return () => {
       channel.unbind_all();
-      channel.unsubscribe();
+      pusher.unsubscribe(`private-conversation.${conversationId}`);
     };
   }, [conversationId, recipientId, userId]);
 
