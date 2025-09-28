@@ -5,15 +5,13 @@ import axios, { AxiosError } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import Cookies from "js-cookie";
-import useOnboardingStore from "@/store/useOnboardingStore";
 
 export function useDeleteAccount() {
-  const [passwordInput, setPasswordInput] = useState<string>("");
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<boolean>(false);
+  const [success, setSuccess] = useState(false);
 
   const token = useAuthStore((state) => state.token);
   const logout = useAuthStore((state) => state.logout);
@@ -49,14 +47,13 @@ export function useDeleteAccount() {
         }
       );
 
-      Cookies.remove("auth_token");
-      Cookies.remove("onboarding_progress");
       console.log("delete account response", res.data);
       toast.success("Account deleted successfully");
 
       setSuccess(true);
       setIsModalOpen(false);
-      useOnboardingStore.getState().clearStorage();
+
+      // Centralized cleanup via logout (also resets onboarding store)
       logout();
       router.push("/login");
     } catch (err) {
