@@ -50,6 +50,7 @@ type Props = {
     id: number;
     recipientId: number;
     recipientName: string;
+    isOnline?: boolean;
     recipientAvatar: string | null;
   }) => void;
 };
@@ -296,7 +297,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
           const isUnread = unreadCount > 0;
           // const isActive = conv.attribute.other_user?.attribute.is_online;
           const onlineStatus = conv.attribute.other_user?.attribute.is_online;
-          
+
           return (
             <div
               key={conv.id}
@@ -319,6 +320,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
                   recipientId: recipientId,
                   recipientName: `${user.firstname} ${user.lastname}`,
                   recipientAvatar: user?.profile_image ?? null,
+                  isOnline: onlineStatus,
                 });
               }}
               onKeyDown={(e) => {
