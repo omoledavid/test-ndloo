@@ -44,10 +44,10 @@ export function middleware(req: NextRequest) {
   }
 
   // 4. onboarding enforcement
-  // if (progress < 50 && pathname !== onboardingPath) {
-  //   console.log("Redirect → onboarding (progress < 50)");
-  //   return NextResponse.redirect(new URL(onboardingPath, req.url));
-  // }
+  if (progress > 50 && pathname == onboardingPath) {
+    console.log("Redirect → onboarding (progress > 50)");
+    return NextResponse.redirect(new URL(dashboardRoot, req.url));
+  }
 
   console.log("Allow request:", pathname);
   return NextResponse.next();
