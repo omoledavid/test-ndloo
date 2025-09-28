@@ -70,7 +70,7 @@ export default function OnlineMatches() {
 
   const onlineUsers = conversations
     .map((c) => c.attribute.other_user)
-    .filter((u) => u.attribute.is_online);
+    // .filter((u) => u.attribute.is_online);
 
 
     console.log("online users", onlineUsers);
@@ -87,7 +87,7 @@ export default function OnlineMatches() {
       {error && <p className="text-sm text-red-500">{error}</p>}
 
       <div className="flex gap-6 overflow-x-auto">
-        {onlineUsers.length === 0 && !loading ? (
+        {/* {onlineUsers.length === 0 && !loading ? (
           <p className="text-sm text-gray-500">No online matches</p>
         ) : (
           onlineUsers.map((user) => (
@@ -111,7 +111,7 @@ export default function OnlineMatches() {
               <p className="text-sm mt-1">{user?.attribute?.full_name}</p>
             </div>
           ))
-        )}
+        )} */}
       </div>
     </div>
   );

@@ -279,9 +279,9 @@ export default function ConversationsList({ onSelectConversation }: Props) {
       {/* scrollable list  */}
       <div className=" overflow-y-hidden h-full ">
         {conversations.map((conv) => {
-          const user = conv.attribute.other_user.attribute;
+          const user = conv.attribute.other_user?.attribute;
           const lastMessage = conv.attribute.last_message?.attribute;
-          const recipientId = conv.attribute.other_user.id;
+          const recipientId = conv.attribute.other_user?.id;
 
           // console.log("log resId", recipientId);
 
@@ -330,7 +330,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
                 <div className="relative flex-shrink-0">
                   <div className="relative w-12 h-12">
                     <Image
-                      src={user.profile_image || "/images/profile.svg"}
+                      src={user?.profile_image || "/images/profile.svg"}
                       alt=""
                       sizes="48px"
                       fill
@@ -352,7 +352,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
                           ? "font-semibold text-gray-900"
                           : "font-medium text-gray-800"
                       }`}>
-                      {user.firstname} {user.lastname}
+                      {user?.firstname} {user?.lastname}
                     </span>
                     {isUnread && (
                       <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0"></div>

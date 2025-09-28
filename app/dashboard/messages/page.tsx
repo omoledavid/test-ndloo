@@ -7,30 +7,25 @@ import OnlineMatches from "@/components/dashboard/messages/onlineMatches";
 import { ConversationSelection } from "@/types/Conversation";
 import Image from "next/image";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
-import Pusher from "pusher-js";
 import { createPortal } from "react-dom";
+// import { useReverbStore } from "@/store/useReverbStore";
 
 function MessagesPage() {
   const { token } = useAuthStore();
   const [selectedConversation, setSelectedConversation] =
     useState<ConversationSelection | null>(null);
+  // const { subscribe, unsubscribe } = useReverbStore();
 
-  useEffect(() => {
-    const pusher = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY as string, {
-      cluster: "eu",
-    });
+  // useEffect(() => {
+  //   const channel = subscribe("private-chat.1"); // example
+  //   channel?.bind("message.sent", (data: unknown) => {
+  //     console.log("[MessagesPage] New message:", data);
+  //   });
 
-    const channel = pusher.subscribe("my-channel");
-    channel.bind("my-event", function (data: unknown) {
-      alert(JSON.stringify(data));
-    });
-
-    return () => {
-      channel.unbind_all();
-      channel.unsubscribe();
-      pusher.disconnect();
-    };
-  }, []);
+  //   return () => {
+  //     unsubscribe("private-chat.1");
+  //   };
+  // }, [subscribe, unsubscribe]);
 
   const handleSelectConversation = (conv: ConversationSelection) => {
     setSelectedConversation(conv);

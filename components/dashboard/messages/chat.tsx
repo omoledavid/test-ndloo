@@ -8,8 +8,8 @@ import dots from "@/public/icons/3dots.svg";
 import arrowBack from "@/public/icons/arrow-left.svg";
 import { useAuthStore } from "@/store/useAuthStore";
 import MessageInput from "./messageInput";
-import { Message } from "@/types/message";
-import { pusherClient } from "@/utils/pusherClient";
+import { useReverbStore } from "@/store/useReverbStore";
+// import { Message } from "@/types/message";
 import { reverbClient } from "@/utils/reverbClient";
 export interface Gift {
   id: number;
@@ -104,6 +104,7 @@ function ChatArea({
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuthStore();
   const userId = user?.id;
+  const { pusher } = useReverbStore();
 
   // Auto-scroll
   useEffect(() => {
@@ -112,20 +113,18 @@ function ChatArea({
 
   // Pusher subscription
   useEffect(() => {
-    if (!conversationId) return;
+    if (!conversationId || !pusher) return;
 
-    const pusher = reverbClient.connect(token);
+    
 
-    const channel = pusher.subscribe(`provate-conversation.${conversationId}`);
+    const channel = pusher.subscribe(`private-conversation.${conversationId}`);
 
     console.log(
       "Subscribed to channel:",
       `private-conversation.${conversationId}`
     );
 
-    // channel.bind_global((eventName, data) => {
-    //   console.log("Incoming Pusher event:", eventName, data);
-    // });
+
     channel.bind("message.sent", (msg: ApiMessage) => {
       // Ignore if it's my own message (optimistic update already handled)
       if (msg.attribute.sender_id === Number(userId)) return;

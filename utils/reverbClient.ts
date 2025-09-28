@@ -11,7 +11,6 @@ class ReverbClient {
     const scheme = process.env.NEXT_PUBLIC_REVERB_SCHEME;
     const appKey = process.env.NEXT_PUBLIC_REVERB_APP_KEY;
 
-    // 🔍 Optional debug logging
     if (process.env.NODE_ENV === "development") {
       console.log("[ReverbClient] Connecting with config:", {
         appKey,
@@ -29,7 +28,7 @@ class ReverbClient {
       wssPort: port,
       forceTLS: scheme === "https",
       enabledTransports: ["ws", "wss"],
-      cluster: "mt1", // not used by Reverb but avoids warnings
+      cluster: "mt1", // avoid warnings
       authorizer: (channel: Channel) => ({
         authorize: (socketId, callback) => {
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/broadcasting/auth`, {
@@ -44,17 +43,26 @@ class ReverbClient {
             }),
           })
             .then(async (res) => {
+              const text = await res.text();
+              console.log(
+                "[ReverbClient] Raw auth response:",
+                res.status,
+                text
+              );
+
               if (!res.ok) {
-                const errText = await res.text();
-                console.error(
-                  `[ReverbClient] Auth failed for ${channel.name}:`,
-                  errText
-                );
-                return callback(new Error("Auth failed"), null);
+                return callback(new Error(`Auth failed: ${res.status}`), null);
               }
-              return res.json();
+
+              try {
+                const data = JSON.parse(text);
+                console.log("[ReverbClient] Parsed auth data:", data);
+                return callback(null, data);
+              } catch (err) {
+                console.error("[ReverbClient] JSON parse error:", err);
+                return callback(new Error("Invalid JSON"), null);
+              }
             })
-            .then((data) => callback(null, data))
             .catch((err) => {
               console.error("[ReverbClient] Auth error:", err);
               callback(err, null);
@@ -64,6 +72,16 @@ class ReverbClient {
     });
 
     return this.pusher;
+  }
+
+  subscribe(channelName: string): Channel {
+    if (!this.pusher) throw new Error("Pusher not connected");
+    return this.pusher.subscribe(channelName);
+  }
+
+  unsubscribe(channelName: string): void {
+    if (!this.pusher) return;
+    this.pusher.unsubscribe(channelName);
   }
 
   disconnect() {
