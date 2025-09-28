@@ -33,7 +33,7 @@ class ReverbClient {
       cluster: "mt1", // avoid warnings
       authorizer: (channel: Channel) => ({
         authorize: (socketId, callback) => {
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/broadcasting/auth`, {
+          fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/broadcasting/auth`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
