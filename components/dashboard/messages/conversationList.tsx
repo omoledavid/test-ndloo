@@ -20,6 +20,7 @@ type OtherUserAttribute = {
   email: string;
   age: number;
   dob: string;
+  is_online: boolean;
   profile_image: string | null;
 };
 
@@ -66,6 +67,7 @@ type Conversation = {
         email: string;
         age: number;
         dob: string;
+        is_online: boolean;
         profile_image?: string | null;
       };
       relationships: {
@@ -277,13 +279,14 @@ export default function ConversationsList({ onSelectConversation }: Props) {
       </div>
 
       {/* scrollable list  */}
-      <div className=" overflow-y-hidden h-full ">
+      <div className=" overflow-y-hidden flex flex-col gap-2 px-2 h-full ">
         {conversations.map((conv) => {
           const user = conv.attribute.other_user?.attribute;
           const lastMessage = conv.attribute.last_message?.attribute;
           const recipientId = conv.attribute.other_user?.id;
+          // const onlineStatus = conv.attribute.other_user?.
 
-          // console.log("log resId", recipientId);
+          console.log("user", user);
 
           const unreadCount =
             conv.attribute.messages?.filter(
@@ -291,10 +294,9 @@ export default function ConversationsList({ onSelectConversation }: Props) {
             ).length || 0;
           const time = lastMessage ? formatTime(lastMessage.created_at) : "";
           const isUnread = unreadCount > 0;
-          const onlineStatus = getOnlineStatus(
-            conv.attribute.auth_user.attribute
-          );
-
+          // const isActive = conv.attribute.other_user?.attribute.is_online;
+          const onlineStatus = conv.attribute.other_user?.attribute.is_online;
+          
           return (
             <div
               key={conv.id}
@@ -340,8 +342,10 @@ export default function ConversationsList({ onSelectConversation }: Props) {
 
                   {/* Dynamic online indicator */}
                   <div
-                    className={`absolute -bottom-1 -right-1 w-4 h-4 border-2 border-white rounded-full ${onlineStatus.color}`}
-                    title={onlineStatus.text}></div>
+                    className={`absolute -bottom-1 -right-1 w-4 h-4 border-2 border-white rounded-full ${
+                      onlineStatus ? "bg-green-500" : "bg-gray-300"
+                    }`}
+                    title={onlineStatus ? "" : ""}></div>
                 </div>
 
                 <div className="flex flex-col min-w-0 flex-1">
@@ -369,12 +373,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
                         : "No messages yet"}
                     </p>
                     {/* Online status text for recently active users */}
-                    {(onlineStatus.status === "online" ||
-                      onlineStatus.status === "recently") && (
-                      <span className="text-xs text-green-600 font-medium flex-shrink-0">
-                        {onlineStatus.text}
-                      </span>
-                    )}
+                    {onlineStatus ? "online" : "offline"}
                   </div>
                 </div>
               </div>
