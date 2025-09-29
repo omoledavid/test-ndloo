@@ -24,32 +24,26 @@ export function middleware(req: NextRequest) {
   // 1. guest protection
   if (!token) {
     if (pathname.startsWith(dashboardRoot)) {
-      console.log("Redirect → /login (guest trying to access dashboard)");
       return NextResponse.redirect(new URL("/login", req.url));
     }
-    console.log("Allow guest request:", pathname);
-    return NextResponse.next(); // exit early
+    return NextResponse.next();
   }
 
   // 2. block auth pages for logged-in users
   if (authPages.includes(pathname)) {
-    console.log("Redirect → /dashboard (logged-in user on auth page)");
     return NextResponse.redirect(new URL(dashboardRoot, req.url));
   }
 
   // 3. redirect logged-in users from root → dashboard
   if (pathname === "/") {
-    console.log("Redirect → /dashboard (logged-in user on root)");
     return NextResponse.redirect(new URL(dashboardRoot, req.url));
   }
 
   // 4. onboarding enforcement
-  if (progress > 50 && pathname == onboardingPath) {
-    console.log("Redirect → onboarding (progress > 50)");
+  if (progress > 50 && pathname === onboardingPath) {
     return NextResponse.redirect(new URL(dashboardRoot, req.url));
   }
 
-  console.log("Allow request:", pathname);
   return NextResponse.next();
 }
 
