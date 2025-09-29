@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useState, useCallback } from "react";
 import axios, { AxiosError } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useMarkMessagesRead } from "@/hooks/useMarkMessageRead";
 
 type UserAttribute = {
   firstname: string;
@@ -88,6 +89,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const { markAsRead } = useMarkMessagesRead();
   const { token } = useAuthStore();
 
   const fetchConversations = useCallback(async () => {
@@ -143,6 +145,42 @@ export default function ConversationsList({ onSelectConversation }: Props) {
   useEffect(() => {
     fetchConversations();
   }, [fetchConversations]);
+
+  const handleSelectConversation = async (conv: Conversation) => {
+    const user = conv.attribute.other_user?.attribute;
+    const recipientId = conv.attribute.other_user?.id;
+
+    // ✅ Call parent callback
+    onSelectConversation({
+      id: conv.id,
+      recipientId: recipientId,
+      recipientName: `${user.firstname} ${user.lastname}`,
+      recipientAvatar: user?.profile_image ?? null,
+      isOnline: user.is_online,
+    });
+
+    // ✅ Mark messages as read on backend
+    await markAsRead(conv.id);
+
+    // ✅ Optimistically update local state
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === conv.id
+          ? {
+              ...c,
+              attribute: {
+                ...c.attribute,
+                messages: c.attribute.messages?.map((m) => ({
+                  ...m,
+                  attribute: { ...m.attribute, is_read: true },
+                })),
+                unread_count: 0,
+              },
+            }
+          : c
+      )
+    );
+  };
 
   const handleRetry = () => {
     setRetryCount((prev) => prev + 1);
@@ -315,6 +353,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
               onClick={() => {
                 // Handle conversation selection
                 console.log("Selected conversation:", conv.id);
+                handleSelectConversation(conv);
                 onSelectConversation({
                   id: conv.id,
                   recipientId: recipientId,
