@@ -1,12 +1,17 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
 import { useDeleteAccount } from "@/hooks/useDeleteAccount";
+import { usePushNotice } from "@/hooks/usePushNotice";
+import { useAuthStore } from "@/store/useAuthStore";
 
 function SettingsPage() {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [selectedLanguage, setSelectedLanguage] = useState<string>("English");
   const [pushEnabled, setPushEnabled] = useState<boolean>(false);
+
+  const { pushNotice, loading: pushLoading } = usePushNotice();
+  const { user } = useAuthStore();
 
   const {
     passwordInput,
@@ -20,9 +25,22 @@ function SettingsPage() {
 
   const languages: string[] = ["Spanish", "English", "French", "Yoruba"];
 
+  // ---- Initialize pushEnabled from backend user profile ----
+  useEffect(() => {
+    if (user?.attribute?.push_notice !== undefined) {
+      setPushEnabled(user.attribute.push_notice);
+    }
+  }, [user]);
+
   const handleLanguageSelect = (language: string) => {
     setSelectedLanguage(language);
     setIsDropdownOpen(false);
+  };
+
+  const togglePush = async () => {
+    const newValue = !pushEnabled;
+    setPushEnabled(newValue);
+    await pushNotice(newValue); // call API
   };
 
   return (
@@ -34,7 +52,8 @@ function SettingsPage() {
         </span>
         <button
           type="button"
-          onClick={() => setPushEnabled(!pushEnabled)}
+          disabled={pushLoading}
+          onClick={togglePush}
           className={`relative w-12 cursor-pointer h-6 flex items-center rounded-sm transition-colors duration-300 ${
             pushEnabled
               ? "bg-gradient-to-r from-[#FF6600] to-[#FF0000]"

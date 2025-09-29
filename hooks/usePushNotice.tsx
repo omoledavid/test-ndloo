@@ -1,4 +1,3 @@
-// hooks/usePushNotice.ts
 "use client";
 
 import { useState } from "react";
@@ -7,7 +6,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import toast from "react-hot-toast";
 
 // ---- Types ----
-interface PushNoticeResponse {
+export interface PushNoticeResponse {
   status: string;
   message: string;
   data: {
@@ -44,7 +43,7 @@ interface PushNoticeResponse {
         push_token: string;
         on_boarding_progress: number;
         created_at: string;
-        profile_data: Record<string, unknown>; // simplify since nested structure
+        profile_data: Record<string, unknown>;
       };
       relationships: Record<string, unknown>;
     };
@@ -64,7 +63,7 @@ export function usePushNotice() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const pushNotice = async (appToken: string) => {
+  const pushNotice = async (enabled: boolean) => {
     try {
       setLoading(true);
       setError(null);
@@ -72,7 +71,7 @@ export function usePushNotice() {
 
       const response = await axios.post<PushNoticeResponse>(
         "https://dev-api.ndloo.com/api/v1/user/push-notice",
-        { appToken },
+        { push_notice: enabled },
         {
           headers: {
             Accept: "application/json",
@@ -83,7 +82,9 @@ export function usePushNotice() {
       );
 
       setSuccess(true);
-      toast.success("Push notification settings updated.");
+      toast.success(
+        enabled ? "Push notifications enabled." : "Push notifications disabled."
+      );
       return response.data;
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
