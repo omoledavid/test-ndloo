@@ -57,7 +57,7 @@ interface PushNoticeError {
 
 // ---- Hook ----
 export function usePushNotice() {
-  const { token } = useAuthStore();
+  const { token, user, setUser } = useAuthStore();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +80,17 @@ export function usePushNotice() {
           },
         }
       );
+
+      // ✅ Sync store with backend
+      if (user) {
+        setUser({
+          ...user,
+          attribute: {
+            ...user.attribute,
+            push_notice: response.data.data.user.attribute.push_notice,
+          } as typeof user.attribute,
+        });
+      }
 
       setSuccess(true);
       toast.success(

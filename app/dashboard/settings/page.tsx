@@ -29,6 +29,7 @@ function SettingsPage() {
   useEffect(() => {
     if (user?.attribute?.push_notice !== undefined) {
       setPushEnabled(user.attribute.push_notice);
+      console.log("Push notification status:", user.attribute.push_notice);
     }
   }, [user]);
 
