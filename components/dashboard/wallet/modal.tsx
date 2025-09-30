@@ -149,29 +149,28 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
     }
   };
 
- const renderPackages = (packages: Package[]) => (
-   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-     {packages.map((pkg) => (
-       <div
-         key={pkg.id}
-         onClick={() => setSelected(pkg.id)}
-         className={`cursor-pointer rounded-xl p-4 flex flex-col justify-center items-center transition ${
-           selected === pkg.id
-             ? "border-[#FF0000] border-3"
-             : "border-gray-300 border"
-         }`}>
-         <Image src={coin} alt="coin" className="w-10 h-10 mb-2" />
-         <span className="text-sm font-semibold whitespace-nowrap">
-           {pkg.label}
-         </span>
-         <span className="text-xs text-gray-600 whitespace-nowrap">
-           {pkg.price}
-         </span>
-       </div>
-     ))}
-   </div>
- );
-
+  const renderPackages = (packages: Package[]) => (
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      {packages.map((pkg) => (
+        <div
+          key={pkg.id}
+          onClick={() => setSelected(pkg.id)}
+          className={`cursor-pointer rounded-xl p-4 flex flex-col justify-center items-center transition ${
+            selected === pkg.id
+              ? "border-[#FF0000] border-3"
+              : "border-gray-300 border"
+          }`}>
+          <Image src={coin} alt="coin" className="w-10 h-10 mb-2" />
+          <span className="text-sm font-semibold whitespace-nowrap">
+            {pkg.label}
+          </span>
+          <span className="text-xs text-gray-600 whitespace-nowrap">
+            {pkg.price}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -182,28 +181,32 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
           onClick={(e) => e.stopPropagation()}
           className="w-full max-w-md bg-white rounded-t-2xl p-6 flex flex-col max-h-[70vh] text-black overflow-y-auto
      md:mb-0 safe-area-inset-bottom">
-          <h2 className="text-lg font-bold mb-4">Buy Ndloo bits</h2>
+          <div className="p-6 flex-1 overflow-y-auto">
+            <h2 className="text-lg font-bold mb-4">Buy Ndloo bits</h2>
 
-          <p className="font-medium mb-2">For starters</p>
-          {renderPackages(starterPackages)}
+            <p className="font-medium mb-2">For starters</p>
+            {renderPackages(starterPackages)}
 
-          <p className="font-medium mt-6 mb-2">VIPs</p>
-          {renderPackages(vipPackages)}
-
-          <button
-            disabled={!selected || loading}
-            onClick={handlePurchase}
-            className="mt-6 w-full bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white py-3 cursor-pointer rounded-xl font-semibold disabled:opacity-50">
-            {loading
-              ? "Processing..."
-              : selected
-              ? `Buy ${
-                  [...starterPackages, ...vipPackages].find(
-                    (p) => p.id === selected
-                  )?.label
-                }`
-              : "Select a package"}
-          </button>
+            <p className="font-medium mt-6 mb-2">VIPs</p>
+            {renderPackages(vipPackages)}
+          </div>
+          {/* sticky footer */}
+          <div className="p-6 border-t bg-white sticky bottom-0">
+            <button
+              disabled={!selected || loading}
+              onClick={handlePurchase}
+              className="w-full bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white py-3 cursor-pointer rounded-xl font-semibold disabled:opacity-50">
+              {loading
+                ? "Processing..."
+                : selected
+                ? `Buy ${
+                    [...starterPackages, ...vipPackages].find(
+                      (p) => p.id === selected
+                    )?.label
+                  }`
+                : "Select a package"}
+            </button>
+          </div>
         </div>
       </div>
 
