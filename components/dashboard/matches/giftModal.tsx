@@ -38,7 +38,7 @@ export default function GiftModal({
       <div
         className="
           w-full max-w-md bg-[#000000D9] rounded-t-2xl p-4 flex flex-col max-h-[70vh]
-          mb-[5rem]              /* push above MobileBottomNav */
+                      /* push above MobileBottomNav */
           md:mb-0                /* no offset on desktop */
           safe-area-inset-bottom  /* extra for iOS/Android */
         "

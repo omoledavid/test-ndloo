@@ -181,7 +181,7 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
         <div
           onClick={(e) => e.stopPropagation()}
           className="w-full max-w-md bg-white rounded-t-2xl p-6 flex flex-col max-h-[70vh] text-black overflow-y-auto
-    mb-[5rem] md:mb-0 safe-area-inset-bottom">
+     md:mb-0 safe-area-inset-bottom">
           <h2 className="text-lg font-bold mb-4">Buy Ndloo bits</h2>
 
           <p className="font-medium mb-2">For starters</p>
