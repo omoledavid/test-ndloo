@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 function CirclesPage() {
   const [activeTab, setActiveTab] = useState("matches");
   const [loading, setLoading] = useState(false);
-const router = useRouter();
+  const router = useRouter();
   const { token } = useAuthStore();
   const { circle, fetchCircle } = useCircleStore();
 
@@ -99,7 +99,7 @@ const router = useRouter();
           <button
             className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] py-2 px-12 rounded-xl mt-3  text-white text-center"
             onClick={() => {
-            router.push("/dashboard/matches");
+              router.push("/dashboard/matches");
             }}>
             Go to matches
           </button>
@@ -109,7 +109,9 @@ const router = useRouter();
           {users.map((user: MatchUser) => (
             <Link key={user.id} href={`/profile/${user.id}`}>
               <MyCircleCard
+                userId={user.id}
                 key={user.id}
+                activeTab={activeTab}
                 image={
                   user.attribute.profile_image || "/images/default-avatar.jpg"
                 }
