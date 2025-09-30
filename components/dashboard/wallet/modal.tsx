@@ -8,6 +8,7 @@ import coin from "@/public/icons/ndlooBits.svg";
 import { useAuthStore } from "@/store/useAuthStore";
 import PaymentInstructionsModal from "./paymentInstructions"; //  import the modal we built
 import { PaymentData } from "@/types/payment";
+
 interface Package {
   id: number;
   label: string;
@@ -148,38 +149,39 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
     }
   };
 
-  const renderPackages = (packages: Package[]) => (
-    <div className="flex gap-4 flex-wrap md:flex-nowrap justify-center md:justify-start">
-      {packages.map((pkg) => (
-        <div
-          key={pkg.id}
-          onClick={() => setSelected(pkg.id)}
-          className={`cursor-pointer rounded-xl p-4 flex flex-col justify-center items-center w-[120px] transition ${
-            selected === pkg.id
-              ? "border-[#FF0000] border-3"
-              : "border-gray-300"
-          }`}>
-          <Image src={coin} alt="coin" className="w-10 h-10 mb-2" />
-          <span className="text-sm font-semibold whitespace-nowrap ">
-            {pkg.label}
-          </span>
-          <span className="text-xs text-gray-600 whitespace-nowrap ">
-            {pkg.price}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
+ const renderPackages = (packages: Package[]) => (
+   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+     {packages.map((pkg) => (
+       <div
+         key={pkg.id}
+         onClick={() => setSelected(pkg.id)}
+         className={`cursor-pointer rounded-xl p-4 flex flex-col justify-center items-center transition ${
+           selected === pkg.id
+             ? "border-[#FF0000] border-3"
+             : "border-gray-300 border"
+         }`}>
+         <Image src={coin} alt="coin" className="w-10 h-10 mb-2" />
+         <span className="text-sm font-semibold whitespace-nowrap">
+           {pkg.label}
+         </span>
+         <span className="text-xs text-gray-600 whitespace-nowrap">
+           {pkg.price}
+         </span>
+       </div>
+     ))}
+   </div>
+ );
+
 
   return (
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 flex text-black w-[100%] mx-auto items-center justify-center bg-black/50 bg-opacity-80 z-50">
+        className="fixed inset-0 z-[70] flex items-end bg-black/60 backdrop-blur-sm">
         <div
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md bg-white rounded-t-2xl bottom-0 p-6 flex flex-col max-h-[70vh]
-            mb-[5rem] md:mb-0 safe-area-inset-bottom">
+          className="w-full max-w-md bg-white rounded-t-2xl p-6 flex flex-col max-h-[70vh] text-black overflow-y-auto
+    mb-[5rem] md:mb-0 safe-area-inset-bottom">
           <h2 className="text-lg font-bold mb-4">Buy Ndloo bits</h2>
 
           <p className="font-medium mb-2">For starters</p>
