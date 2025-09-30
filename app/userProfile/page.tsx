@@ -19,6 +19,8 @@ export default function UserProfilePage() {
   const [uploading, setUploading] = useState(false);
   const router = useRouter();
   const { uploadImages, deleteImage } = useImageUpload();
+  // Track the main profile image in UI
+  const [mainImage, setMainImage] = useState<string | null>(null);
 
   console.log(user);
 
@@ -66,6 +68,13 @@ export default function UserProfilePage() {
     setDeleting(null);
   };
 
+  // ---- Set as main profile image ----
+  const handleSetAsProfileImage = (path: string) => {
+    setMainImage(path);
+    // optionally call API to persist:
+    // await updateUserProfileImage(imageId);
+  };
+
   // ---- Render profile data section ----
   const renderProfileData = (
     data: Record<string, string | null | undefined> | undefined
@@ -101,7 +110,7 @@ export default function UserProfilePage() {
 
         {/* Main Profile Image */}
         <Image
-          src={attribute.profile_image}
+          src={mainImage || attribute.profile_image}
           alt={`${attribute.firstname} ${attribute.lastname}`}
           width={500}
           height={500}
@@ -119,16 +128,28 @@ export default function UserProfilePage() {
         {relationships?.images?.map((img) => (
           <div
             key={img.id}
-            className="w-20 h-20 relative rounded-md overflow-hidden">
-            <Image
-              src={img.attributes.path}
-              alt={img.attributes.name || "User Image"}
-              fill
-              className="object-cover"
-            />
+            onClick={() => handleSetAsProfileImage(img.attributes.path)}
+            className="w-20 h-20 relative rounded-md cursor-pointer overflow-hidden flex items-center justify-center bg-gray-100">
+            {/* If deleting this image, show a spinner overlay */}
+            {deleting === img.id ? (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              </div>
+            ) : (
+              <Image
+                src={img.attributes.path}
+                alt={img.attributes.name || "User Image"}
+                fill
+                className="object-cover"
+              />
+            )}
+
             {/* Delete (X) button */}
             <button
-              onClick={() => handleDelete(img.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDelete(img.id);
+              }}
               disabled={deleting === img.id}
               className="absolute top-1 right-1 bg-black/70 text-white p-1 rounded-full hover:bg-red-600 transition">
               <X size={14} />
@@ -137,8 +158,13 @@ export default function UserProfilePage() {
         ))}
 
         {/* Add image (label triggers file input) */}
-        <label className="w-20 h-20 flex items-center justify-center border-2 border-dashed border-gray-500 text-gray-800 text-sm rounded-md cursor-pointer">
-          <Image src={addImage} alt="Add" width={24} height={24} />
+        <label className="w-20 h-20 flex items-center justify-center border-2 border-dashed border-gray-500 text-gray-800 text-sm rounded-md cursor-pointer relative">
+          {uploading ? (
+            // Upload spinner
+            <div className="w-6 h-6 border-2 border-gray-600 border-t-transparent rounded-full animate-spin"></div>
+          ) : (
+            <Image src={addImage} alt="Add" width={24} height={24} />
+          )}
           <input
             type="file"
             accept="image/*"
