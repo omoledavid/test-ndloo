@@ -69,7 +69,7 @@ function MyCircleCard({
           handleAction();
         }}
         disabled={loading}
-        className="absolute top-3 right-3 z-10 p-2 rounded-full transition-colors"
+        className="absolute top-3 right-3 z-10 p-6 rounded-full transition-colors"
         aria-label={activeTab === "myLikes" ? "Unlike user" : "Like user"}>
         <Image src={heart} alt="like" className="w-8 h-8" />
       </button>
