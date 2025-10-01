@@ -71,10 +71,12 @@ export function useInitializePayment() {
       const formData = new FormData();
       formData.append("amount", String(options.amount));
       formData.append("currency", options.currency);
+
       formData.append("customer[email]", options.customer.email);
       formData.append("customer[first_name]", options.customer.first_name);
       formData.append("customer[last_name]", options.customer.last_name);
       formData.append("customer[phone]", options.customer.phone);
+
       formData.append("country_code", options.country_code);
       formData.append("payment_method", options.payment_method);
 
@@ -85,6 +87,10 @@ export function useInitializePayment() {
       if (options.payment_method === "mobile_money" && options.mobile_money) {
         formData.append("mobile_money[network]", options.mobile_money.network);
         formData.append("mobile_money[phone]", options.mobile_money.phone);
+      }
+
+      for (const [key, value] of formData.entries()) {
+        console.log(`${key}: ${value}`);
       }
 
       const res = await axios.post<PaymentResponse>(

@@ -133,6 +133,7 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
       const res = await initializePayment(payload);
 
       if (res?.status === "success") {
+        toast.success("payment initialized")
         setPaymentData(res.data as PaymentData);
         setShowInstructions(true);
       }
