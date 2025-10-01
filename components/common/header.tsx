@@ -2,7 +2,6 @@
 import Image from "next/image";
 import filter from "@/public/images/filter.svg";
 import profile from "@/public/images/profile.svg";
-// import matchesIcon from "@/public/icons/matchesIcon.svg";
 import ndlooGradient from "@/public/images/ndlooGradient.svg";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -10,44 +9,49 @@ import { useAuthStore } from "@/store/useAuthStore";
 function Header() {
   const pathname = usePathname();
 
-  // Extract the last segment of the path (e.g., "circles", "wallet")
+  // Extract last path segment for page title
   const currentPage = pathname.split("/").filter(Boolean).pop() || "matches";
-
-  // Capitalize first letter
   const title = currentPage.charAt(0).toUpperCase() + currentPage.slice(1);
-  //  get user from auth store
+
   const { user } = useAuthStore();
-  // console.log("User:", user);
   const profileImage = user?.attribute?.profile_image || profile;
+
   return (
     <>
       {/* Desktop / Tablet Header */}
-      <div className="hidden md:flex items-center justify-between px-10 py-6 w-full bg-white  text-[#000000] font-semibold border-b-2 border-[#D1D1D1]">
+      <div
+        className="
+          hidden md:flex items-center justify-between
+          px-8 lg:px-12 py-5
+          w-full bg-white text-[#000000] font-semibold
+          border-b border-[#E5E5E5]
+          sticky top-0 z-30
+        ">
         {/* Left Section */}
-        <h2 className="text-lg lg:text-xl">
+        <h2 className="text-lg lg:text-xl font-semibold">
           My {title}
           <span role="img" aria-label="heart-eyes">
             😍
           </span>
-          <span className="block text-sm lg:text-base text-[#191919] font-light">
+          <span className="block text-sm lg:text-base text-[#191919] font-light mt-1">
             {title === "Matches"
-              ? "Lets catch someone special today?"
+              ? "Let's catch someone special today?"
               : title === "Circles"
-              ? "Lets see the beauties in your circles"
+              ? "Let's see the beauties in your circles"
               : `Welcome to your ${title} page`}
           </span>
         </h2>
 
         {/* Right Icons */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-5">
           <Image
             src={filter}
-            width={24}
-            height={24}
+            width={26}
+            height={26}
             alt="filter"
-            className="cursor-pointer"
+            className="cursor-pointer hover:opacity-70 transition"
           />
-          <div className="relative bg-white h-12 w-12 md:h-16 md:w-16 lg:h-20 lg:w-20 rounded-full overflow-hidden">
+          <div className="relative h-12 w-12 lg:h-16 lg:w-16 rounded-full overflow-hidden border border-gray-200 shadow-sm">
             <Image
               src={profileImage}
               alt="profile"
@@ -61,21 +65,23 @@ function Header() {
       </div>
 
       {/* Mobile Header */}
-      <div className="md:hidden flex items-center py-3 px-4 justify-between w-full">
-        <div className=" ">
-          <Image
-            src={ndlooGradient}
-            alt="logo"
-            className="w-32 cursor-pointer h-auto"
-          />
-        </div>
-
-        <div className="relative bg-white h-12 w-12 md:h-16 md:w-16 lg:h-20 lg:w-20 rounded-full overflow-hidden">
+      <div
+        className="
+          md:hidden flex items-center justify-between
+          px-4 py-3 w-full bg-white border-b border-[#E5E5E5]
+          sticky top-0 z-30
+        ">
+        <Image
+          src={ndlooGradient}
+          alt="logo"
+          className="w-28 h-auto cursor-pointer"
+        />
+        <div className="relative h-12 w-12 rounded-full overflow-hidden border border-gray-200 shadow-sm">
           <Image
             src={profileImage}
             alt="profile"
             fill
-            sizes="(max-width: 768px) 48px, (max-width: 1024px) 64px, 80px"
+            sizes="48px"
             className="cursor-pointer object-cover"
           />
         </div>
