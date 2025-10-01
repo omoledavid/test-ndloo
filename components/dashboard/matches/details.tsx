@@ -8,7 +8,7 @@ import { useReaction } from "@/hooks/useReaction";
 export interface UserDetails {
   id?: number;
   type?: string;
-  distance?: number;
+  distance?: number | null;
   has_liked_me?: boolean;
   relationships?: {
     images?: MatchImage[];
@@ -134,9 +134,9 @@ function MatchProfileDetails({ user, userid }: MatchProfileDetailsProps) {
   };
 
   return (
-    <div className="max-w-lg overflow-y-auto mx-auto bg-white rounded-2xl shadow-sm">
+    <div className="max-w-lg w-full mx-auto bg-white rounded-2xl shadow-sm">
       {/* Profile Image Section */}
-      <div className="relative">
+      <div className="relative rounded-t-2xl overflow-hidden ">
         <Image
           src={activeProfileImage}
           alt={`${userData.attribute?.firstname} ${userData.attribute?.lastname}`}

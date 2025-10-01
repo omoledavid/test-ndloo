@@ -51,12 +51,67 @@ function MatchesPage() {
       {/* Right side (Details + Live stream) → desktop only */}
       <div
         className="
-          hidden md:flex flex-col gap-4
-          w-[35%] min-w-[320px] h-full
-          overflow-y-auto
-        ">
+    hidden md:flex flex-col gap-4
+    w-[35%] min-w-[320px] h-auto
+  ">
         <LiveStream />
-        <MatchProfileDetails user={selectedUser} />
+        <MatchProfileDetails
+          user={{
+            ...selectedUser,
+            attribute: {
+              ...selectedUser.attribute,
+              profile_data: {
+                ...selectedUser.attribute?.profile_data,
+                general: selectedUser.attribute?.profile_data?.general
+                  ? {
+                      height:
+                        selectedUser.attribute.profile_data.general["height"],
+                      preferred_language:
+                        selectedUser.attribute.profile_data.general[
+                          "preferred_language"
+                        ],
+                      working_status:
+                        selectedUser.attribute.profile_data.general[
+                          "working_status"
+                        ],
+                    }
+                  : undefined,
+                lifestyle: selectedUser.attribute?.profile_data?.lifestyle
+                  ? {
+                      drinking:
+                        selectedUser.attribute.profile_data.lifestyle[
+                          "drinking"
+                        ],
+                      smoking:
+                        selectedUser.attribute.profile_data.lifestyle[
+                          "smoking"
+                        ],
+                      religion:
+                        selectedUser.attribute.profile_data.lifestyle[
+                          "religion"
+                        ],
+                    }
+                  : undefined,
+                personality: selectedUser.attribute?.profile_data?.personality
+                  ? {
+                      interest:
+                        selectedUser.attribute.profile_data.personality[
+                          "interest"
+                        ],
+                      love_language:
+                        selectedUser.attribute.profile_data.personality[
+                          "love_language"
+                        ],
+                      zodiac_sign:
+                        selectedUser.attribute.profile_data.personality[
+                          "zodiac_sign"
+                        ],
+                    }
+                  : undefined,
+              },
+            },
+          }}
+        />
       </div>
     </div>
   );
