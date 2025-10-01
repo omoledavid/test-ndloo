@@ -5,6 +5,7 @@ import { create } from "zustand";
 import type { Channel } from "pusher-js";
 import Pusher from "pusher-js";
 import { reverbClient } from "@/utils/reverbClient";
+import toast from "react-hot-toast";
 
 interface ReverbState {
   pusher: Pusher | null;
@@ -23,7 +24,8 @@ export const useReverbStore = create<ReverbState>((set, get) => ({
     const client = reverbClient.connect(token);
 
     client.connection.bind("connected", () => {
-      console.log("[ReverbStore] Connected to Reverb");
+      // console.log("[ReverbStore] Connected to Reverb");
+      toast.success("connected to reverb successful");
       set({ isConnected: true });
     });
 

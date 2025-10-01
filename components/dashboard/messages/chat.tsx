@@ -115,8 +115,6 @@ function ChatArea({
   useEffect(() => {
     if (!conversationId || !pusher) return;
 
-    
-
     const channel = pusher.subscribe(`private-conversation.${conversationId}`);
 
     console.log(
@@ -124,10 +122,11 @@ function ChatArea({
       `private-conversation.${conversationId}`
     );
 
-
     channel.bind("message.sent", (msg: ApiMessage) => {
+      console.log("new message via reverb", msg);
+
       // Ignore if it's my own message (optimistic update already handled)
-      if (msg.attribute.sender_id === Number(userId)) return;
+      // if (msg.attribute.sender_id === Number(userId)) return;
 
       const newMsg: Messagelocal = {
         id: msg.id,
@@ -155,7 +154,7 @@ function ChatArea({
       channel.unbind_all();
       pusher.unsubscribe(`private-conversation.${conversationId}`);
     };
-  }, [conversationId, recipientId, userId]);
+  }, [conversationId, recipientId, userId, pusher]);
 
   // Fetch messages
   useEffect(() => {
