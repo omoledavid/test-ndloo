@@ -1,29 +1,167 @@
+// ImagePicker.tsx
 "use client";
-import { useOnboarding } from "@/hooks";
-import { useRef, DragEvent } from "react";
+
+import { useRef, DragEvent, useState } from "react";
+import axios, { AxiosError } from "axios";
+import useOnboarding from "@/hooks/useOnboarding";
+import toast from "react-hot-toast";
+import Image from "next/image";
+import { useAuthStore } from "@/store/useAuthStore";
+import imageCompression from "browser-image-compression";
+// API response types
+interface ImageAttributes {
+  name: string;
+  path: string;
+  is_main: number;
+  order: number;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface ImageRelationship {
+  id: number;
+  type: "image";
+  attributes: ImageAttributes;
+}
+
+interface UserImageResponse {
+  status: string;
+  message: string;
+  data: {
+    user: {
+      id: number;
+      type: "user";
+      relationships: {
+        images: ImageRelationship[];
+      };
+    };
+  };
+}
 
 export default function ImagePicker() {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { setImages } = useOnboarding();
+  const { images, setImages } = useOnboarding();
+  const [uploading, setUploading] = useState(false);
+  const [previewImages, setPreviewImages] = useState<string[]>([]);
+  const { progress, setProgress } = useOnboarding();
+  const { token } = useAuthStore();
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const uploadImages = async (files: File[]) => {
+    if (!token) {
+      toast.error("No authentication token found.");
+
+      return;
+    }
+
+    try {
+      // Create a new FormData object
+
+      const formData = new FormData(); // Append each file to the 'images[]' field
+
+      files.forEach((file) => {
+        formData.append("images[]", file);
+      }); // Make the Axios POST request with proper headers and data
+
+      const res = await axios.post<UserImageResponse>(
+        "https://dev-api.ndloo.com/api/v1/user/image",
+
+        formData,
+
+        {
+          headers: {
+            Accept: "application/json",
+
+            Authorization: `Bearer ${token}`,
+
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      ); // Success: Log the response and show a success toast
+
+      console.log(
+        "Upload successful:",
+        res.data.data.user.relationships.images
+      );
+
+      toast.success(`${files.length} images uploaded successfully!`); // You can also update your state here, e.g., set the new images in your useOnboarding hook.
+
+      const uploadedUrls = res.data.data.user.relationships.images.map(
+        (img: ImageRelationship) => img.attributes.path
+      );
+
+      console.log("uploadedUrls", uploadedUrls);
+
+      setImages(uploadedUrls); // Uncomment if you have this state
+    } catch (err) {
+      // Error handling using AxiosError for type safety
+
+      const error = err as AxiosError<{ message?: string }>;
+
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "An unexpected error occurred.";
+
+      console.error("Upload failed:", error.response?.data || error);
+
+      toast.error(errorMessage);
+    } finally {
+      // setUploading(false); // Uncomment to stop the loading state
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files ? Array.from(e.target.files) : [];
-    setImages(files);
+    if (files.length === 0) {
+      toast.error("Please upload a photo");
+      return;
+    }
+
+    const previews: string[] = [];
+    const validFiles: File[] = [];
+    const maxSizeMB = 10;
+
+    for (const file of files) {
+      const sizeMB = file.size / 1024 / 1024;
+      if (sizeMB > maxSizeMB) {
+        toast.error(
+          `"${file.name}" is larger than 10MB. Please choose a smaller file.`
+        );
+        continue;
+      }
+
+      previews.push(URL.createObjectURL(file));
+      validFiles.push(file);
+    }
+
+    if (validFiles.length === 0) return;
+
+    setPreviewImages((prev) => [...prev, ...previews]);
+
+    // Check global + new images
+    const totalImages = images.length + validFiles.length;
+    if (totalImages < 3) {
+      toast.error("Please upload at least 3 photos");
+      return;
+    }
+
+    try {
+      await uploadImages(validFiles);
+      setProgress(progress + 1); // safely advance only after upload succeeds
+    } catch {
+      toast.error("Image upload failed, please try again.");
+    }
   };
 
   const handleDrop = (e: DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
     e.stopPropagation();
     const files = Array.from(e.dataTransfer.files);
-    setImages(files);
+    if (files.length) uploadImages(files);
   };
 
   const handleDragOver = (e: DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
 
@@ -34,17 +172,14 @@ export default function ImagePicker() {
         className="flex flex-col items-center justify-center w-full h-48 border border-dashed border-[#FF6600] rounded-lg cursor-pointer transition"
         onDrop={handleDrop}
         onDragOver={handleDragOver}
-        onClick={handleClick}
-        tabIndex={0}
-      >
+        tabIndex={0}>
         <div className="flex flex-col items-center justify-center pt-5 pb-6">
           <svg
             width="61"
             height="49"
             viewBox="0 0 61 49"
             fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
+            xmlns="http://www.w3.org/2000/svg">
             <path
               fillRule="evenodd"
               clipRule="evenodd"
@@ -58,8 +193,7 @@ export default function ImagePicker() {
                 y1="22.8883"
                 x2="-5.64922"
                 y2="21.3994"
-                gradientUnits="userSpaceOnUse"
-              >
+                gradientUnits="userSpaceOnUse">
                 <stop stopColor="#FF0000" />
                 <stop offset="1" stopColor="#FF6600" />
               </linearGradient>
@@ -68,7 +202,7 @@ export default function ImagePicker() {
 
           <div className="flex my-4 flex-col items-center justify-center">
             <h6 className="text-sm font-semibold text-gray-700">
-              Upload a picture
+              {uploading ? "Uploading..." : "Upload a picture"}
             </h6>
             <span className="text-xs text-gray-500">
               Drag and drop or click to browse
@@ -83,8 +217,31 @@ export default function ImagePicker() {
           accept="image/*"
           className="hidden"
           onChange={handleFileChange}
+          multiple
         />
       </label>
+      {/* Preview uploaded images */}
+      {/* // Inside your return statement */}
+      <div className="w-full max-w-md bg-[#FF00000A]">
+        {/* ... label and input elements ... */}
+
+        {/* Display the images */}
+        {previewImages.length > 0 && (
+          // Show local previews while processing
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {previewImages.map((url, idx) => (
+              <Image
+                key={idx}
+                src={url}
+                alt={`Preview ${idx}`}
+                width={100}
+                height={100}
+                className="w-full h-24 object-cover rounded-lg border"
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

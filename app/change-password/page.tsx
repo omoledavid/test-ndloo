@@ -1,0 +1,140 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import axios, { AxiosError } from "axios";
+import { LucideArrowLeft } from "lucide-react";
+import eye from "@/public/icons/eye-slash.svg";
+import toast from "react-hot-toast";
+import { useAuthStore } from "@/store/useAuthStore";
+
+interface PasswordChangeResponse {
+  message: string;
+  [key: string]: unknown;
+}
+
+function ChangePassword() {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const token = useAuthStore((state) => state.token);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await axios.post<PasswordChangeResponse>(
+        "https://dev-api.ndloo.com/api/v1/user/password/change",
+        {
+          current_password: currentPassword,
+          password: newPassword,
+          password_confirmation: confirmPassword,
+        },
+        {
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      toast.success(response.data.message || "Password changed successfully!");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (error) {
+      const err = error as AxiosError<{ message?: string }>;
+      toast.error(err.response?.data?.message || "Password change failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="h-dvh w-full flex flex-col bg-white">
+      {/* Top header */}
+      <div
+        className="flex items-center gap-3 p-4 text-black"
+        onClick={() => window.history.back()}>
+        <LucideArrowLeft size={24} className="cursor-pointer" />
+        <p className="text-lg font-medium">Change Password</p>
+      </div>
+
+      {/* Form in the center */}
+      <div className="flex-1 flex items-center justify-center px-6">
+        <form className="w-full max-w-md space-y-4" onSubmit={handleSubmit}>
+          {/* Current Password */}
+          <input
+            type="password"
+            placeholder="Current Password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className="w-full px-4 py-3 placeholder-gray-400 text-gray-700 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+            required
+          />
+
+          {/* New password */}
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="New Password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full px-4 py-3 placeholder-gray-400 text-gray-700 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute cursor-pointer right-3 top-3 text-gray-400">
+              <Image src={eye} alt="eye" className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Confirm Password */}
+          <div className="relative">
+            <input
+              type={showConfirmPassword ? "text" : "password"}
+              placeholder="Confirm Password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full px-4 py-3 border text-gray-700 border-gray-300 placeholder-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-3 top-3 cursor-pointer text-gray-400">
+              <Image src={eye} alt="eye" className="w-5 h-5" />
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Bottom submit button */}
+      <div className="p-6">
+        <button
+          type="submit"
+          disabled={loading}
+          form="change-password-form"
+          className="w-full py-3 bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-[#E7E7E7] font-medium rounded-md shadow hover:opacity-90 transition cursor-pointer disabled:opacity-50">
+          {loading ? "Changing..." : "Change Password"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default ChangePassword;

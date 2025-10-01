@@ -1,19 +1,26 @@
 "use client";
 
 import { useOnboarding } from "@/hooks";
+import { useEffect } from "react";
 
 export default function OnboardingProgress() {
-  const progressArray = Array.from({ length: 4 });
-
+  const totalSteps = 4;
   const { progress } = useOnboarding();
 
-  console.log("Progress Array:", progressArray);
+  useEffect(() => {
+    console.log("Progress value:", progress);
+  }, [progress]);
+
   return (
     <div className="w-full flex flex-row gap-1.5 justify-between items-center">
-      {progressArray.map((_, index) => (
+      {Array.from({ length: totalSteps }).map((_, index) => (
         <div
-          className={`h-1.5 ${index + 1 === progress ? "bg-linear-to-r from-[#FF0000] to-[#FF6600]" : "bg-[#D0D0D0]"} w-full rounded-xl gap-1.5`}
           key={index}
+          className={`h-1.5 w-full rounded-xl ${
+            index < progress
+              ? "bg-gradient-to-r from-[#FF0000] to-[#FF6600]"
+              : "bg-[#D0D0D0]"
+          }`}
         />
       ))}
     </div>

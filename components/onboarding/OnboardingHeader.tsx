@@ -8,7 +8,7 @@ const onboardingTexts = [
     description: "Don't worry — you can change this anytime in your profile",
   },
   {
-    title: "How old are you?",
+    title: "Tell us a little about yourself",
     description: "Don't worry — you can change this anytime in your profile",
   },
   {

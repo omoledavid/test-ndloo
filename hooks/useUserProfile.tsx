@@ -1,0 +1,143 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import axios, { AxiosError } from "axios";
+import { useAuthStore } from "@/store/useAuthStore";
+import { useUserStore } from "@/store/useUserStore";
+import toast from "react-hot-toast";
+
+// ---- Types ----
+export interface ProfileData {
+  general?: {
+    height?: string;
+    preferred_language?: string;
+    working_status?: string;
+  };
+  personality?: {
+    interests?: string;
+    love_language?: string;
+    zodiac_sign?: string;
+  };
+  lifestyle?: {
+    smoking?: string;
+    drinking?: string;
+    religion?: string;
+  };
+}
+
+export interface UserAttribute {
+  firstname: string;
+  lastname: string;
+  email: string;
+  age: number;
+  dob: string;
+  sex: string;
+  coins: number;
+  app_language: string;
+  profile_image: string;
+  status: string;
+  push_notice: boolean;
+  is_admin: boolean;
+  is_online: boolean;
+  last_seen: string;
+  intention: string | null;
+  work_status: string | null;
+  love_language: string | null;
+  interests: string | null;
+  education: string | null;
+  religion: string | null;
+  smoking: string | null;
+  social_life_style: string | null;
+  lat: string | null;
+  long: string | null;
+  call_token: string;
+  push_token: string | null;
+  profile_data: ProfileData;
+  on_boarding_progress: number;
+  created_at: string;
+}
+
+export interface UserImage {
+  type: string;
+  id: number;
+  attributes: {
+    path: string;
+    name?: string;
+    is_main?: boolean;
+    order?: number;
+    created_at?: string;
+    updated_at?: string;
+  };
+}
+
+export interface User {
+  type: string;
+  id: number;
+  attribute: UserAttribute;
+  relationships?: {
+    images: UserImage[];
+  };
+}
+
+interface UserResponse {
+  status: string;
+  message: string;
+  data: {
+    user: User;
+  };
+}
+
+// ---- Hook ----
+export function useUserProfile() {
+  const { token } = useAuthStore();
+  const { user, setUser } = useUserStore();
+  const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch profile from backend
+  const fetchUserProfile = async () => {
+    if (!token) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await axios.get<UserResponse>(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/profile`,
+        {
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const fetchedUser = res.data.data.user;
+      setUser(fetchedUser);
+      setWalletBalance(fetchedUser.attribute.coins);
+      // toast.success("Profile loaded successfully!");
+      return fetchedUser;
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message?: string }>;
+      setError(
+        axiosErr.response?.data?.message ||
+          axiosErr.message ||
+          "Failed to load user profile"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (token) fetchUserProfile();
+  }, [token]);
+
+  return {
+    user,
+    walletBalance,
+    loading,
+    error,
+    refetch: fetchUserProfile, // <- always call this after upload/delete
+  };
+}

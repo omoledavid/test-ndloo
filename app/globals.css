@@ -25,6 +25,17 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
 /* .authBg {
   background-image: url('/public/images/andres-ayrton.svg'), url('/public//images//bgTopRight.svg'), url('/public/images/bgBottomLeftA.svg'), url('/public//images/bgBottomLeftB.svg'), url('/public/images/ndlooWhite.svg');
   background-position: center, top right, bottom left, bottom left, center;
