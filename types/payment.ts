@@ -14,3 +14,16 @@ export interface PaymentData {
   message?: string; // returned when polling
   expires_at?: string; // returned when initializing
 }
+
+
+export type PaymentOption =
+  | {
+      type: "bank";
+      label: string;
+      logo?: string | null;
+    }
+  | {
+      type: "momo";
+      label: string;
+      logo?: string | null;
+    };
