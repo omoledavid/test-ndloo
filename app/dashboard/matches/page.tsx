@@ -30,24 +30,33 @@ function MatchesPage() {
 
   const selectedUser: MatchUser = matches[currentIndex];
 
-  console.log("selected match", selectedUser);
-
   return (
-    <div className="h-full flex gap-2">
-      <ProfileCard
-        key={selectedUser.id}
-        user={selectedUser}
-        distance={selectedUser.distance ?? 0}
-        hasLikedMe={selectedUser.has_liked_me}
-        onNext={nextUser}
-        onLike={() => {
-          console.log("liked", selectedUser.id);
-        }}
-      />
+    <div
+      className="
+        h-full flex flex-col md:flex-row gap-4
+        w-full
+      ">
+      {/* Left side (Profile Card) */}
+      <div className="flex-1 flex justify-center items-center">
+        <ProfileCard
+          key={selectedUser.id}
+          user={selectedUser}
+          distance={selectedUser.distance ?? 0}
+          hasLikedMe={selectedUser.has_liked_me}
+          onNext={nextUser}
+          onLike={() => console.log("liked", selectedUser.id)}
+        />
+      </div>
 
-      <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
-         <LiveStream />
-        <MatchProfileDetails user={selectedUser} /> 
+      {/* Right side (Details + Live stream) → desktop only */}
+      <div
+        className="
+          hidden md:flex flex-col gap-4
+          w-[35%] min-w-[320px] h-full
+          overflow-y-auto
+        ">
+        <LiveStream />
+        <MatchProfileDetails user={selectedUser} />
       </div>
     </div>
   );
