@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${sora.variable} antialiased`}>
-        <ReverbProvider token={useAuthStore.getState().token || ""}>
+        {/* <ReverbProvider token={useAuthStore.getState().token || ""}> */}
           <Toaster
             toastOptions={{
               success: {
@@ -47,7 +47,7 @@ export default function RootLayout({
             position="top-right"
           />
           {children}
-        </ReverbProvider>
+        {/* </ReverbProvider> */}
       </body>
     </html>
   );
