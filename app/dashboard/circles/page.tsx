@@ -22,7 +22,6 @@ function CirclesPage() {
     }
   }, [fetchCircle, token]);
 
-  // choose which array of users to show
   const getUsers = () => {
     switch (activeTab) {
       case "whoLikesMe":
@@ -39,9 +38,7 @@ function CirclesPage() {
   };
 
   const users = getUsers();
-  console.log("this is user", users[0]?.attribute);
 
-  // helpers
   const calculateAge = (dob: string | null, fallbackAge: number | null) => {
     if (fallbackAge) return fallbackAge;
     if (!dob) return "N/A";
@@ -68,9 +65,13 @@ function CirclesPage() {
   };
 
   return (
-    <div className="md:px-4 h-full w-full">
+    <div className="md:px-4 h-full w-full flex flex-col">
       {/* Tabs */}
-      <div className="w-full flex justify-center gap-1 my-4  h-10 ">
+      <div
+        className={`
+          w-full flex gap-2 my-4 h-10 
+          justify-center md:justify-start
+        `}>
         {[
           { key: "matches", label: "Matches " },
           { key: "whoLikesMe", label: "Who likes me" },
@@ -80,7 +81,7 @@ function CirclesPage() {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex-shrink-0 px-2 py-1 rounded-md mt-2 cursor-pointer text-sm font-medium whitespace-nowrap ${
+            className={`flex-shrink-0 px-3 py-1 rounded-md mt-2 cursor-pointer text-sm font-medium whitespace-nowrap ${
               activeTab === tab.key
                 ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
                 : "bg-gray-200 text-gray-700"
@@ -91,49 +92,53 @@ function CirclesPage() {
       </div>
 
       {/* User grid */}
-      {loading ? (
-        <p className="text-center text-gray-500">Loading...</p>
-      ) : users.length === 0 ? (
-        <div className="flex flex-col items-center justify-between  gap-2 ">
-          <EmptyState />
-          <button
-            className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] py-2 px-12 rounded-xl mt-3  text-white text-center"
-            onClick={() => {
-              router.push("/dashboard/matches");
-            }}>
-            Go to matches
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          {users.map((user: MatchUser) => (
-            <Link key={user.id} href={`/profile/${user.id}`}>
-              <MyCircleCard
-                userId={user.id}
-                key={user.id}
-                activeTab={activeTab}
-                image={
-                  user.attribute.profile_image || "/images/default-avatar.jpg"
-                }
-                name={`${user.attribute.firstname} ${user.attribute.lastname}`}
-                age={calculateAge(user.attribute.dob, user.attribute?.age)}
-                timeAgo={formatTimeAgo(user.attribute.last_seen)}
-                distance="51 kilometers away" // replace with actual if API provides
-                isOnline={user.attribute.is_online}
-                tags={
-                  user.attribute.interests
-                    ? user.attribute.interests.split(",")
-                    : ["No interests"]
-                }
-                description={`Interests: ${
-                  user.attribute.interests || "No interests shared"
-                }`}
-                className=""
-              />
-            </Link>
-          ))}
-        </div>
-      )}
+      <div className="flex-1 overflow-hidden">
+        {loading ? (
+          <p className="text-center text-gray-500">Loading...</p>
+        ) : users.length === 0 ? (
+          <div className="flex flex-col items-center justify-between gap-2">
+            <EmptyState />
+            <button
+              className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] py-2 px-12 rounded-xl mt-3 text-white text-center"
+              onClick={() => {
+                router.push("/dashboard/matches");
+              }}>
+              Go to matches
+            </button>
+          </div>
+        ) : (
+          <div className="h-full overflow-y-auto pr-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+              {users.map((user: MatchUser) => (
+                <Link key={user.id} href={`/profile/${user.id}`}>
+                  <MyCircleCard
+                    userId={user.id}
+                    key={user.id}
+                    activeTab={activeTab}
+                    image={
+                      user.attribute.profile_image ||
+                      "/images/default-avatar.jpg"
+                    }
+                    name={`${user.attribute.firstname} ${user.attribute.lastname}`}
+                    age={calculateAge(user.attribute.dob, user.attribute?.age)}
+                    timeAgo={formatTimeAgo(user.attribute.last_seen)}
+                    distance="51 kilometers away"
+                    isOnline={user.attribute.is_online}
+                    tags={
+                      user.attribute.interests
+                        ? user.attribute.interests.split(",")
+                        : ["No interests"]
+                    }
+                    description={`Interests: ${
+                      user.attribute.interests || "No interests shared"
+                    }`}
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
