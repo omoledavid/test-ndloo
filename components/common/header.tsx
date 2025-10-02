@@ -19,6 +19,12 @@ function Header() {
   const { user } = useAuthStore();
   // console.log("User:", user);
   const profileImage = user?.attribute?.profile_image || profile;
+
+  // Check if route matches /dashboard/live/[id]
+  if (/^\/dashboard\/live\/[^/]+$/.test(pathname)) {
+    return null;
+  }
+
   return (
     <>
       {/* Desktop / Tablet Header */}
@@ -33,8 +39,8 @@ function Header() {
             {title === "Matches"
               ? "Lets catch someone special today?"
               : title === "Circles"
-              ? "Lets see the beauties in your circles"
-              : `Welcome to your ${title} page`}
+                ? "Lets see the beauties in your circles"
+                : `Welcome to your ${title} page`}
           </span>
         </h2>
 

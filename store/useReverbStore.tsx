@@ -20,19 +20,16 @@ export const useReverbStore = create<ReverbState>((set, get) => ({
   isConnected: false,
 
   connect: (token: string) => {
-    const client = reverbClient.connect(token);
-
-    client.connection.bind("connected", () => {
-      console.log("[ReverbStore] Connected to Reverb");
-      set({ isConnected: true });
-    });
-
-    client.connection.bind("disconnected", () => {
-      console.log("[ReverbStore] Disconnected");
-      set({ isConnected: false });
-    });
-
-    set({ pusher: client });
+    // const client = reverbClient.connect(token);
+    // client.connection.bind("connected", () => {
+    //   console.log("[ReverbStore] Connected to Reverb");
+    //   set({ isConnected: true });
+    // });
+    // client.connection.bind("disconnected", () => {
+    //   console.log("[ReverbStore] Disconnected");
+    //   set({ isConnected: false });
+    // });
+    // set({ pusher: client });
   },
 
   disconnect: () => {

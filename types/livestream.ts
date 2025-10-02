@@ -12,6 +12,7 @@ export interface LiveStream {
     goal_completed: boolean;
     is_live: boolean;
     has_ended: boolean;
+    created_at: string;
   };
   relationships: {
     user: User;

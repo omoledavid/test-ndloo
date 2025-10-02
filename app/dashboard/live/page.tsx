@@ -1,15 +1,16 @@
 "use client";
 
 import PageLoader from "@/components/common/PageLoader";
-import { Eye } from "@/components/icons";
+import EmptyState from "@/components/dashboard/EmptyState";
+import { Eye, VideoPlay } from "@/components/icons";
+import { GoLiveForm } from "@/components/livestream";
 import useLiveStream from "@/hooks/useLiveStream";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect } from "react";
 
 export default function LiveStreamsPage() {
   const { loading, livestreams, getStreams } = useLiveStream();
-
-  const joinStream = async () => {};
 
   useEffect(() => {
     getStreams(livestreams.length === 0);
@@ -19,13 +20,16 @@ export default function LiveStreamsPage() {
     return <PageLoader />;
   }
 
+  if (livestreams.length === 0) {
+    return <EmptyState message="No livestreams currently ongoing" />;
+  }
+
   return (
     <div className="flex flex-wrap gap-5 mt-24 justify-evenly lg:justify-start">
       {livestreams.map((stream, key) => {
         return (
-          <button
-            type="button"
-            onClick={joinStream}
+          <Link
+            href={`/dashboard/live/${stream.id}`}
             className="cursor-pointer"
             key={key}
           >
@@ -58,11 +62,20 @@ export default function LiveStreamsPage() {
                 </h6>
               </div>
             </div>
-          </button>
+          </Link>
         );
       })}
 
+      <GoLiveForm />
+
       {/* Create Stream Button */}
+      <Link
+        href="/dashboard/live?goLive=true"
+        className="bg-gradient-to-r fixed bottom-12 right-12 h-fit from-[#FF6600] to-[#FF0000] inline-flex gap-2.5 py-2.5 px-3.5 rounded-xl hover:opac"
+      >
+        <h6>Go Live</h6>
+        <VideoPlay />
+      </Link>
     </div>
   );
 }

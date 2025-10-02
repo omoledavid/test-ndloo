@@ -1,11 +1,12 @@
 import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
-import { useUserStore, useLiveStreamStore } from "@/store";
+import { useLiveStreamStore } from "@/store";
 import { useRouter } from "next/navigation";
 import useSocket from "./useSocket";
 import toast from "react-hot-toast";
 import { CustomLiveStreamComment } from "@/types/livestream";
+import { useAuthStore } from "@/store/useAuthStore";
 
 interface LiveStreamErrors {
   title?: string;
@@ -25,7 +26,7 @@ export default function useLiveStream() {
   const [comments, setComments] = useState<CustomLiveStreamComment[]>([]);
 
   const { on, emit } = useSocket();
-  const { user } = useUserStore();
+  const { user } = useAuthStore();
   const router = useRouter();
 
   const {
@@ -115,8 +116,9 @@ export default function useLiveStream() {
       });
       const responseData = response.data.data;
 
-      setCurrentStream(responseData.livestream);
-      router.push("/dashboard/host");
+      router.push(`/dashboard/live/host/${responseData.livestream.id}`);
+      setGoalTarget("");
+      setTitle("");
     } catch (error) {
       if (isAxiosError(error) && error.response?.data.errors) {
         setErrors(error.response?.data.errors);
@@ -182,7 +184,7 @@ export default function useLiveStream() {
         streamId,
         type: "comment",
         content: comment,
-        username: user?.attribute.firstname as string,
+        username: user?.attribute?.firstname as string,
       });
 
       emit("stream comment", {
@@ -190,7 +192,7 @@ export default function useLiveStream() {
         streamId,
         type: "comment",
         content: comment,
-        username: user?.attribute.firstname,
+        username: user?.attribute?.firstname,
       });
     } catch (error) {
     } finally {
@@ -221,6 +223,7 @@ export default function useLiveStream() {
     });
 
     const giftOff = on("stream gift", (data: CustomLiveStreamComment) => {
+      console.log("gift event", data);
       setGiftImage(data.giftImage as string);
       if (currentStream && data.streamId === currentStream?.id) {
         appendComment(data);

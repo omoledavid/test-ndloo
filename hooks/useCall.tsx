@@ -18,17 +18,14 @@ interface CallContextType {
   activeCallRef: React.MutableRefObject<Call | null>;
   isMuted: boolean;
   isCameraOn: boolean;
-  isRinging: boolean;
   isSpeakerOn: boolean;
   isMinimized: boolean;
-  setIsRinging: (value: boolean) => void;
   isDeclined: boolean;
   callRecipient: MakeCallParams | null;
   setIsDeclined: (value: boolean) => void;
   joinCall: (
     callId: string,
     withVideo: boolean,
-    isRinging: boolean,
     shouldCreate: boolean
   ) => Promise<Call | null | undefined>;
   endCall: () => void;
@@ -47,7 +44,6 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
   const [isMuted, setIsMuted] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(false);
   const [isSpeakerOn, setIsSpeakerOn] = useState(true);
-  const [isRinging, setIsRinging] = useState(false);
   const [isDeclined, setIsDeclined] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [callRecipient, setCallRecipient] = useState<MakeCallParams | null>(
@@ -63,7 +59,6 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
   const joinCall = async (
     callId: string,
     withVideo: boolean,
-    isRinging: boolean,
     shouldCreate: boolean = true
   ) => {
     try {
@@ -72,17 +67,19 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
       }
 
       setIsDeclined(false);
-      const call = client?.call("default", callId);
+      const call = client?.call("livestream", callId);
       await call?.join({ create: shouldCreate, video: withVideo });
       if (call) {
-        setIsRinging(isRinging);
-        setActiveCall(call);
         // inCallManager.start({ media: !withVideo ? "audio" : "video" });
         // inCallManager.setForceSpeakerphoneOn(true);
         activeCallRef.current = call;
 
         if (withVideo) {
           await call?.camera.enable();
+        }
+
+        if (shouldCreate) {
+          call.goLive();
         }
       }
       return call;
@@ -168,11 +165,9 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
         activeCallRef,
         isMuted,
         isCameraOn,
-        isRinging,
         isSpeakerOn,
         isMinimized,
         callRecipient,
-        setIsRinging,
         isDeclined,
         setIsDeclined,
         joinCall,
