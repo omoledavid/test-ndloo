@@ -112,49 +112,53 @@ function ChatArea({
   }, [messages]);
 
   // Pusher subscription
+  // Pusher subscription (Reverb)
   useEffect(() => {
     if (!conversationId || !pusher) return;
 
-    const channel = pusher.subscribe(`private-conversation.${conversationId}`);
+    const channelName = `private-conversation.${conversationId}`;
+    const channel = pusher.subscribe(channelName);
 
-    console.log(
-      "Subscribed to channel:",
-      `private-conversation.${conversationId}`
-    );
+    console.log("🔌 Subscribed to:", channelName);
 
+    // Debug everything on this channel
+    channel.bind_global((event: string, data: unknown) => {
+      console.log(`[Reverb] Event "${event}" on ${channelName}:`, data);
+    });
+
+    // Handle message.sent event
     channel.bind("message.sent", (msg: ApiMessage) => {
-      console.log("new message via reverb", msg);
+      console.log("📩 New message via Reverb:", msg);
 
-      // Ignore if it's my own message (optimistic update already handled)
-      // if (msg.attribute.sender_id === Number(userId)) return;
+      // Prevent duplicates if message already exists
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === msg.id)) return prev;
 
-      const newMsg: Messagelocal = {
-        id: msg.id,
-        sender_id: msg.attribute.sender_id,
-        content: msg.attribute.content,
-        created_at: msg.attribute.created_at,
-        has_gift: msg.attribute.has_gift,
-        gift:
-          msg.attribute.has_gift && msg.relationships.gift
-            ? {
-                ...msg.relationships.gift.attribute,
-              }
-            : undefined,
-      };
+        const newMsg: Messagelocal = {
+          id: msg.id,
+          sender_id: msg.attribute.sender_id,
+          content: msg.attribute.content,
+          created_at: msg.attribute.created_at,
+          has_gift: msg.attribute.has_gift,
+          gift:
+            msg.attribute.has_gift && msg.relationships.gift
+              ? { ...msg.relationships.gift.attribute }
+              : undefined,
+        };
 
-      setMessages((prev) =>
-        [...prev, newMsg].sort(
+        return [...prev, newMsg].sort(
           (a, b) =>
             new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-        )
-      );
+        );
+      });
     });
 
     return () => {
+      console.log("❌ Unsubscribing from:", channelName);
       channel.unbind_all();
-      pusher.unsubscribe(`private-conversation.${conversationId}`);
+      pusher.unsubscribe(channelName);
     };
-  }, [conversationId, recipientId, userId, pusher]);
+  }, [conversationId, pusher]);
 
   // Fetch messages
   useEffect(() => {
@@ -175,7 +179,7 @@ function ChatArea({
           }
         );
 
-        console.log("✅ Fetch messages response:", response.data);
+        // console.log("✅ Fetch messages response:", response.data);
 
         const apiMessages = response.data?.data?.data.messages ?? [];
 
