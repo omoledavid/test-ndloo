@@ -5,10 +5,10 @@ import WalletBalanceCard from "@/components/dashboard/wallet/wallet";
 function WalletPage() {
   return (
     <div className="py-10 w-full px-4 md:px-8">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1">
+      <div className="grid grid-cols-1 gap-8">
+       
           <WalletBalanceCard />
-        </div>
+       
 
         <GiftsList />
         <TransactionList />

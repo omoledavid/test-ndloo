@@ -33,7 +33,7 @@ function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
   }, []);
 
   return (
-    <div className="relative w-full max-w-sm mx-auto rounded-xl overflow-hidden shadow-md">
+    <div className="relative w-full  mx-auto rounded-xl overflow-hidden">
       {/* Background Image */}
       <Image
         src={walletBg}
