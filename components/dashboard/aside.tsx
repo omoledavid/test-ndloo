@@ -27,7 +27,7 @@ function Aside() {
     { label: "Messages", icon: messages, path: "/dashboard/messages" },
     { label: "My Circles", icon: heart, path: "/dashboard/circles" },
     { label: "Wallet", icon: wallet, path: "/dashboard/wallet" },
-    { label: "Upgrade", icon: diamond, path: "/dashboard/upgrade" },
+    // { label: "Upgrade", icon: diamond, path: "/dashboard/upgrade" },
     { label: "Settings", icon: settings, path: "/dashboard/settings" },
   ];
 
