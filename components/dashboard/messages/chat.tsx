@@ -242,7 +242,9 @@ function ChatArea({
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col bg-gray-50 pointer-events-auto`}>
+      className={`flex flex-col bg-gray-50 h-full w-full ${
+        onBack ? "fixed inset-0 z-[9999]" : "" // ⬅️ overlay only if onBack is passed (mobile)
+      }`}>
       {/* Header (mobile + desktop) */}
       <div className="flex items-center p-3 border-b bg-white">
         {/* Mobile back */}

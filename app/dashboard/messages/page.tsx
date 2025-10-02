@@ -56,8 +56,35 @@ function MessagesPage() {
       </div>
 
       {/* Chat area placeholder (desktop idle state) */}
-      {!selectedConversation && (
+      {/* {!selectedConversation && (
         <div className="hidden md:flex w-full h-full items-center bg-[#F00000] justify-center relative">
+          <Image
+            src={chatAreaBg}
+            alt="chat background"
+            className="absolute inset-0 w-full h-full object-cover"
+            priority
+          />
+          <p className="relative z-10 text-white text-lg">
+            Select a conversation to start chatting
+          </p>
+        </div>
+      )} */}
+
+      {/* Fullscreen chat overlay (blocks clicks to layout & bottom nav) */}
+      {selectedConversation ? (
+        // Desktop split view
+        <div className="hidden md:flex flex-1 h-full">
+          <ChatArea
+            token={token!}
+            conversationId={selectedConversation.id}
+            recipientId={selectedConversation.recipientId}
+            recipientName={selectedConversation.recipientName}
+            recipientAvatar={selectedConversation.recipientAvatar}
+            // no onBack → no overlay
+          />
+        </div>
+      ) : (
+        <div className="hidden md:flex w-full h-full bg-[#F00000]  items-center justify-center relative">
           <Image
             src={chatAreaBg}
             alt="chat background"
@@ -70,21 +97,19 @@ function MessagesPage() {
         </div>
       )}
 
-      {/* Fullscreen chat overlay (blocks clicks to layout & bottom nav) */}
-      {/* {selectedConversation &&
-        createPortal(
-          <div className="fixed inset-0 z-[9999] bg-white pointer-events-auto">
-            <ChatArea
-              token={token!}
-              conversationId={selectedConversation.id}
-              recipientId={selectedConversation.recipientId}
-              recipientName={selectedConversation.recipientName}
-              recipientAvatar={selectedConversation.recipientAvatar}
-              onBack={handleBack}
-            />
-          </div>,
-          document.body
-        )} */}
+      {/* Mobile Fullscreen Chat */}
+      {selectedConversation && (
+        <div className="absolute inset-0 z-80 flex md:hidden">
+          <ChatArea
+            token={token!}
+            conversationId={selectedConversation.id}
+            recipientId={selectedConversation.recipientId}
+            recipientName={selectedConversation.recipientName}
+            recipientAvatar={selectedConversation.recipientAvatar}
+            onBack={handleBack} // 🔙 Back button works here
+          />
+        </div>
+      )}
     </div>
   );
 }
