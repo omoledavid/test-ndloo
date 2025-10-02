@@ -40,7 +40,7 @@ function MessagesPage() {
   }, [selectedConversation?.id]);
 
   return (
-    <div className="h-screen w-full flex relative">
+    <div className=" w-full bg-red-800 h-full flex relative">
       {/* Sidebar */}
       <div
         className={`h-full border-r border-gray-200 flex flex-col
@@ -71,7 +71,7 @@ function MessagesPage() {
       )}
 
       {/* Fullscreen chat overlay (blocks clicks to layout & bottom nav) */}
-      {selectedConversation &&
+      {/* {selectedConversation &&
         createPortal(
           <div className="fixed inset-0 z-[9999] bg-white pointer-events-auto">
             <ChatArea
@@ -84,7 +84,7 @@ function MessagesPage() {
             />
           </div>,
           document.body
-        )}
+        )} */}
     </div>
   );
 }
