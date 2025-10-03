@@ -4,9 +4,10 @@ import { useCircleStore } from "@/store/useCircleStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import MyCircleCard from "@/components/dashboard/circles/profileCard";
 import { MatchUser } from "@/types/Matches";
-import EmptyState from "@/components/common/emptyState";
+// import EmptyState from "@/components/common/emptyState";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import EmptyState from "@/components/dashboard/EmptyState";
 
 function CirclesPage() {
   const [activeTab, setActiveTab] = useState("matches");
@@ -95,7 +96,7 @@ function CirclesPage() {
         <p className="text-center text-gray-500">Loading...</p>
       ) : users.length === 0 ? (
         <div className="flex flex-col items-center justify-between  gap-2 ">
-          <EmptyState />
+          <EmptyState message="No Matches found" />
           <button
             className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] py-2 px-12 rounded-xl mt-3  text-white text-center"
             onClick={() => {

@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // 👇 force webpack instead of turbopack
+  experimental: {
+    turbo: {
+      rules: {}, // disables turbopack for now
+    },
+  },
 };
 
 export default nextConfig;
