@@ -2,7 +2,6 @@
 
 import { useLiveStreamGifts } from "@/hooks";
 import { useAuthStore } from "@/store/useAuthStore";
-import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Spinner } from "../common";
 import { Circle } from "../icons";

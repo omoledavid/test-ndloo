@@ -5,3 +5,5 @@ export { default as StreamGifts } from "./StreamGifts";
 export { default as LiveStreamInput } from "./LiveStreamInput";
 export { default as GoLiveForm } from "./GoLiveForm";
 export { default as StreamControls } from "./StreamControls";
+export { default as GiftRow } from "./GiftRow";
+export { default as GiftPopup } from "./GiftPopup";

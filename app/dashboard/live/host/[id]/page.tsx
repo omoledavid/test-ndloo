@@ -10,7 +10,8 @@ import {
 } from "@/components/livestream";
 import { useCall, useLiveStream } from "@/hooks";
 import { LivestreamPlayer } from "@stream-io/video-react-sdk";
-import { useEffect, use } from "react";
+import { useEffect, useState, use } from "react";
+import Image from "next/image";
 
 export default function HostStreamPage({
   params,
@@ -24,6 +25,20 @@ export default function HostStreamPage({
     useLiveStream();
 
   const callId = `${process.env.NEXT_PUBLIC_APP_ENV}-${id.toString()}`;
+
+  const [giftImage, setGiftImage] = useState<string | null>(null);
+  const [showGift, setShowGift] = useState(false);
+
+  useEffect(() => {
+    if (giftImage) {
+      setShowGift(true);
+      const timer = setTimeout(() => {
+        setShowGift(false);
+        setGiftImage(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [giftImage]);
 
   useEffect(() => {
     const prepareStream = async () => {
@@ -72,6 +87,23 @@ export default function HostStreamPage({
         />
         <StreamControls />
       </div>
+      {showGift && giftImage && (
+        <div
+          className="fixed bottom-0 left-1/2 pointer-events-none z-50 animate-gift-float"
+          aria-hidden
+        >
+          <div className="transform -translate-x-1/2">
+            <Image
+              src={giftImage}
+              alt="Gift"
+              width={140}
+              height={140}
+              className="w-[140px] h-[140px] object-contain"
+              priority
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
