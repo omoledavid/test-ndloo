@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import axios, { AxiosError } from "axios";
 import { PaymentData } from "@/types/payment";
+import toast from "react-hot-toast";
 
 interface PaymentInstructionsModalProps {
   open: boolean;
   onClose: () => void;
   paymentData: PaymentData | null;
   token: string | null;
+  onPaymentSuccess?: () => void; // ✅ new prop
 }
 
 export default function PaymentInstructionsModal({
@@ -16,48 +18,55 @@ export default function PaymentInstructionsModal({
   onClose,
   paymentData,
   token,
+  onPaymentSuccess,
 }: PaymentInstructionsModalProps) {
   const [status, setStatus] = useState(paymentData?.status || "pending");
   const [loading, setLoading] = useState(false);
 
-  // 🔄 Poll verify endpoint every 10s
-  useEffect(() => {
-    if (!paymentData?.payment_reference || !open) return;
+  const handleVerify = async () => {
+    if (!paymentData?.payment_reference || !token) return;
+    try {
+      setLoading(true);
 
-    const interval = setInterval(async () => {
-      try {
-        setLoading(true);
-
-        const res = await axios.post(
-          `https://dev-api.ndloo.com/api/v1/user/payments/verify`,
-          { reference: paymentData.payment_reference }, //  send reference
-          {
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        if (res.data?.data?.status) {
-          setStatus(res.data.data.status);
-
-          if (res.data.data.status === "paid") {
-            console.log("✅ Payment verified, Ndloo will credit your bits");
-            clearInterval(interval); // ✅ stop polling once paid
-          }
+      const res = await axios.post(
+        `https://dev-api.ndloo.com/api/v1/user/payments/verify`,
+        { reference: paymentData.payment_reference },
+        {
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
         }
-      } catch (err) {
-        const error = err as AxiosError;
-        console.error("Verify Polling Error:", error.message);
-      } finally {
-        setLoading(false);
-      }
-    }, 10000); // 10s
+      );
 
-    return () => clearInterval(interval);
-  }, [paymentData, token, open]);
+      if (res.data?.data?.status) {
+        const newStatus = res.data.data.status;
+
+        setStatus(newStatus);
+
+        if (newStatus === "paid") {
+          console.log("✅ Payment verified, Ndloo will credit your bits");
+          toast.success(`Payment verified, Ndloo will credit your bits`);
+          // Trigger balance refresh in parent
+          if (onPaymentSuccess) {
+            onPaymentSuccess();
+          }
+
+          // Auto-close after short delay
+          setTimeout(() => {
+            onClose();
+          }, 1500);
+        }
+      }
+    } catch (err) {
+      const error = err as AxiosError;
+      toast.error(`${error.message}`);
+      console.error("Verify Error:", error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!open || !paymentData) return null;
 
@@ -92,22 +101,25 @@ export default function PaymentInstructionsModal({
           </p>
         </div>
 
-        {loading && (
-          <p className="text-sm text-gray-500 mt-2">
-            Checking payment status...
-          </p>
-        )}
-
         {status === "paid" && (
           <div className="mt-4 p-2 bg-green-100 text-green-800 rounded">
-            ✅ Payment Confirmed
+            Payment Confirmed — updating balance...
           </div>
         )}
 
+        {/* Actions */}
         <div className="mt-6 flex justify-end gap-2">
+          {status !== "paid" && (
+            <button
+              onClick={handleVerify}
+              disabled={loading}
+              className="px-4 py-2 rounded-lg cursor-pointer bg-gradient-to-r from-[#FF6600] to-[#FF0000] text-white font-semibold disabled:opacity-50">
+              {loading ? "Verifying..." : "Verify Payment"}
+            </button>
+          )}
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300">
+            className="px-4 py-2 cursor-pointer rounded-lg bg-gray-200 hover:bg-gray-300">
             Close
           </button>
         </div>
