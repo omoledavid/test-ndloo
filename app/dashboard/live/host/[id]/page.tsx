@@ -5,6 +5,7 @@ import {
   GoalProgress,
   LiveStreamInput,
   StreamComments,
+  StreamControls,
   StreamHeader,
 } from "@/components/livestream";
 import { useCall, useLiveStream } from "@/hooks";
@@ -41,7 +42,7 @@ export default function HostStreamPage({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid grid-cols-12 w-screen h-screen">
+    <div className="fixed inset-0 z-40 grid grid-cols-12 w-screen h-screen">
       {/* Left column */}
       <div className="col-span-3 lg:flex flex-col justify-between bg-[#330000] hidden">
         <StreamHeader
@@ -56,7 +57,7 @@ export default function HostStreamPage({
       </div>
 
       {/* Center column */}
-      <div className="lg:col-span-9 col-span-12 bg-gray-800">
+      <div className="lg:col-span-9 col-span-12 bg-gray-800 relative">
         <LivestreamPlayer
           layoutProps={{
             showSpeakerName: false,
@@ -69,6 +70,7 @@ export default function HostStreamPage({
           callType="livestream"
           callId={callId}
         />
+        <StreamControls />
       </div>
     </div>
   );
