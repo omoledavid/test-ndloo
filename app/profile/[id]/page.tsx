@@ -207,7 +207,7 @@ export function MatchProfileDetails({
   return (
     <div className="max-w-lg w-full mx-auto bg-white rounded-2xl shadow-sm">
       {/* Profile Image Section */}
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden rounded-t-2xl ">
         <Image
           src={activeProfileImage}
           alt={`${userData.attribute?.firstname} ${userData.attribute?.lastname}`}

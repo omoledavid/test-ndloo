@@ -7,25 +7,13 @@ import OnlineMatches from "@/components/dashboard/messages/onlineMatches";
 import { ConversationSelection } from "@/types/Conversation";
 import Image from "next/image";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
-// import { createPortal } from "react-dom";
 // import { useReverbStore } from "@/store/useReverbStore";
 
 function MessagesPage() {
   const { token } = useAuthStore();
   const [selectedConversation, setSelectedConversation] =
     useState<ConversationSelection | null>(null);
-  // const { subscribe, unsubscribe } = useReverbStore();
 
-  // useEffect(() => {
-  //   const channel = subscribe("private-chat.1"); // example
-  //   channel?.bind("message.sent", (data: unknown) => {
-  //     console.log("[MessagesPage] New message:", data);
-  //   });
-
-  //   return () => {
-  //     unsubscribe("private-chat.1");
-  //   };
-  // }, [subscribe, unsubscribe]);
 
   const handleSelectConversation = (conv: ConversationSelection) => {
     setSelectedConversation(conv);
@@ -40,7 +28,7 @@ function MessagesPage() {
   }, [selectedConversation]);
 
   return (
-    <div className=" w-full bg-red-800 h-full flex relative">
+    <div className=" w-full h-full flex relative">
       {/* Sidebar */}
       <div
         className={`h-full border-r border-gray-200 flex flex-col
