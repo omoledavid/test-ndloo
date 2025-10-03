@@ -16,6 +16,12 @@ function Header() {
   const { user } = useAuthStore();
   const profileImage = user?.attribute?.profile_image || profile;
 
+
+  // Check if route matches /dashboard/live/[id]
+  if (/^\/dashboard\/live\/[^/]+$/.test(pathname)) {
+    return null;
+  }
+
   return (
     <>
       {/* Desktop / Tablet Header */}
@@ -39,6 +45,7 @@ function Header() {
               : title === "Circles"
               ? "Let's see the beauties in your circles"
               : `Welcome to your ${title} page`}
+
           </span>
         </h2>
 

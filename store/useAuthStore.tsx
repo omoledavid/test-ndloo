@@ -9,7 +9,7 @@ const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "https://dev-api.ndloo.com/api";
 
 interface User {
-  id?: string;
+  id: string;
   email: string;
   firstname?: string;
   lastname?: string;
@@ -58,6 +58,7 @@ interface User {
     social_life_style?: string;
     status?: string;
     work_status?: string;
+    call_token: string | null;
     profile_data?: {
       general?: {
         height?: string;

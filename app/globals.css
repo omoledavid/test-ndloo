@@ -42,3 +42,29 @@ body {
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-size: 100px, 80px, 120px, 60px, 90px;
 } */
+
+/* Floating gift animation */
+@keyframes gift-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-40px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-50vh);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50vh);
+  }
+}
+
+.animate-gift-float {
+  animation: gift-float 2.5s ease-in-out forwards;
+  will-change: transform, opacity;
+  z-index: 50;
+}

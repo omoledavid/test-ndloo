@@ -3,6 +3,7 @@
 import Aside from "@/components/dashboard/aside";
 import { MobileBottomNav } from "@/components/dashboard/bottomNav";
 import Header from "@/components/common/header";
+import { SocketProvider } from "@/hooks/useSocket";
 
 export default function DashboardLayout({
   children,
@@ -10,6 +11,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
+
     <div className=" h-[100dvh] flex overflow-hidden">
       {/* Sidebar (desktop only) */}
       <div className="hidden md:block md:w-[18%] lg:w-[16%] xl:w-[14%]">
@@ -32,9 +34,29 @@ export default function DashboardLayout({
 
         {/* Mobile Bottom Nav */}
         <div className="md:hidden">
+
+    <SocketProvider>
+      <div className="bg-white h-[100dvh] flex overflow-hidden">
+        {/* Sidebar (desktop only) */}
+        <Aside />
+
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col md:ml-[18%] relative">
+          {/* Header (fixed at top) */}
+          <div className="absolute top-0 z-20 bg-white w-full">
+            <Header />
+          </div>
+
+          {/* Page Content (with spacing for header + bottom nav) */}
+          <main className="flex-1 flex flex-col justify-center pt-14 pb-20 px-3 md:px-8 overflow-hidden">
+            <div className="flex-1 overflow-y-auto">{children}</div>
+          </main>
+
+          {/* Mobile Bottom Nav (already fixed inside component) */}
+
           <MobileBottomNav />
         </div>
       </div>
-    </div>
+    </SocketProvider>
   );
 }

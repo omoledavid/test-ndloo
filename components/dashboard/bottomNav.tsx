@@ -65,6 +65,11 @@ export function MobileBottomNav() {
     router.push(href);
   };
 
+  // Check if route matches /dashboard/live/[id]
+  if (/^\/dashboard\/live\/[^/]+$/.test(pathname)) {
+    return null;
+  }
+
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
       <div className="absolute inset-0">
@@ -78,10 +83,12 @@ export function MobileBottomNav() {
           return (
             <div
               key={item.label}
-              className="relative flex-1 flex justify-center">
+              className="relative flex-1 flex justify-center"
+            >
               <button
                 onClick={() => handleNavClick(item.href)}
-                className="relative flex flex-col items-center justify-center text-xs py-2 px-3 rounded-2xl">
+                className="relative flex flex-col items-center justify-center text-xs py-2 px-3 rounded-2xl"
+              >
                 <Image
                   src={isActive ? item.activeIcon : item.icon}
                   alt={item.label}
@@ -96,7 +103,8 @@ export function MobileBottomNav() {
                     isActive
                       ? "text-transparent bg-gradient-to-r from-[#FF6600] to-[#FF0000] bg-clip-text font-semibold"
                       : "text-[#737373]"
-                  }`}>
+                  }`}
+                >
                   {item.label}
                 </span>
               </button>

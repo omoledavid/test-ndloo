@@ -44,6 +44,11 @@ function Aside() {
     }
   }, [token, router]);
 
+  // Check if route matches /dashboard/live/[id]
+  if (/^\/dashboard\/live\/[^/]+$/.test(pathname)) {
+    return null;
+  }
+
   return (
     <aside
       className="
@@ -82,8 +87,10 @@ function Aside() {
                     isActive
                       ? "bg-white/20 text-white font-semibold"
                       : "hover:bg-white/10 hover:translate-x-1"
+
                   }
                 `}>
+
                 <Image
                   src={item.icon}
                   alt={item.label}
@@ -104,10 +111,12 @@ function Aside() {
             logout();
             router.replace("/login");
           }}
+
           className="
             flex items-center gap-3 rounded-xl cursor-pointer px-3 py-3 w-full
             text-left transition-all duration-200 hover:bg-red-500/20 hover:text-red-300
           ">
+
           <Image src={logoutIcon} alt="Log out" width={20} height={20} />
           <span className="text-sm lg:text-[15px]">Log out</span>
         </button>
