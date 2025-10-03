@@ -51,7 +51,7 @@ type Props = {
     id: number;
     recipientId: number;
     recipientName: string;
-    isOnline?: boolean;
+    isOnline: boolean;
     recipientAvatar: string | null;
   }) => void;
 };

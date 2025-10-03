@@ -7,7 +7,7 @@ import OnlineMatches from "@/components/dashboard/messages/onlineMatches";
 import { ConversationSelection } from "@/types/Conversation";
 import Image from "next/image";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
-import { createPortal } from "react-dom";
+// import { createPortal } from "react-dom";
 // import { useReverbStore } from "@/store/useReverbStore";
 
 function MessagesPage() {
@@ -36,8 +36,8 @@ function MessagesPage() {
   };
 
   useEffect(() => {
-    console.log("selected conversation Id", selectedConversation?.id);
-  }, [selectedConversation?.id]);
+    console.log("selected conversation user", selectedConversation);
+  }, [selectedConversation]);
 
   return (
     <div className=" w-full bg-red-800 h-full flex relative">
@@ -55,21 +55,6 @@ function MessagesPage() {
         </div>
       </div>
 
-      {/* Chat area placeholder (desktop idle state) */}
-      {/* {!selectedConversation && (
-        <div className="hidden md:flex w-full h-full items-center bg-[#F00000] justify-center relative">
-          <Image
-            src={chatAreaBg}
-            alt="chat background"
-            className="absolute inset-0 w-full h-full object-cover"
-            priority
-          />
-          <p className="relative z-10 text-white text-lg">
-            Select a conversation to start chatting
-          </p>
-        </div>
-      )} */}
-
       {/* Fullscreen chat overlay (blocks clicks to layout & bottom nav) */}
       {selectedConversation ? (
         // Desktop split view
@@ -80,7 +65,7 @@ function MessagesPage() {
             recipientId={selectedConversation.recipientId}
             recipientName={selectedConversation.recipientName}
             recipientAvatar={selectedConversation.recipientAvatar}
-          
+          recipientActive={selectedConversation.isOnline}
           />
         </div>
       ) : (
