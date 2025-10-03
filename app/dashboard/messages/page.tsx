@@ -7,25 +7,13 @@ import OnlineMatches from "@/components/dashboard/messages/onlineMatches";
 import { ConversationSelection } from "@/types/Conversation";
 import Image from "next/image";
 import chatAreaBg from "@/public/images/chatAreaBg.svg";
-import { createPortal } from "react-dom";
 // import { useReverbStore } from "@/store/useReverbStore";
 
 function MessagesPage() {
   const { token } = useAuthStore();
   const [selectedConversation, setSelectedConversation] =
     useState<ConversationSelection | null>(null);
-  // const { subscribe, unsubscribe } = useReverbStore();
 
-  // useEffect(() => {
-  //   const channel = subscribe("private-chat.1"); // example
-  //   channel?.bind("message.sent", (data: unknown) => {
-  //     console.log("[MessagesPage] New message:", data);
-  //   });
-
-  //   return () => {
-  //     unsubscribe("private-chat.1");
-  //   };
-  // }, [subscribe, unsubscribe]);
 
   const handleSelectConversation = (conv: ConversationSelection) => {
     setSelectedConversation(conv);
@@ -36,11 +24,11 @@ function MessagesPage() {
   };
 
   useEffect(() => {
-    console.log("selected conversation Id", selectedConversation?.id);
-  }, [selectedConversation?.id]);
+    console.log("selected conversation user", selectedConversation);
+  }, [selectedConversation]);
 
   return (
-    <div className="h-screen w-full flex relative">
+    <div className=" w-full h-full flex relative">
       {/* Sidebar */}
       <div
         className={`h-full border-r border-gray-200 flex flex-col
@@ -55,9 +43,21 @@ function MessagesPage() {
         </div>
       </div>
 
-      {/* Chat area placeholder (desktop idle state) */}
-      {!selectedConversation && (
-        <div className="hidden md:flex w-full h-full items-center bg-[#F00000] justify-center relative">
+      {/* Fullscreen chat overlay (blocks clicks to layout & bottom nav) */}
+      {selectedConversation ? (
+        // Desktop split view
+        <div className="hidden md:flex flex-1 h-full">
+          <ChatArea
+            token={token!}
+            conversationId={selectedConversation.id}
+            recipientId={selectedConversation.recipientId}
+            recipientName={selectedConversation.recipientName}
+            recipientAvatar={selectedConversation.recipientAvatar}
+          recipientActive={selectedConversation.isOnline}
+          />
+        </div>
+      ) : (
+        <div className="hidden md:flex w-full h-full bg-[#F00000]  items-center justify-center relative">
           <Image
             src={chatAreaBg}
             alt="chat background"
@@ -70,21 +70,19 @@ function MessagesPage() {
         </div>
       )}
 
-      {/* Fullscreen chat overlay (blocks clicks to layout & bottom nav) */}
-      {selectedConversation &&
-        createPortal(
-          <div className="fixed inset-0 z-[9999] bg-white pointer-events-auto">
-            <ChatArea
-              token={token!}
-              conversationId={selectedConversation.id}
-              recipientId={selectedConversation.recipientId}
-              recipientName={selectedConversation.recipientName}
-              recipientAvatar={selectedConversation.recipientAvatar}
-              onBack={handleBack}
-            />
-          </div>,
-          document.body
-        )}
+      {/* Mobile Fullscreen Chat */}
+      {selectedConversation && (
+        <div className="absolute inset-0 z-80 flex md:hidden">
+          <ChatArea
+            token={token!}
+            conversationId={selectedConversation.id}
+            recipientId={selectedConversation.recipientId}
+            recipientName={selectedConversation.recipientName}
+            recipientAvatar={selectedConversation.recipientAvatar}
+            onBack={handleBack}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -3,5 +3,5 @@ export type ConversationSelection = {
   recipientId: number; // other user’s ID
   recipientName: string;
   recipientAvatar: string | null;
-  // conversationId: number ;
+  isOnline: boolean;
 };

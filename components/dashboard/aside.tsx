@@ -27,7 +27,7 @@ function Aside() {
     { label: "Messages", icon: messages, path: "/dashboard/messages" },
     { label: "My Circles", icon: heart, path: "/dashboard/circles" },
     { label: "Wallet", icon: wallet, path: "/dashboard/wallet" },
-    { label: "Upgrade", icon: diamond, path: "/dashboard/upgrade" },
+    // { label: "Upgrade", icon: diamond, path: "/dashboard/upgrade" },
     { label: "Settings", icon: settings, path: "/dashboard/settings" },
   ];
 
@@ -50,16 +50,30 @@ function Aside() {
   }
 
   return (
-    <aside className="hidden md:flex fixed left-0 top-0 h-screen w-[18%] max-h-screen bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover text-white flex-col justify-between">
-      {/* Top (Logo + Menu) */}
+    <aside
+      className="
+        hidden md:flex fixed left-0 top-0 h-screen
+        w-[18%] lg:w-[16%] xl:w-[14%]
+        max-h-screen flex-col justify-between
+        bg-[url('/images/asideBg.svg')] bg-center bg-no-repeat bg-cover
+        text-white shadow-md z-40
+      ">
+      {/* Top: Logo + Menu */}
       <div>
         {/* Logo */}
-        <div className="px-6 py-6 border-b border-white/10 ">
-          <Image src={logo} alt="Logo" width={140} height={40} priority />
+        <div className="px-6 py-6 border-b border-white/10">
+          <Image
+            src={logo}
+            alt="Logo"
+            width={140}
+            height={40}
+            priority
+            className="mx-auto lg:mx-0"
+          />
         </div>
 
         {/* Menu */}
-        <nav className="flex flex-col px-4 py-6 space-y-6">
+        <nav className="flex flex-col px-3 py-6 space-y-2">
           {menuItems.map((item) => {
             const isActive = pathname === item.path;
 
@@ -67,37 +81,44 @@ function Aside() {
               <Link
                 key={item.label}
                 href={item.path}
-                className={`flex items-center gap-3 rounded-xl px-3 py-4 transition-all duration-200
+                className={`
+                  flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200
                   ${
                     isActive
-                      ? "bg-white/20 text-white"
+                      ? "bg-white/20 text-white font-semibold"
                       : "hover:bg-white/10 hover:translate-x-1"
-                  }`}
-              >
+
+                  }
+                `}>
+
                 <Image
                   src={item.icon}
                   alt={item.label}
                   width={20}
                   height={20}
                 />
-                <span className="text-sm font-medium">{item.label}</span>
+                <span className="text-sm lg:text-[15px]">{item.label}</span>
               </Link>
             );
           })}
         </nav>
       </div>
 
-      {/* Bottom (Logout) */}
-      <div className="px-4 py-6 border-t border-white/10">
+      {/* Bottom: Logout */}
+      <div className="px-3 py-6 border-t border-white/10">
         <button
           onClick={() => {
             logout();
             router.replace("/login");
           }}
-          className="flex items-center gap-3 rounded-xl cursor-pointer px-3 py-2 w-full text-left transition-all duration-200 hover:bg-red-500/20 hover:text-red-300"
-        >
+
+          className="
+            flex items-center gap-3 rounded-xl cursor-pointer px-3 py-3 w-full
+            text-left transition-all duration-200 hover:bg-red-500/20 hover:text-red-300
+          ">
+
           <Image src={logoutIcon} alt="Log out" width={20} height={20} />
-          <span className="text-sm font-medium">Log out</span>
+          <span className="text-sm lg:text-[15px]">Log out</span>
         </button>
       </div>
     </aside>

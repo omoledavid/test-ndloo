@@ -33,16 +33,15 @@ export default function GiftModal({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-end bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[9999] flex bg-black/60 backdrop-blur-sm
+             items-end md:items-center md:justify-center"
       onClick={onClose}>
       <div
         className="
-          w-full max-w-md bg-[#000000D9] rounded-t-2xl p-4 flex flex-col max-h-[70vh]
-                      /* push above MobileBottomNav */
-          md:mb-0                /* no offset on desktop */
-          safe-area-inset-bottom  /* extra for iOS/Android */
-        "
-        onClick={(e) => e.stopPropagation()} // prevent overlay close when clicking inside
+      w-full max-w-md bg-[#000000D9] rounded-t-2xl md:rounded-2xl p-4 flex flex-col max-h-[70vh]
+      safe-area-inset-bottom
+    "
+        onClick={(e) => e.stopPropagation()} // prevent close on inside click
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
@@ -58,7 +57,7 @@ export default function GiftModal({
           {gifts.map((gift) => (
             <div
               key={gift.id}
-              onClick={() => handleSend(gift.id)} // send immediately when clicked
+              onClick={() => handleSend(gift.id)}
               className={`flex flex-col items-center justify-center p-2 rounded-lg cursor-pointer transition ${
                 sending
                   ? "opacity-50 pointer-events-none"
@@ -70,8 +69,8 @@ export default function GiftModal({
                   iceCream
                 }
                 alt={gift.attribute.name}
-                width={20}
-                height={20}
+                width={32}
+                height={32}
                 className="object-contain"
               />
               <p className="mt-1 text-xs text-gray-200">

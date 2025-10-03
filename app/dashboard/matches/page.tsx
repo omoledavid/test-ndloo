@@ -30,24 +30,88 @@ function MatchesPage() {
 
   const selectedUser: MatchUser = matches[currentIndex];
 
-  console.log("selected match", selectedUser);
-
   return (
-    <div className="h-full flex gap-2">
-      <ProfileCard
-        key={selectedUser.id}
-        user={selectedUser}
-        distance={selectedUser.distance ?? 0}
-        hasLikedMe={selectedUser.has_liked_me}
-        onNext={nextUser}
-        onLike={() => {
-          console.log("liked", selectedUser.id);
-        }}
-      />
+    <div
+      className="
+        h-full flex flex-col md:flex-row gap-4
+        w-full
+      ">
+      {/* Left side (Profile Card) */}
+      <div className="flex-1 flex justify-center items-center">
+        <ProfileCard
+          key={selectedUser.id}
+          user={selectedUser}
+          distance={selectedUser.distance ?? 0}
+          hasLikedMe={selectedUser.has_liked_me}
+          onNext={nextUser}
+          onLike={() => console.log("liked", selectedUser.id)}
+        />
+      </div>
 
-      <div className="hidden md:flex flex-col gap-2 h-full overflow-hidden">
-         <LiveStream />
-        <MatchProfileDetails user={selectedUser} /> 
+      {/* Right side (Details + Live stream) → desktop only */}
+      <div
+        className="
+    hidden md:flex flex-col gap-4
+    w-[35%] min-w-[320px] h-auto
+  ">
+        <LiveStream />
+        <MatchProfileDetails
+          user={{
+            ...selectedUser,
+            attribute: {
+              ...selectedUser.attribute,
+              profile_data: {
+                ...selectedUser.attribute?.profile_data,
+                general: selectedUser.attribute?.profile_data?.general
+                  ? {
+                      height:
+                        selectedUser.attribute.profile_data.general["height"],
+                      preferred_language:
+                        selectedUser.attribute.profile_data.general[
+                          "preferred_language"
+                        ],
+                      working_status:
+                        selectedUser.attribute.profile_data.general[
+                          "working_status"
+                        ],
+                    }
+                  : undefined,
+                lifestyle: selectedUser.attribute?.profile_data?.lifestyle
+                  ? {
+                      drinking:
+                        selectedUser.attribute.profile_data.lifestyle[
+                          "drinking"
+                        ],
+                      smoking:
+                        selectedUser.attribute.profile_data.lifestyle[
+                          "smoking"
+                        ],
+                      religion:
+                        selectedUser.attribute.profile_data.lifestyle[
+                          "religion"
+                        ],
+                    }
+                  : undefined,
+                personality: selectedUser.attribute?.profile_data?.personality
+                  ? {
+                      interest:
+                        selectedUser.attribute.profile_data.personality[
+                          "interest"
+                        ],
+                      love_language:
+                        selectedUser.attribute.profile_data.personality[
+                          "love_language"
+                        ],
+                      zodiac_sign:
+                        selectedUser.attribute.profile_data.personality[
+                          "zodiac_sign"
+                        ],
+                    }
+                  : undefined,
+              },
+            },
+          }}
+        />
       </div>
     </div>
   );

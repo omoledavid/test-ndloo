@@ -54,6 +54,28 @@ export interface ApiMessage {
     };
   };
 }
+export interface MessageReverb {
+  message_id: number;
+  conversation_id: number;
+  sender_id: number;
+  type: "text" | "media" | "gift";
+  content: string;
+  status: "sent" | "delivered" | "read"; // extend as needed
+  created_at: string; // ISO date string
+  sender: {
+    id: number;
+    firstname: string;
+    lastname: string;
+    profile_image: string;
+  };
+}
+
+export interface MessageStatusUpdateReverb {
+  message_id: number;
+  conversation_id: number;
+  status: "delivered" | "read" | "failed";
+  updated_at: string; // ISO date string
+}
 
 export interface ApiResponse {
   status: string;
@@ -87,7 +109,8 @@ interface Props {
   recipientId: number;
   recipientName: string;
   recipientAvatar?: string | null;
-  onBack?: () => void; // 🔑 back handler for mobile
+  recipientActive?: boolean;
+  onBack?: () => void;
 }
 
 function ChatArea({
@@ -96,6 +119,7 @@ function ChatArea({
   recipientId,
   recipientName,
   recipientAvatar,
+  recipientActive,
   onBack,
 }: Props) {
   const [messages, setMessages] = useState<Messagelocal[]>([]);
@@ -112,50 +136,63 @@ function ChatArea({
   }, [messages]);
 
   // Pusher subscription
+  // Pusher subscription (Reverb)
   useEffect(() => {
     if (!conversationId || !pusher) return;
 
-    
+    console.log(`conv id:${conversationId} pusher: ${pusher}`);
 
-    const channel = pusher.subscribe(`private-conversation.${conversationId}`);
+    const channelName = `private-conversation.${conversationId}`;
+    const channel = pusher.subscribe(channelName);
 
-    console.log(
-      "Subscribed to channel:",
-      `private-conversation.${conversationId}`
+    console.log(" Subscribed to:", channelName);
+
+    // Listen for status updates
+    channel.bind(
+      "message.status.updated",
+      (data: MessageStatusUpdateReverb) => {
+        console.log("Message status updated:", data);
+        // Update message status in UI
+      }
     );
+    // Debug everything on this channel
+    channel.bind_global((event: string, data: unknown) => {
+      console.log(`[Reverb] Event "${event}" on ${channelName}:`, data);
+    });
 
-
+    // Handle message.sent event
     channel.bind("message.sent", (msg: ApiMessage) => {
-      // Ignore if it's my own message (optimistic update already handled)
-      if (msg.attribute.sender_id === Number(userId)) return;
+      console.log(" New message via Reverb:", msg);
 
-      const newMsg: Messagelocal = {
-        id: msg.id,
-        sender_id: msg.attribute.sender_id,
-        content: msg.attribute.content,
-        created_at: msg.attribute.created_at,
-        has_gift: msg.attribute.has_gift,
-        gift:
-          msg.attribute.has_gift && msg.relationships.gift
-            ? {
-                ...msg.relationships.gift.attribute,
-              }
-            : undefined,
-      };
+      // Prevent duplicates if message already exists
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === msg.id)) return prev;
 
-      setMessages((prev) =>
-        [...prev, newMsg].sort(
+        const newMsg: Messagelocal = {
+          id: msg.id,
+          sender_id: msg.attribute.sender_id,
+          content: msg.attribute.content,
+          created_at: msg.attribute.created_at,
+          has_gift: msg.attribute.has_gift,
+          gift:
+            msg.attribute.has_gift && msg.relationships.gift
+              ? { ...msg.relationships.gift.attribute }
+              : undefined,
+        };
+
+        return [...prev, newMsg].sort(
           (a, b) =>
             new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-        )
-      );
+        );
+      });
     });
 
     return () => {
+      console.log(" Unsubscribing from:", channelName);
       channel.unbind_all();
-      pusher.unsubscribe(`private-conversation.${conversationId}`);
+      pusher.unsubscribe(channelName);
     };
-  }, [conversationId, recipientId, userId]);
+  }, [conversationId, pusher]);
 
   // Fetch messages
   useEffect(() => {
@@ -176,7 +213,7 @@ function ChatArea({
           }
         );
 
-        console.log("✅ Fetch messages response:", response.data);
+        // console.log("✅ Fetch messages response:", response.data);
 
         const apiMessages = response.data?.data?.data.messages ?? [];
 
@@ -239,7 +276,9 @@ function ChatArea({
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col bg-gray-50 pointer-events-auto`}>
+      className={`flex flex-col bg-gray-50 h-full w-full ${
+        onBack ? "fixed inset-0 z-[9999]" : ""
+      }`}>
       {/* Header (mobile + desktop) */}
       <div className="flex items-center p-3 border-b bg-white">
         {/* Mobile back */}
@@ -261,11 +300,15 @@ function ChatArea({
                 height={40}
                 className="w-10 h-10 rounded-full object-cover border-2 border-gray-100"
               />
-              <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+              {recipientActive && (
+                <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+              )}
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">{recipientName}</h3>
-              <p className="text-xs text-gray-500">Online</p>
+              {recipientActive && (
+                <p className="text-xs text-gray-500">Online</p>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -276,13 +319,23 @@ function ChatArea({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto bg-red-600 relative">
-        <Image
-          src={chatAreaBg}
-          alt="chat background"
-          className="absolute inset-0 w-full h-full object-cover"
-          priority
-        />
+      <div
+        className="flex-1 overflow-y-auto bg-red-600 relative"
+        style={{
+          backgroundImage: `url(${chatAreaBg.src})`,
+          backgroundSize: "cover",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center",
+        }}>
+        {/* <div className="absolute inset-0 min-h-full w-full">
+          <Image
+            src={chatAreaBg}
+            alt="chat background"
+            fill
+            className="object-cover"
+            priority
+          />
+        </div> */}
         <div className="relative z-10 p-4 space-y-3">
           {loading && <p className="text-center">Loading...</p>}
           {error && <p className="text-center text-red-500">{error}</p>}

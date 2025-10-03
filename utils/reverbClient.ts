@@ -23,6 +23,9 @@ class ReverbClient {
         apiUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
       });
     }
+    if (process.env.NODE_ENV === "development") {
+      Pusher.logToConsole = true;
+    }
 
     this.pusher = new Pusher(appKey!, {
       wsHost: host,
