@@ -302,11 +302,11 @@ function ChatArea({
                 height={40}
                 className="w-10 h-10 rounded-full object-cover border-2 border-gray-100"
               />
-              <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+              {/* <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div> */}
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">{recipientName}</h3>
-              <p className="text-xs text-gray-500">Online</p>
+              {/* <p className="text-xs text-gray-500">Online</p> */}
             </div>
           </div>
           <div className="flex items-center gap-4">
