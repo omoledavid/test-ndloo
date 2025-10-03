@@ -319,13 +319,23 @@ function ChatArea({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto bg-red-600 relative">
-        <Image
-          src={chatAreaBg}
-          alt="chat background"
-          className="absolute inset-0 w-full h-full object-cover"
-          priority
-        />
+      <div
+        className="flex-1 overflow-y-auto bg-red-600 relative"
+        style={{
+          backgroundImage: `url(${chatAreaBg.src})`,
+          backgroundSize: "cover",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center",
+        }}>
+        {/* <div className="absolute inset-0 min-h-full w-full">
+          <Image
+            src={chatAreaBg}
+            alt="chat background"
+            fill
+            className="object-cover"
+            priority
+          />
+        </div> */}
         <div className="relative z-10 p-4 space-y-3">
           {loading && <p className="text-center">Loading...</p>}
           {error && <p className="text-center text-red-500">{error}</p>}
