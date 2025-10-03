@@ -9,7 +9,7 @@ import { UserDetails } from "@/app/profile/[id]/page";
 import { MatchProfileDetails } from "@/app/profile/[id]/page";
 
 // import EmptyState from "@/components/common/emptyState";
-import Link from "next/link";
+// import Link from "next/link";
 import { useRouter } from "next/navigation";
 import EmptyState from "@/components/dashboard/EmptyState";
 
@@ -103,7 +103,9 @@ function CirclesPage() {
             <p className="text-center text-gray-500">Loading...</p>
           ) : users.length === 0 ? (
             <div className="flex flex-col items-center justify-between gap-2">
-              <EmptyState />
+              <EmptyState 
+              
+              message="No matches found"/>
               <button
                 className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] py-2 px-12 rounded-xl mt-3 text-white text-center"
                 onClick={() => {
@@ -193,14 +195,6 @@ function CirclesPage() {
       {/* Mobile full screen overlay */}
       {selectedUser && (
         <div className="fixed inset-0 z-50 bg-white md:hidden overflow-y-auto">
-
-      {/* User grid */}
-      {loading ? (
-        <p className="text-center text-gray-500">Loading...</p>
-      ) : users.length === 0 ? (
-        <div className="flex flex-col items-center justify-between  gap-2 ">
-          <EmptyState message="No Matches found" />
-
           <button
             onClick={() => setSelectedUser(null)}
             className="absolute top-4 left-4 z-50 bg-gray-100 text-black px-3 py-1 rounded-md shadow text-sm">
