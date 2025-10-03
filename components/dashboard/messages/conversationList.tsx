@@ -110,7 +110,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
         }
       );
 
-      console.log("fetch conversations", res);
+      // console.log("fetch conversations", res);
 
       // res.data.data.data.map((a: any) => {
       //   console.log(
@@ -325,7 +325,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
           const recipientId = conv.attribute.other_user?.id;
           // const onlineStatus = conv.attribute.other_user?.
 
-          console.log("user", user);
+          // console.log("user", user);
 
           const unreadCount =
             conv.attribute.messages?.filter(

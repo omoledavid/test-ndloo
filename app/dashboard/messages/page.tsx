@@ -80,7 +80,7 @@ function MessagesPage() {
             recipientId={selectedConversation.recipientId}
             recipientName={selectedConversation.recipientName}
             recipientAvatar={selectedConversation.recipientAvatar}
-            // no onBack → no overlay
+          
           />
         </div>
       ) : (
@@ -106,7 +106,7 @@ function MessagesPage() {
             recipientId={selectedConversation.recipientId}
             recipientName={selectedConversation.recipientName}
             recipientAvatar={selectedConversation.recipientAvatar}
-            onBack={handleBack} // 🔙 Back button works here
+            onBack={handleBack}
           />
         </div>
       )}

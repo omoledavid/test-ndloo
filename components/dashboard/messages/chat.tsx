@@ -54,6 +54,28 @@ export interface ApiMessage {
     };
   };
 }
+export interface MessageReverb {
+  message_id: number;
+  conversation_id: number;
+  sender_id: number;
+  type: "text" | "media" | "gift";
+  content: string;
+  status: "sent" | "delivered" | "read"; // extend as needed
+  created_at: string; // ISO date string
+  sender: {
+    id: number;
+    firstname: string;
+    lastname: string;
+    profile_image: string;
+  };
+}
+
+export interface MessageStatusUpdateReverb {
+  message_id: number;
+  conversation_id: number;
+  status: "delivered" | "read" | "failed";
+  updated_at: string; // ISO date string
+}
 
 export interface ApiResponse {
   status: string;
@@ -87,7 +109,7 @@ interface Props {
   recipientId: number;
   recipientName: string;
   recipientAvatar?: string | null;
-  onBack?: () => void; // 🔑 back handler for mobile
+  onBack?: () => void;
 }
 
 function ChatArea({
@@ -116,11 +138,25 @@ function ChatArea({
   useEffect(() => {
     if (!conversationId || !pusher) return;
 
+    console.log(`conv id:${conversationId} pusher: ${pusher}`);
+
     const channelName = `private-conversation.${conversationId}`;
     const channel = pusher.subscribe(channelName);
 
-    console.log("🔌 Subscribed to:", channelName);
+    console.log(" Subscribed to:", channelName);
 
+    channel.bind("message.sent", (data: MessageReverb) => {
+      console.log("new message", data);
+    });
+
+    // Listen for status updates
+    channel.bind(
+      "message.status.updated",
+      (data: MessageStatusUpdateReverb) => {
+        console.log("Message status updated:", data);
+        // Update message status in UI
+      }
+    );
     // Debug everything on this channel
     channel.bind_global((event: string, data: unknown) => {
       console.log(`[Reverb] Event "${event}" on ${channelName}:`, data);
@@ -154,7 +190,7 @@ function ChatArea({
     });
 
     return () => {
-      console.log("❌ Unsubscribing from:", channelName);
+      console.log(" Unsubscribing from:", channelName);
       channel.unbind_all();
       pusher.unsubscribe(channelName);
     };
@@ -243,7 +279,7 @@ function ChatArea({
   return (
     <div
       className={`flex flex-col bg-gray-50 h-full w-full ${
-        onBack ? "fixed inset-0 z-[9999]" : "" // ⬅️ overlay only if onBack is passed (mobile)
+        onBack ? "fixed inset-0 z-[9999]" : ""
       }`}>
       {/* Header (mobile + desktop) */}
       <div className="flex items-center p-3 border-b bg-white">
