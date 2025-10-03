@@ -70,9 +70,7 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
 
   // 🔑 Step 1: Handle package selection → then payment method → then initialize
   const handleTestPayment = async (method?: PaymentOption) => {
-
     console.log("method passed", method);
-    
 
     if (!selected) {
       toast.error("Please select a package first");
@@ -133,7 +131,7 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
       const res = await initializePayment(payload);
 
       if (res?.status === "success") {
-        toast.success("payment initialized")
+        toast.success("payment initialized");
         setPaymentData(res.data as PaymentData);
         setShowInstructions(true);
       }
@@ -171,10 +169,11 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 z-[70] flex items-end bg-black/60 backdrop-blur-sm">
+        className="fixed inset-0 z-[70] flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
         <div
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md bg-white rounded-t-2xl p-6 flex flex-col max-h-[70vh] text-black overflow-y-auto md:mb-0 safe-area-inset-bottom">
+          className="w-full md:max-w-lg bg-white rounded-t-2xl md:rounded-2xl p-6 flex flex-col max-h-[70vh] text-black overflow-y-auto safe-area-inset-bottom">
+          {/* Content */}
           <div className="p-6 flex-1 overflow-y-auto">
             <h2 className="text-lg font-bold mb-4">Buy Ndloo bits</h2>
 
@@ -186,7 +185,7 @@ function NdlooBitsModal({ onClose }: NdlooBitsModalProps) {
           </div>
 
           {/* sticky footer */}
-          <div className="p-6 border-t bg-white sticky bottom-0">
+          <div className="p-6 bg-white sticky bottom-0 md:static">
             <button
               disabled={!selected || loading}
               onClick={() => handleTestPayment()}

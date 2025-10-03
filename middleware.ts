@@ -20,6 +20,7 @@ export function middleware(req: NextRequest) {
   ];
   const dashboardRoot = "/dashboard";
   const onboardingPath = "/dashboard/onboarding";
+  const dashboardDefault = "/dashboard/matches";
 
   // 1. guest protection
   if (!token) {
@@ -36,9 +37,12 @@ export function middleware(req: NextRequest) {
 
   // 3. redirect logged-in users from root → dashboard
   if (pathname === "/") {
-    return NextResponse.redirect(new URL(dashboardRoot, req.url));
+    return NextResponse.redirect(new URL(dashboardDefault, req.url));
   }
 
+  if (pathname === dashboardRoot) {
+    return NextResponse.redirect(new URL(dashboardDefault, req.url));
+  }
   // 4. onboarding enforcement
   if (progress > 50 && pathname === onboardingPath) {
     return NextResponse.redirect(new URL(dashboardRoot, req.url));

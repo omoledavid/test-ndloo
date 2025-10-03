@@ -63,7 +63,7 @@ function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
         <div className="flex gap-2 mt-2">
           <button
             onClick={handleBuyTokens}
-            className="bg-white text-[#FF0000] text-xs font-semibold px-2 py-1 hover:bg-gray-100 rounded-md flex items-center gap-1">
+            className="bg-white text-[#FF0000] cursor-pointer text-xs font-semibold px-2 py-1 hover:bg-gray-100 rounded-md flex items-center gap-1">
             <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-7 w-7 rounded-full flex items-center justify-center">
               <Image
                 src={recieveMoney}
@@ -77,7 +77,7 @@ function WalletBalanceCard({ onWithdraw }: BalanceCardProps) {
 
           <button
             onClick={onWithdraw}
-            className="bg-transparent border border-white text-xs font-semibold px-2 py-1 rounded-md flex items-center gap-1">
+            className="bg-transparent border border-white text-xs cursor-pointer font-semibold px-2 py-1 rounded-md flex items-center gap-1">
             <div className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] h-7 w-7 rounded-full flex items-center justify-center">
               <Image src={sendMoney} alt="withdraw" width={14} height={14} />
             </div>
