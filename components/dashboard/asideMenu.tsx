@@ -86,10 +86,9 @@ export default function AsideMenu({
                   onClick={() => handleNavClick(item)}
                   disabled={item.disabled}
                   className={`flex items-center gap-3 w-full text-left transition relative ${
-                    item.disabled
-                      ? " cursor-not-allowed"
-                      : "hover:text-red-400"
-                  }`}>
+                    item.disabled ? " cursor-not-allowed" : "hover:text-red-400"
+                  }`}
+                >
                   <Image
                     src={item.icon}
                     alt={item.label}
@@ -113,7 +112,8 @@ export default function AsideMenu({
           <div className="pt-6 border-t border-gray-200">
             <button
               onClick={() => handleNavClick(navItems[navItems.length - 1])}
-              className="flex items-center gap-3 w-full text-left text-[#FF6600] hover:text-[#FF0000] transition">
+              className="flex items-center gap-3 w-full text-left text-[#FF6600] hover:text-[#FF0000] transition"
+            >
               <Image
                 src={logOutIcon}
                 alt="Logout"
