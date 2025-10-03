@@ -6,9 +6,9 @@ import MyCircleCard from "@/components/dashboard/circles/profileCard";
 import { MatchUser } from "@/types/Matches";
 
 import { UserDetails } from "@/app/profile/[id]/page";
-import { MatchProfileDetails } from "@/app/profile/[id]/page";
 import { useRouter } from "next/navigation";
 import EmptyState from "@/components/dashboard/EmptyState";
+import { MatchProfileDetails } from "@/components/profile/MatchProfileDetails";
 
 function CirclesPage() {
   const [activeTab, setActiveTab] = useState("matches");
@@ -87,7 +87,8 @@ function CirclesPage() {
                 activeTab === tab.key
                   ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
                   : "bg-gray-200 text-gray-700"
-              }`}>
+              }`}
+            >
               {tab.label}
             </button>
           ))}
@@ -99,13 +100,13 @@ function CirclesPage() {
             <p className="text-center text-gray-500">Loading...</p>
           ) : users.length === 0 ? (
             <div className="flex flex-col items-center justify-between gap-2">
-              <EmptyState message="No matches found" 
-              />
+              <EmptyState message="No matches found" />
               <button
                 className="bg-gradient-to-r from-[#FF6600] to-[#FF0000] py-2 px-12 rounded-xl mt-3 text-white text-center"
                 onClick={() => {
                   router.push("/dashboard/matches");
-                }}>
+                }}
+              >
                 Go to matches
               </button>
             </div>
@@ -142,7 +143,8 @@ function CirclesPage() {
                         relationships: user.relationships,
                       })
                     }
-                    className="cursor-pointer">
+                    className="cursor-pointer"
+                  >
                     <MyCircleCard
                       userId={user.id}
                       activeTab={activeTab}
@@ -187,7 +189,8 @@ function CirclesPage() {
         <div className="fixed inset-0 z-50 bg-white md:hidden overflow-y-auto">
           <button
             onClick={() => setSelectedUser(null)}
-            className="absolute top-4 left-4 z-50 bg-gray-100 text-black px-3 py-1 rounded-md shadow text-sm">
+            className="absolute top-4 left-4 z-50 bg-gray-100 text-black px-3 py-1 rounded-md shadow text-sm"
+          >
             ← Back
           </button>
           <MatchProfileDetails user={selectedUser} userid={selectedUser.id} />

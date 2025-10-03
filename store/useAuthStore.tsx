@@ -168,6 +168,7 @@ export const useAuthStore = create<AuthState>()(
                 attribute: {
                   ...state.user.attribute,
                   on_boarding_progress: String(progress),
+                  call_token: state.user.attribute?.call_token ?? null,
                 },
               }
             : null;
@@ -240,6 +241,7 @@ export const useAuthStore = create<AuthState>()(
           // store only non-sensitive fields until verification
           set({
             user: {
+              id: data.id,
               firstname: data.firstname,
               lastname: data.lastname,
               email: data.email,
