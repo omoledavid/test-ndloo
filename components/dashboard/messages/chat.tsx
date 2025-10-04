@@ -204,7 +204,7 @@ function ChatArea({
         setError(null);
 
         const response = await axios.get<ApiResponse>(
-          `https://dev-api.ndloo.com/api/v1/user/messages/conversations/${conversationId}/messages`,
+          `https://api.ndloo.com/api/v1/user/messages/conversations/${conversationId}/messages`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

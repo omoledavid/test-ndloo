@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "dev-api.ndloo.com",
+        hostname: "api.ndloo.com",
         port: "",
         pathname: "/**",
       },

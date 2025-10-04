@@ -100,7 +100,7 @@ export default function ConversationsList({ onSelectConversation }: Props) {
 
     try {
       const res = await axios.get(
-        "https://dev-api.ndloo.com/api/v1/user/messages/conversations",
+        "https://api.ndloo.com/api/v1/user/messages/conversations",
         {
           headers: {
             Accept: "application/json",
