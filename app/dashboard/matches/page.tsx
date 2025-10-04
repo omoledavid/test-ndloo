@@ -33,7 +33,7 @@ function MatchesPage() {
   return (
     <div
       className="
-        h-full flex flex-col md:flex-row gap-4
+        h-[95%] flex flex-col md:flex-row gap-4
         w-full
       ">
       {/* Left side (Profile Card) */}

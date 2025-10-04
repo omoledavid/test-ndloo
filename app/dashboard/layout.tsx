@@ -28,14 +28,14 @@ export default function DashboardLayout({
             className="
               flex-1 overflow-y-auto 
               px-4 md:px-8 lg:px-12 
-              pt-[20px] md:pt-[30px]  /* space for header */
-              pb-[80px] md:pb-6      /* space for mobile nav */
+              pt-[80px] md:pt-[30px]  /* space for header */
+              pb-[140px] md:pb-6      /* space for mobile nav */
             ">
             {children}
           </main>
 
           {/* Mobile Bottom Nav */}
-          <div className="md:hidden fixed bottom-0 left-0 right-0 z-50">
+          <div className="md:hidden mt-2 fixed bottom-0 left-0 right-0 z-50">
             <MobileBottomNav />
           </div>
         </div>
