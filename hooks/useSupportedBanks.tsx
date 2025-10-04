@@ -51,7 +51,7 @@ export const useSupportedBanks = (): UseSupportedBanksResult => {
 
     try {
       const response = await axios.get<SupportedBanksResponse>(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}v1/user/payments/supported/withdrawal-banks`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/payments/supported/withdrawal-banks`,
         {
           headers: {
             Accept: "application/json",

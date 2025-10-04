@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios, { AxiosError } from "axios";
 import { useAuthStore } from "@/store/useAuthStore";
+
 interface VerifyAccountPayload {
   list_code: string;
   bank_code: string;
@@ -25,9 +26,11 @@ export const useVerifyAccount = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<VerifyAccountResponse | null>(null);
-  const {token} = useAuthStore();
+  const { token } = useAuthStore();
 
-  const verifyAccount = async (payload: VerifyAccountPayload) => {
+  const verifyAccount = async (
+    payload: VerifyAccountPayload
+  ): Promise<VerifyAccountResponse | null> => {
     setLoading(true);
     setError(null);
 
@@ -53,7 +56,7 @@ export const useVerifyAccount = () => {
         axiosError.message ||
         "Failed to verify account";
       setError(message);
-      throw new Error(message);
+      return null;
     } finally {
       setLoading(false);
     }
