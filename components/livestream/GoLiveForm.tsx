@@ -28,7 +28,7 @@ export default function GoLiveForm() {
             className="opacity-100 scale-95  ease-in-out transition-all duration-200 sm:max-w-3xl sm:w-full sm:h-[80vh] m-3 sm:mx-auto min-h-[calc(100%-56px)] flex items-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-full flex flex-row bg-white border border-gray-200 shadow-2xs rounded-xl pointer-events-auto">
+            <div className="w-full relative flex flex-row bg-white border border-gray-200 shadow-2xs rounded-xl pointer-events-auto">
               <div className="hidden sm:block w-1/2 rounded-l-xl overflow-hidden">
                 preview area
               </div>
@@ -58,6 +58,13 @@ export default function GoLiveForm() {
                 >
                   Go live
                 </Button>
+                <button
+                  onClick={() => router.replace("/dashboard/live")}
+                  className=" text-gray-500 cursor-pointer mt-4 hover:text-gray-800 text-sm font-semibold focus:outline-none"
+                  aria-label="Close"
+                >
+                  Cancel
+                </button>
               </div>
             </div>
           </div>

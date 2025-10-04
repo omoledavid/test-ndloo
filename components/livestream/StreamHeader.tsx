@@ -41,7 +41,10 @@ export default function StreamHeader({
   return (
     <div className="flex flex-row justify-between py-9 px-3 items-center bg-transparent">
       <div className="flex flex-row gap-4 items-center">
-        <button className="cursor-pointer" onClick={() => router.back()}>
+        <button
+          className="cursor-pointer"
+          onClick={() => router.replace("/dashboard/live")}
+        >
           <ChevronLeft />
         </button>
         <Image

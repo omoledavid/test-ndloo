@@ -19,7 +19,7 @@ export default function GoalProgress({
   const progress = Math.min(currentValue / goalValue, 1);
 
   return (
-    <div className="bg-black text-white rounded-md p-3 flex flex-col gap-2">
+    <div className="bg-[#00000033] text-white rounded-md p-3 flex flex-col gap-2 w-full">
       <div className="text-xs">Goal: {goalTitle}</div>
       <div className="h-1 bg-gray-700 rounded-full">
         <div

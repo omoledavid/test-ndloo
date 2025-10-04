@@ -17,6 +17,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { generateRandomId } from "@/utils/livestream";
 import { LivestreamPlayer } from "@stream-io/video-react-sdk";
 import { use, useEffect, useState } from "react";
+import { GiftBold } from "@/components/icons";
 
 export default function ViewStreamPage({
   params,
@@ -78,7 +79,7 @@ export default function ViewStreamPage({
   return (
     <div className="fixed inset-0 grid grid-cols-12 w-screen h-screen">
       {/* Left column */}
-      <div className="col-span-3 lg:flex flex-col justify-between lg:bg-[#330000]/80 lg:relative fixed inset-0 z-20 lg:z-auto flex">
+      <div className="col-span-3 lg:flex flex-col justify-between lg:bg-[#330000] lg:relative fixed inset-0 z-20 lg:z-auto flex">
         <div className="absolute top-0 w-full">
           <StreamHeader
             streamer={currentStream.relationships.user}
@@ -87,10 +88,19 @@ export default function ViewStreamPage({
         </div>
         <div className="absolute bottom-0 w-full flex flex-col gap-6 px-2.5 py-5">
           <StreamComments comments={comments} />
-          <GoalProgress currentStream={currentStream} />
-          <div className="lg:hidden">
-            <GiftRow streamId={id} onPopupOpen={() => setPopupOpen(true)} />
+          <div className="flex flex-row gap-3.5 items-center">
+            <GoalProgress currentStream={currentStream} />
+            <button
+              className="w-9 h-9 rounded-full lg:hidden flex cursor-pointer bg-[#0022FF]  justify-center items-center hover:opacity-90"
+              onClick={() => setPopupOpen(true)}
+            >
+              <GiftBold />
+            </button>
           </div>
+
+          {/* <div className="lg:hidden">
+            <GiftRow streamId={id} onPopupOpen={() => setPopupOpen(true)} />
+          </div> */}
           <LiveStreamInput streamId={id as number} />
         </div>
       </div>
