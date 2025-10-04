@@ -137,62 +137,45 @@ function ChatArea({
 
   // Pusher subscription
   // Pusher subscription (Reverb)
-  useEffect(() => {
-    if (!conversationId || !pusher) return;
 
-    console.log(`conv id:${conversationId} pusher: ${pusher}`);
 
-    const channelName = `private-conversation.${conversationId}`;
-    const channel = pusher.subscribe(channelName);
+useEffect(() => {
+  const { subscribe, unsubscribe, isConnected } = useReverbStore.getState();
 
-    console.log(" Subscribed to:", channelName);
+  if (!isConnected || !conversationId) {
+    console.log("[ChatArea] Reverb not connected or no conversation yet");
+    return;
+  }
 
-    // Listen for status updates
-    channel.bind(
-      "message.status.updated",
-      (data: MessageStatusUpdateReverb) => {
-        console.log("Message status updated:", data);
-        // Update message status in UI
-      }
-    );
-    // Debug everything on this channel
-    channel.bind_global((event: string, data: unknown) => {
-      console.log(`[Reverb] Event "${event}" on ${channelName}:`, data);
+  const channelName = `private-conversation.${conversationId}`;
+  const channel = subscribe(channelName);
+
+  if (!channel) return;
+
+  channel.bind("message.sent", (msg: MessageReverb) => {
+    console.log("📩 New message via Reverb:", msg);
+
+    setMessages((prev) => {
+      if (prev.some((m) => m.id === msg.message_id)) return prev;
+      const newMsg: Messagelocal = {
+        id: msg.message_id,
+        sender_id: msg.sender_id,
+        content: msg.content,
+        created_at: msg.created_at,
+        has_gift: msg.type === "gift",
+      };
+      return [...prev, newMsg].sort(
+        (a, b) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      );
     });
+  });
 
-    // Handle message.sent event
-    channel.bind("message.sent", (msg: ApiMessage) => {
-      console.log(" New message via Reverb:", msg);
+  return () => {
+    unsubscribe(channelName);
+  };
+}, [conversationId]);
 
-      // Prevent duplicates if message already exists
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === msg.id)) return prev;
-
-        const newMsg: Messagelocal = {
-          id: msg.id,
-          sender_id: msg.attribute.sender_id,
-          content: msg.attribute.content,
-          created_at: msg.attribute.created_at,
-          has_gift: msg.attribute.has_gift,
-          gift:
-            msg.attribute.has_gift && msg.relationships.gift
-              ? { ...msg.relationships.gift.attribute }
-              : undefined,
-        };
-
-        return [...prev, newMsg].sort(
-          (a, b) =>
-            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-        );
-      });
-    });
-
-    return () => {
-      console.log(" Unsubscribing from:", channelName);
-      channel.unbind_all();
-      pusher.unsubscribe(channelName);
-    };
-  }, [conversationId, pusher]);
 
   // Fetch messages
   useEffect(() => {
@@ -400,7 +383,7 @@ function ChatArea({
         <MessageInput
           recipientId={recipientId}
           token={token}
-          onMessageSent={handleMessageSent}
+          // onMessageSent={handleMessageSent}
         />
       </div>
     </div>

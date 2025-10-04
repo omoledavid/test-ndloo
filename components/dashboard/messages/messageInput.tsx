@@ -12,13 +12,13 @@ import { Messagelocal } from "./chat";
 interface Props {
   recipientId: number;
   token: string;
-  onMessageSent: (msg: Messagelocal) => void;
+  // onMessageSent: (msg: Messagelocal) => void;
 }
 
 export default function MessageInput({
   recipientId,
   token,
-  onMessageSent,
+  // onMessageSent,
 }: Props) {
   const [newMessage, setNewMessage] = useState("");
   // const [loading, setLoading] = useState(false);
@@ -37,7 +37,7 @@ export default function MessageInput({
      has_gift: false,
      created_at: new Date().toISOString(),
    };
-   onMessageSent(tempMsg);
+  //  onMessageSent(tempMsg);
    setNewMessage("");
 
    const msg = await sendMessage(recipientId, tempMsg.content ?? "", token!);
