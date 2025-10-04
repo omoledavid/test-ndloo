@@ -71,7 +71,7 @@ export function MobileBottomNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden h-20 bg-white">
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/50 to-transparent" />
       </div>
