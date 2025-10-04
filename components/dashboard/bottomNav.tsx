@@ -1,16 +1,13 @@
 "use client";
-
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-
 import matches from "@/public/icons/lovelymobile.svg";
 import messages from "@/public/icons/messagesmobile.svg";
 import mycircle from "@/public/icons/heartmobile.svg";
 import more from "@/public/icons/moremobile.svg";
 import golive from "@/public/icons/video-playmobile.svg";
-
 // active icons
 import activeMatches from "@/public/icons/lovelyActive.svg";
 import activeMessages from "@/public/icons/messagesActive.svg";
@@ -71,49 +68,48 @@ export function MobileBottomNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden h-20 bg-white">
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/50 to-transparent" />
-      </div>
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg">
+      {/* Gradient overlay for visual depth */}
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent" />
 
-      <div className="relative flex justify-around items-center px-3 py-1">
+      {/* Navigation items */}
+      <div className="relative flex justify-around items-center px-2 py-2 bg-white/95 backdrop-blur-sm">
         {mobileNavItems.map((item) => {
           const isActive = activeTab === item.href;
-
           return (
-            <div
+            <button
               key={item.label}
-              className="relative flex-1 flex justify-center"
-            >
-              <button
-                onClick={() => handleNavClick(item.href)}
-                className="relative flex flex-col items-center justify-center text-xs py-2 px-3 rounded-2xl"
-              >
+              onClick={() => handleNavClick(item.href)}
+              className="flex flex-col items-center justify-center flex-1 py-2 px-1 min-w-0 transition-all duration-200 active:scale-95">
+              <div
+                className={`transition-all duration-200 ${
+                  isActive ? "scale-110" : "scale-100"
+                }`}>
                 <Image
                   src={isActive ? item.activeIcon : item.icon}
                   alt={item.label}
-                  className={`transition-all w-8 h-auto duration-200 ${
-                    isActive
-                      ? "opacity-100 filter brightness-110"
-                      : "opacity-60"
+                  width={28}
+                  height={28}
+                  className={`transition-opacity duration-200 ${
+                    isActive ? "opacity-100" : "opacity-60"
                   }`}
                 />
-                <span
-                  className={`mt-1 max-w-[4rem] truncate text-center leading-tight ${
-                    isActive
-                      ? "text-transparent bg-gradient-to-r from-[#FF6600] to-[#FF0000] bg-clip-text font-semibold"
-                      : "text-[#737373]"
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </button>
-            </div>
+              </div>
+              <span
+                className={`mt-1 text-[10px] leading-tight truncate max-w-full transition-all duration-200 ${
+                  isActive
+                    ? "text-transparent bg-gradient-to-r from-[#FF6600] to-[#FF0000] bg-clip-text font-semibold"
+                    : "text-[#737373] font-medium"
+                }`}>
+                {item.label}
+              </span>
+            </button>
           );
         })}
       </div>
 
-      <div className="h-safe-area-inset-bottom bg-neutral-900/95 backdrop-blur-xl" />
+      {/* Safe area for devices with notches/home indicators */}
+      <div className="h-[env(safe-area-inset-bottom)] bg-white" />
     </nav>
   );
 }
