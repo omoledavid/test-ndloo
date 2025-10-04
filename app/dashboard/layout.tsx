@@ -12,28 +12,30 @@ export default function DashboardLayout({
 }) {
   return (
     <SocketProvider>
-      <div className="h-[100dvh] flex overflow-hidden">
+      <div className="flex h-[100dvh] overflow-hidden">
         {/* Sidebar (desktop only) */}
-        <div className="hidden md:block md:w-[18%] lg:w-[16%] xl:w-[14%]">
+        <aside className="hidden md:block md:w-[18%] lg:w-[16%] xl:w-[14%] border-r border-gray-100">
           <Aside />
-        </div>
+        </aside>
 
-        {/* Main Content */}
-        <div className="flex-1 bg-white flex flex-col relative">
+        {/* Main Area */}
+        <div className="flex-1 flex flex-col bg-white relative">
           {/* Header */}
-          <div className="absolute md:sticky md:top-0 md:z-30 bg-white w-full z-20">
-            <Header />
-          </div>
+          <Header />
 
-          {/* Page Content */}
-          <main className="flex-1 flex flex-col pt-10 md:pt-10 pb-10 md:pb-6 lg:px-12 overflow-hidden">
-            <div className="flex-1 overflow-y-auto w-full mx-auto">
-              {children}
-            </div>
+          {/* Scrollable Content */}
+          <main
+            className="
+              flex-1 overflow-y-auto 
+              px-4 md:px-8 lg:px-12 
+              pt-[20px] md:pt-[30px]  /* space for header */
+              pb-[80px] md:pb-6      /* space for mobile nav */
+            ">
+            {children}
           </main>
 
           {/* Mobile Bottom Nav */}
-          <div className="md:hidden">
+          <div className="md:hidden fixed bottom-0 left-0 right-0 z-50">
             <MobileBottomNav />
           </div>
         </div>

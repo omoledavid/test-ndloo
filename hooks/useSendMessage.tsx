@@ -34,6 +34,14 @@ export function useSendMessage(): UseSendMessageReturn {
       formData.append("recipient_id", recipientId.toString());
       formData.append("content", content);
 
+      // 🧾 Log payload before sending
+      console.log("📤 Sending message payload:", {
+        recipient_id: recipientId,
+        content,
+        endpoint: `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/messages/text`,
+        tokenPreview: token ? token.slice(0, 10) + "..." : "no token",
+      });
+
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/user/messages/text`,
         formData,
@@ -44,11 +52,12 @@ export function useSendMessage(): UseSendMessageReturn {
           },
         }
       );
+
       toast.success("Message sent");
+
       const data = response.data?.data?.data;
       if (!data) return null;
 
-      // Normalize into Message type
       const msg: Message = {
         id: data.id,
         sender_id: data.attribute.sender_id,
@@ -59,10 +68,17 @@ export function useSendMessage(): UseSendMessageReturn {
       return msg;
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        toast.error("Failed to send message");
+        toast.error(`Failed to send message`);
         const axiosError = err as AxiosError<{ message?: string }>;
         setError(axiosError.response?.data?.message || axiosError.message);
+
+        console.error("❌ Axios Error:", {
+          message: axiosError.message,
+          response: axiosError.response?.data,
+          status: axiosError.response?.status,
+        });
       } else {
+        console.error("❌ Unexpected Error:", err);
         setError("Unexpected error");
       }
       return null;
