@@ -249,7 +249,7 @@ export default function useLiveStream() {
       giftOff();
       streamOff();
     };
-  }, [on]);
+  }, [on, comments]);
 
   return {
     loading,

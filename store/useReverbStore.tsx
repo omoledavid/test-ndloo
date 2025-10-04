@@ -21,7 +21,6 @@ export const useReverbStore = create<ReverbState>((set, get) => ({
   isConnected: false,
 
   connect: (token: string) => {
-
     const client = reverbClient.connect(token);
 
     client.connection.bind("connected", () => {
@@ -37,7 +36,6 @@ export const useReverbStore = create<ReverbState>((set, get) => ({
     });
 
     set({ pusher: client });
-
   },
 
   disconnect: () => {

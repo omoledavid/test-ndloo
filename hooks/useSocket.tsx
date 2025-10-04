@@ -26,7 +26,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const newSocket: Socket = io(baseWebsocketUrl, {
       autoConnect: true,
-      // transports: ["websocket", "polling", "webtransport"],
+      transports: ["websocket", "polling", "webtransport"],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
