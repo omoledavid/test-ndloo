@@ -25,7 +25,7 @@ export default function DashboardLayout({
           </div>
 
           {/* Scrollable Content */}
-          <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 md:px-8 lg:px-12 py-4 md:py-6 pb-24 md:pb-6">
+          <main className="flex-1 relative overflow-y-auto overflow-x-hidden px-4 md:px-8 lg:px-12 py-4 md:py-6 pb-24 md:pb-6">
             {children}
           </main>
 
