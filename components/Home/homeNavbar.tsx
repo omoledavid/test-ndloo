@@ -2,7 +2,7 @@
 import Image from "next/image";
 import ndlooLogo from "@/public/images/brand/ndloo.png";
 import ndlooRed from "@/public/images/brand/red-logo.png";
-import globe from "@/public/icons/globe-red.png";
+// import globe from "@/public/icons/globe-red.png";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -88,14 +88,14 @@ function HomeNavbar() {
 
       {/* Right section */}
       <div className="flex gap-2 items-center justify-center">
-        <Image
+        {/* <Image
           src={globe}
           alt="Globe"
           width={30}
           height={30}
           className="inline-block sm:block cursor-pointer transition-all duration-300"
           onClick={() => console.log("Globe Clicked")}
-        />
+        /> */}
 
         {/* ✅ PWA Install button */}
         {isInstallable && (
@@ -112,7 +112,7 @@ function HomeNavbar() {
 
         {/* Sign Up */}
         {!token && (
-          <Link href="/register" className="no-underline">
+          <Link href="/createaccount" className="no-underline">
             <button
               onClick={() => console.log("Sign Up Clicked")}
               className={`rounded-md px-4 py-2 cursor-pointer hover:bg-red-100 transition duration-300 shadow-md ${
