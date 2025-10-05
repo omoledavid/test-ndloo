@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://ndloo.com/sitemap.xml
+
+# PWA specific
+Allow: /sw.js
+Allow: /manifest.json
+Allow: /icons/

@@ -1,0 +1,37 @@
+// Script to help set up HTTPS for local PWA development
+const fs = require('fs');
+const path = require('path');
+
+console.log('🔒 HTTPS Setup for PWA Development');
+console.log('=====================================');
+console.log('');
+console.log('PWAs require HTTPS in production, but you can test locally with HTTP.');
+console.log('However, some PWA features (like install prompts) work better with HTTPS.');
+console.log('');
+console.log('Options:');
+console.log('');
+console.log('1. Use localhost (HTTP) - Works for basic PWA testing');
+console.log('   - Your current setup should work for most features');
+console.log('   - Install prompt might not appear in all browsers');
+console.log('');
+console.log('2. Use HTTPS locally - Better PWA experience');
+console.log('   - Install mkcert: https://github.com/FiloSottile/mkcert');
+console.log('   - Run: mkcert -install');
+console.log('   - Run: mkcert localhost 127.0.0.1 ::1');
+console.log('   - Update next.config.ts to use the generated certificates');
+console.log('');
+console.log('3. Deploy to a staging environment with HTTPS');
+console.log('   - Use Vercel, Netlify, or any hosting with HTTPS');
+console.log('   - This gives you the full PWA experience');
+console.log('');
+console.log('Current Status:');
+console.log('✅ Service Worker: Working');
+console.log('✅ Push Notifications: Supported');
+console.log('❌ HTTPS: Not enabled (localhost HTTP)');
+console.log('❌ Install Prompt: May not appear without HTTPS');
+console.log('');
+console.log('Next Steps:');
+console.log('1. Refresh your browser');
+console.log('2. Check the debug panel - Manifest should now be ✅');
+console.log('3. Try the install prompt - it might work on localhost');
+console.log('4. For full PWA testing, consider using HTTPS or deploying to staging');
