@@ -20,7 +20,7 @@ export default function DashboardLayout({
         {/* Main Area */}
         <div className="flex-1 flex flex-col min-w-0 relative">
           {/* Header - Fixed positioning with proper z-index */}
-          <div className="sticky top-0 z-40 bg-white">
+          <div className="sticky top-0 z-40 bg-blue-700">
             <Header />
           </div>
 
